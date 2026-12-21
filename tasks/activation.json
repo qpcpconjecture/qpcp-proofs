@@ -1,0 +1,84 @@
+{
+ "schema": "qpcp-tasks/activation/1",
+ "status": "proposed; nothing is activated until the maintainer's dated decision, and this file is then completed in a reviewed change",
+ "policy": "qpcp-tasks/1-archival",
+ "policySha256": "b180aab80c8cc97af1f137bacfd63c84df6f83abe8cda125c50954153118b4a1",
+ "adoptionText": "tasks/policy/qpcp-tasks-1-adoption.md",
+ "adopted": null,
+ "decision": null,
+ "owner": "the maintainer",
+ "lanes": {
+  "C": "the first `opened` cards of the ranked list only",
+  "D": "closed",
+  "E": "not opened by this adoption; behind its existing gate and the remaining idea-note allowance"
+ },
+ "limits": {
+  "assignmentsPerAccountAndOperator": 1,
+  "reservations": 10,
+  "queued": 20,
+  "laneAClaimAtTheSameTime": false,
+  "reservationHours": 72
+ },
+ "budget": {
+  "assignmentsPerOpenedCard": 2,
+  "weeklyBatches": 4,
+  "recordsPerBatch": 20,
+  "note": "At most two assignments for each opened card over this batch (a first report and one cross-check), at most four weekly publication batches, at most twenty records in a batch."
+ },
+ "stop": {
+  "rule": "Intake stops at the first of: the assignment budget used up; the fourth weekly batch published; or a stop the maintainer posts, recorded in `stopped`. After a stop no reservation is granted; holds already granted run to publication or a recorded terminal disposition.",
+  "stopped": null
+ },
+ "minimumBatch": 3,
+ "opened": 0,
+ "ranked": [
+  {
+   "rank": 1,
+   "task": "C-XXXIX-01",
+   "revision": 1,
+   "reason": "Lemma 12.1 as a whole statement with no subclaims and no cited dependency; statement, definitions and proof on PDF pp. 97-98; a finite linear-algebra check over F2."
+  },
+  {
+   "rank": 2,
+   "task": "C-CN-01",
+   "revision": 1,
+   "reason": "Three exact identities for two projections, all on PDF p. 3 of the 68-page companion note, needing only standard operator-norm facts."
+  },
+  {
+   "rank": 3,
+   "task": "C-XVII-01",
+   "revision": 1,
+   "reason": "Lemma 49.1 as a whole statement with an explicit qubit channel and no cited dependency; its definitions are on PDF pp. 147-148, so the check is a direct computation."
+  },
+  {
+   "rank": 4,
+   "task": "C-XIX-01",
+   "revision": 1,
+   "reason": "Lemma 8.1 as a whole statement with no cited dependency; a finite spanning claim for real symmetric 2x2 matrices, everything on PDF p. 42."
+  },
+  {
+   "rank": 5,
+   "task": "C-XLV-01",
+   "revision": 1,
+   "reason": "A displayed identity and its bound of 1/4 on PDF p. 12 of a 17-page volume; the one input and the threshold's definition are on PDF pp. 11-12."
+  },
+  {
+   "rank": 6,
+   "task": "C-XI-01",
+   "revision": 1,
+   "reason": "Three spectral consequences (7.8)-(7.10) of the Ky Fan principle on PDF p. 34; the trial-energy bound is a stated hypothesis, so the excluded (7.6) need not be checked."
+  },
+  {
+   "rank": 7,
+   "task": "C-XXII-01",
+   "revision": 3,
+   "reason": "An elementary two-case argument over GF(2) on PDF p. 67; ranked lower only because revision 3 carries a narrowed scope and a labelled excluded context to read past."
+  },
+  {
+   "rank": 8,
+   "task": "C-XXXVII-01",
+   "revision": 1,
+   "reason": "Inequality (4) of C755 alone, with no cited dependency, on PDF p. 58; one term (price-one list) is defined back on PDF p. 3 of the same file."
+  }
+ ]
+}

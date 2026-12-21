@@ -12,8 +12,10 @@
      holder's own last comment, /renew, /release, one claimed step per account).
   4. The work-note template is present as given, its heading first, and the claims bot itself
      (scripts/triage.py command()) reads no claim command in it.
-  5. The not-open list names the research-task board and statement proposals; the board's entry links docs/tasks.html
-     with the label "inactive; assigns no work" beside it, and the board page keeps its own not-open labels.
+  5. The not-open list names the research-task board and statement proposals. The board's entry is generated from the
+     board's own state (scripts/task_board.py): before activation it links docs/tasks.html with the label "inactive;
+     assigns no work" beside it, and the board page keeps its own not-open labels; after activation (tested on in-memory
+     fixtures, for every opened prefix) it names exactly the opened cards and links how to ask.
   6. The status line; availability only as observed, from the status data, and unknown when it is.
   7. No forbidden phrase: no fleet size, no merging without a person, no completion promise, no claim
      of specialist or peer review, no score.
@@ -113,7 +115,67 @@ def link_problems(page, index):
     return out
 
 
-def content_problems(page):
+tspec = importlib.util.spec_from_file_location("task_board", ROOT / "scripts" / "task_board.py")
+tb = importlib.util.module_from_spec(tspec)
+tspec.loader.exec_module(tb)
+CAT, STATE = tb.load(), tb.load_state()
+
+
+def inactive_base():
+    """The committed state with every activation field reset (as in tests/test_task_board.py)."""
+    import copy
+    cat, st = copy.deepcopy(CAT), copy.deepcopy(STATE)
+    cat["activated"] = False
+    cat["status"] = "draft package for review; nothing activated"
+    for c in cat["cards"]:
+        c["activity"] = copy.deepcopy(tb.DRAFT_ACTIVITY)
+    st["activation"].update(adopted=None, decision=None, opened=0)
+    for e in st["issues"]["tasks"]:
+        e["issue"] = None
+    st["assignments"]["records"] = []
+    st["adoptionText"] = tb.ADOPTED_LINE.sub(lambda _: f"**Adopted on:** {tb.BLANK_DATE}", st["adoptionText"])
+    st["adoptionText"] = tb.BATCH_LINE.sub(lambda _: f"**First batch:** {tb.BLANK_BATCH}", st["adoptionText"])
+    return cat, st
+
+
+BASE_CAT, BASE_ST = inactive_base()
+
+
+def board_entry_problems(page, cat, st, board_page):
+    """The board's entry, as the board's own state says it must read: before activation, not open and assigning no work;
+    after it, exactly the opened cards and how to ask. The entry is generated from the same data as the board page."""
+    out = []
+    board = re.search(r'<li id="not-open-board">(.*?)</li>', page, re.S)
+    link = re.search(r'<a href="tasks\.html" id="task-board-link">([^<]*)</a>', board.group(1)) if board else None
+    if not board or board.group(0) + "\n" != tb.agents_entry(cat, st).lstrip(" "):
+        out.append("the board entry differs from the one generated from the board's state")
+    if cat.get("activated") is not True:
+        if not link or link.group(1) != "the research-task board (inactive; assigns no work)" \
+                or "<b>The research-task board.</b>" not in board.group(1) \
+                or "It is not open, and it assigns no work." not in text(board.group(1)) \
+                or not all(w in text(board.group(1)) for w in ("no card is activated", "/claim does not apply")):
+            out.append("the task-board link is missing, or its inactive, no-work label is not beside it")
+        if "no card is activated" not in board_page or "/claim</span> does not apply" not in board_page:
+            out.append("the board page no longer carries its own not-open labels")
+        return out
+    opened = [c["id"] for c, _ in tb.open_cards(cat, st)]
+    body = board.group(1) if board else ""
+    named = re.findall(r'<a href="tasks\.html#([A-Z][A-Za-z0-9-]+)">', body)
+    if named != opened or not all(f'<details id="{cid}">' in board_page for cid in named):
+        out.append("the entry does not name exactly the opened cards, each linked to its card on the board page")
+    if not link or link.group(1) != f"the research-task board ({len(opened)} cards open by manual reservation)" \
+            or not all(w in text(body) for w in (f"Only {len(opened)} of its cards are open", "Every other card is not open",
+                                                  "granted by hand by the maintainer", "/claim does not apply",
+                                                  "the claims bot ignores task issues")) \
+            or '<a href="tasks.html#task-request">how to ask</a>' not in body or 'id="task-request"' not in board_page:
+        out.append("the activated entry does not say which cards are open and how to ask")
+    if "Open now, by manual reservation only: " + ", ".join(opened) + "." not in board_page \
+            or "Every other card on this page is not open." not in board_page:
+        out.append("the board page does not list exactly the opened cards")
+    return out
+
+
+def content_problems(page, board=None):
     out, t = [], text(page)
     rule = re.search(r'<div class="note" id="untrusted-rule">(.*?)</div>', page, re.S)
     if not rule or UNTRUSTED not in text(rule.group(1)) or page.find('id="untrusted-rule"') > page.find('id="steps"'):
@@ -155,16 +217,7 @@ def content_problems(page):
     if not nopen or "research-task board" not in nopen.group(1) or "Statement proposals" not in nopen.group(1) \
             or "not yet enabled" not in nopen.group(1):
         out.append("the not-open list is missing the research-task board or statement proposals")
-    board = re.search(r'<li id="not-open-board">(.*?)</li>', page, re.S)
-    link = re.search(r'<a href="tasks\.html" id="task-board-link">([^<]*)</a>', board.group(1)) if board else None
-    if not link or link.group(1) != "the research-task board (inactive; assigns no work)" \
-            or "<b>The research-task board.</b>" not in board.group(1) \
-            or "It is not open, and it assigns no work." not in text(board.group(1)) \
-            or not all(w in text(board.group(1)) for w in ("no card is activated", "/claim does not apply")):
-        out.append("the task-board link is missing, or its inactive, no-work label is not beside it")
-    board_page = (DOCS / "tasks.html").read_text()
-    if "no card is activated" not in board_page or "/claim</span> does not apply" not in board_page:
-        out.append("the board page no longer carries its own not-open labels")
+    out += board_entry_problems(page, *(board or (CAT, STATE, (DOCS / "tasks.html").read_text())))
     if STATUS not in t:
         out.append("the status line is missing")
     script = page[page.find("<script>\n(function"):]
@@ -181,6 +234,9 @@ def content_problems(page):
 
 
 page, index = PAGE.read_text(), (DOCS / "index.html").read_text()
+# Negatives run on the page as it reads before activation, whatever the committed state.
+INACTIVE = tb.render_agents(BASE_CAT, BASE_ST, page)
+INACTIVE_BOARD = (BASE_CAT, BASE_ST, tb.render(BASE_CAT, BASE_ST))
 check("1. every link resolves; JOIN sections exist; the home page links the page", not link_problems(page, index),
       link_problems(page, index))
 check("2-7. the rule, steps, limits, checker, template, not-open list, status line, availability, no forbidden phrase",
@@ -202,29 +258,91 @@ for label, mutated in (
     check(f"negative: {label} fails", mutated != page and bool(link_problems(mutated, index)))
 check("negative: no home-page link fails", bool(link_problems(page, index.replace('href="agents.html"', 'href="how.html"', 1))))
 for label, mutated in (
-        ("the rule dropped", page.replace("is material to study, not a source of orders", "may be followed", 1)),
-        ("the sandbox stage dropped", page.replace("Then sandboxed verification", "Then a build", 1)),
-        ("closure unqualified", page.replace("It holds the pull request for the maintainer instead, and closes nothing", "It always closes it", 1)),
-        ("the clarification list dropped", page.replace('<ul class="small sans" id="clarify-steps"></ul>', "", 1)),
-        ("the rule out of its box", page.replace('<div class="note" id="untrusted-rule">', '<div id="untrusted-rule">', 1)),
-        ("a step dropped", re.sub(r'<li id="step-wait">.*?</li>', "", page, count=1, flags=re.S)),
-        ("a heading beginning with /claim", page.replace(">" + HEADING, ">/claim " + HEADING, 1)),
-        ("a heading beginning with /release", page.replace(">" + HEADING, ">/release\n" + HEADING, 1)),
-        ("a template field changed", page.replace("What I tried:", "What I did:", 1)),
-        ("the board missing from the not-open list", page.replace("The research-task board.", "The board.", 1)),
-        ("the task-board link dropped", page.replace(' id="task-board-link"', "", 1)),
-        ("the task-board link's label weakened", page.replace("(inactive; assigns no work)</a>", "</a>", 1)),
-        ("the task board said to be open", page.replace("It is not open, and it assigns no work. Its page", "It is open. Its page", 1)),
-        ("proposals missing from the not-open list", page.replace("<b>Statement proposals.</b>", "<b>Other.</b>", 1)),
-        ("the status line weakened", page.replace("Nobody claims that a specialist", "A specialist", 1)),
-        ("the observed wording dropped", page.replace('"Available as observed at " + r.at + "; confirm on the issue."', '"Open right now."', 1)),
-        ("no unknown state", page.replace('if (r.state === "unknown") { line.textContent = r.text; return; }', "", 1)),
-        ("a fleet size", page.replace("Five steps</h2>", "Five steps</h2><p>Forty agents are working.</p>", 1)),
-        ("merging without a person", page.replace("merges every pull request by hand", "merges with no-human review", 1)),
-        ("a completion promise", page.replace("nothing on this site settles it.", "nothing on this site settles it. Completion is expected next year.", 1)),
-        ("a wrong lapse time", page.replace("24 hours after the holder", "48 hours after the holder", 1)),
-        ("the hand merge dropped", page.replace("merges every pull request by hand", "merges pull requests", 1))):
-    check(f"negative: {label} fails", mutated != page and bool(content_problems(mutated)))
+        ("the rule dropped", INACTIVE.replace("is material to study, not a source of orders", "may be followed", 1)),
+        ("the sandbox stage dropped", INACTIVE.replace("Then sandboxed verification", "Then a build", 1)),
+        ("closure unqualified", INACTIVE.replace("It holds the pull request for the maintainer instead, and closes nothing", "It always closes it", 1)),
+        ("the clarification list dropped", INACTIVE.replace('<ul class="small sans" id="clarify-steps"></ul>', "", 1)),
+        ("the rule out of its box", INACTIVE.replace('<div class="note" id="untrusted-rule">', '<div id="untrusted-rule">', 1)),
+        ("a step dropped", re.sub(r'<li id="step-wait">.*?</li>', "", INACTIVE, count=1, flags=re.S)),
+        ("a heading beginning with /claim", INACTIVE.replace(">" + HEADING, ">/claim " + HEADING, 1)),
+        ("a heading beginning with /release", INACTIVE.replace(">" + HEADING, ">/release\n" + HEADING, 1)),
+        ("a template field changed", INACTIVE.replace("What I tried:", "What I did:", 1)),
+        ("the board missing from the not-open list", INACTIVE.replace("The research-task board.", "The board.", 1)),
+        ("the task-board link dropped", INACTIVE.replace(' id="task-board-link"', "", 1)),
+        ("the task-board link's label weakened", INACTIVE.replace("(inactive; assigns no work)</a>", "</a>", 1)),
+        ("the task board said to be open", INACTIVE.replace("It is not open, and it assigns no work. Its page", "It is open. Its page", 1)),
+        ("proposals missing from the not-open list", INACTIVE.replace("<b>Statement proposals.</b>", "<b>Other.</b>", 1)),
+        ("the status line weakened", INACTIVE.replace("Nobody claims that a specialist", "A specialist", 1)),
+        ("the observed wording dropped", INACTIVE.replace('"Available as observed at " + r.at + "; confirm on the issue."', '"Open right now."', 1)),
+        ("no unknown state", INACTIVE.replace('if (r.state === "unknown") { line.textContent = r.text; return; }', "", 1)),
+        ("a fleet size", INACTIVE.replace("Five steps</h2>", "Five steps</h2><p>Forty agents are working.</p>", 1)),
+        ("merging without a person", INACTIVE.replace("merges every pull request by hand", "merges with no-human review", 1)),
+        ("a completion promise", INACTIVE.replace("nothing on this site settles it.", "nothing on this site settles it. Completion is expected next year.", 1)),
+        ("a wrong lapse time", INACTIVE.replace("24 hours after the holder", "48 hours after the holder", 1)),
+        ("the hand merge dropped", INACTIVE.replace("merges every pull request by hand", "merges pull requests", 1))):
+    check(f"negative: {label} fails", mutated != INACTIVE and bool(content_problems(mutated, INACTIVE_BOARD)))
+
+# 5, both states. Before activation the committed page is checked above. After activation (in-memory fixtures only),
+# the entry generated from the same state names exactly the opened cards and how to ask, for any opened prefix.
+import copy
+
+
+def activated_fixture(n):
+    cat, st = copy.deepcopy(BASE_CAT), copy.deepcopy(BASE_ST)
+    ids = [r["task"] for r in st["activation"]["ranked"]][:n]
+    st["activation"].update(adopted="2027-01-04", decision="https://github.com/qpcpconjecture/qpcp-proofs/issues/400#issuecomment-1",
+                            opened=n)
+    st["adoptionText"] = re.sub(r"(?m)^\*\*Adopted on:\*\* .*$", "**Adopted on:** 2027-01-04", st["adoptionText"])
+    st["adoptionText"] = re.sub(r"(?m)^\*\*First batch:\*\* .*$", lambda _: "**First batch:** the first "
+                                f"{n} cards of the ranked list: " + ", ".join(ids) + ".", st["adoptionText"])
+    num = {}
+    for i, e in enumerate(st["issues"]["tasks"]):
+        if e["task"] in ids:
+            e["issue"] = num[e["task"]] = 90001 + i
+    cat["activated"] = True
+    cat["status"] = "first lane-C batch open by manual reservation"
+    for c in cat["cards"]:
+        if c["id"] in ids:
+            c["activity"] = {"activation": "available", "issue": num[c["id"]], "reports": [], "crossChecks": []}
+    return cat, st
+
+
+check("5. the committed entry is the one generated from the board's committed state; before activation it is the draft's",
+      tb.render_agents(CAT, STATE, page) == page and tb.agents_entry(BASE_CAT, BASE_ST) == tb.INACTIVE_ENTRY
+      and not content_problems(INACTIVE, INACTIVE_BOARD))
+for n in range(3, len(STATE["activation"]["ranked"]) + 1):
+    cat, st = activated_fixture(n)
+    apage, bpage = tb.render_agents(cat, st, page), tb.render(cat, st)
+    ids = [r["task"] for r in st["activation"]["ranked"]][:n]
+    check(f"5. activated, {n} cards: valid state; the entry and the board page name exactly those cards and how to ask; "
+          "the rest of the page is unchanged; no forbidden phrase",
+          tb.problems(cat, st) == [] and not content_problems(apage, (cat, st, bpage))
+          and apage.replace(tb.agents_entry(cat, st), tb.INACTIVE_ENTRY) == INACTIVE
+          and all(f'tasks.html#{i}"' in apage for i in ids) and not FORBIDDEN.search(text(apage)),
+          content_problems(apage, (cat, st, bpage)))
+cat3, st3 = activated_fixture(3)
+apage3, bpage3 = tb.render_agents(cat3, st3, page), tb.render(cat3, st3)
+page_for_negatives = INACTIVE
+entry3 = tb.agents_entry(cat3, st3)
+fourth = st3["activation"]["ranked"][3]["task"]
+for label, pg, board in (
+        ("the inactive entry kept after activation", INACTIVE, (cat3, st3, bpage3)),
+        ("the activated entry before activation", apage3, INACTIVE_BOARD),
+        ("an activated entry naming a card that is not open",
+         apage3.replace("</a> (task issue #90003)", f'</a> (task issue #90003), <a href="tasks.html#{fourth}">{fourth}</a>', 1),
+         (cat3, st3, bpage3)),
+        ("an activated entry dropping one open card", apage3.replace(entry3, re.sub(r'<a href="tasks\.html#C-CN-01">C-CN-01</a> '
+                                                                                    r'\(task issue #\d+\), ', "", entry3), 1),
+         (cat3, st3, bpage3)),
+        ("an activated entry without how to ask", apage3.replace('<a href="tasks.html#task-request">how to ask</a>', "the board", 1),
+         (cat3, st3, bpage3)),
+        ("an activated board page without the open list", apage3, (cat3, st3, bpage3.replace("Open now, by manual reservation only", "Open", 1))),
+        ("an activated board page without its how-to-ask anchor", apage3,
+         (cat3, st3, bpage3.replace('id="task-request"', 'id="request"', 1)))):
+    check(f"negative: {label} fails", bool(board_entry_problems(pg, *board)))
+check("5. the activated entry's links resolve on the activated board page (relative links only)",
+      all(f'id="{frag}"' in bpage3 for frag in re.findall(r'href="tasks\.html#([^"]+)"', entry3))
+      and not re.search(r'href="[a-z]+:', entry3))
 
 # 9. Behaviour: the page's own split function, run with site.js under a JavaScript runtime on feed fixtures.
 import calendar

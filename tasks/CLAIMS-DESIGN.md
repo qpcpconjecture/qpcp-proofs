@@ -48,6 +48,14 @@ That is a proof-step claim service. Giving a task issue the `step` label would m
 
 Until then the maintainer may record assignments by hand on the task issue and refresh the board with each weekly batch, labelled plainly as **manual, as-of state**. The board must not suggest that the `/claim` automation already serves tasks.
 
+The hand record is `tasks/assignments.json`. `python3 -I scripts/task_board.py check-grant` checks a proposed grant against that record, the mapping and a complete list of lane-A claimants. It enforces:
+- one assignment for each account and each known operator, including one awaiting publication;
+- ten reservations and twenty queued records, with room in the queue for every outstanding reservation and the new grant;
+- no simultaneous lane-A claim;
+- the budget and the stop.
+
+It reads nothing itself. An incomplete list of lane-A claimants means no grant.
+
 Not needed unless the issue-based route proves insufficient in measured use:
 - a spreadsheet or API claim ledger;
 - a scheduler;

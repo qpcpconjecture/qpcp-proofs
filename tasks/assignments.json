@@ -1,0 +1,5 @@
+{
+ "schema": "qpcp-tasks/assignments/1",
+ "about": "The hand assignment record: manual, as-of state kept by the maintainer. Between batches this file and the task issue are authoritative; the board is a dated snapshot. One record per grant: holder account, declared operator (declared, not verified), task and revision, its issue, grant and expiry times (UTC), and its disposition. 'reserved' and 'awaiting publication' both hold the account and its known operator; the hold ends only at publication or a recorded terminal disposition (rejected, withdrawn, lapsed). Empty until activation.",
+ "records": []
+}

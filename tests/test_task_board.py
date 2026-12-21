@@ -16,6 +16,9 @@ submitted script is executed: the board is data, and these tests read it.
      separate draft version, names what it replaces, and states the limits and the E allowance.
   7. Only with --quotes (not part of CI): every ready quote is found on its page in the PDF bytes the card
      binds. With --quotes, a missing PyMuPDF FAILS; it never skips.
+  8. Activation: the committed adoption, mapping and assignment record; activated states as in-memory fixtures from
+     the inactive base (every opened prefix; flipping `activated` alone and a card opened without its mapped issue are
+     invalid); the grant, record and batch checks; the issue texts; the pages generated from the state.
 
   python3 -I tests/test_task_board.py             sections 1-6 (the CI step)
   python3 -I tests/test_task_board.py --quotes    sections 1-7 (needs PyMuPDF)
@@ -48,17 +51,39 @@ def load_module(name, path):
 
 tb = load_module("task_board", ROOT / "scripts" / "task_board.py")
 CAT = tb.load()
+ST = tb.load_state()
 CARDS = CAT["cards"]
 READY = [c for c in CARDS if c["state"] == "ready"]
+OPENED = tb.opened_ids(CAT, ST)  # empty until the activation change; the tests below hold in either state
+
+
+def inactive_base():
+    """The committed catalogue and state with every activation field reset: the draft every fixture starts from."""
+    cat, st = copy.deepcopy(CAT), copy.deepcopy(ST)
+    cat["activated"] = False
+    cat["status"] = "draft package for review; nothing activated"
+    for c in cat["cards"]:
+        c["activity"] = copy.deepcopy(tb.DRAFT_ACTIVITY)
+    st["activation"].update(adopted=None, decision=None, opened=0)
+    st["activation"]["stop"]["stopped"] = None
+    for e in st["issues"]["tasks"]:
+        e["issue"] = None
+    st["assignments"]["records"] = []
+    st["adoptionText"] = tb.ADOPTED_LINE.sub(lambda _: f"**Adopted on:** {tb.BLANK_DATE}", st["adoptionText"])
+    st["adoptionText"] = tb.BATCH_LINE.sub(lambda _: f"**First batch:** {tb.BLANK_BATCH}", st["adoptionText"])
+    return cat, st
+
+
+BASE_CAT, BASE_ST = inactive_base()
 
 
 def broken(mutate, card_index=None):
-    cat = copy.deepcopy(CAT)
+    cat = copy.deepcopy(BASE_CAT)
     if card_index is None:
         mutate(cat)
     else:
         mutate(cat["cards"][card_index])
-    return tb.problems(cat)
+    return tb.problems(cat, BASE_ST)
 
 
 def first(pred):
@@ -68,8 +93,10 @@ def first(pred):
 # ---------------------------------------------------------------------------------------------------------------
 print("1. catalogue schema")
 check("1. the committed catalogue is valid", tb.problems(CAT) == [], tb.problems(CAT)[:5])
-check("1. it activates nothing", CAT["activated"] is False
-      and all(c["activity"]["activation"] == "not open" and c["activity"]["issue"] is None for c in CARDS))
+check("1. the committed state opens exactly the adopted prefix (nothing before the activation change)",
+      all((c["activity"]["activation"] == "not open" and c["activity"]["issue"] is None) == (c["id"] not in OPENED) for c in CARDS)
+      and (CAT["activated"] is True) == bool(OPENED))
+check("1. the inactive base is valid", tb.problems(BASE_CAT, BASE_ST) == [], tb.problems(BASE_CAT, BASE_ST)[:3])
 check("1. ids are unique and well formed", len({c["id"] for c in CARDS}) == len(CARDS)
       and all(tb.ID.match(c["id"]) for c in CARDS))
 check("1. every source is bound by full SHA-256 to a file under docs/volumes/ that exists on this tree",
@@ -121,7 +148,7 @@ for desc, mut, i in CASES:
     check(f"1. caught: {desc}", broken(mut, i) != [], "no problem reported")
 check("1. caught: a duplicate task id", broken(lambda cat: cat["cards"].append(copy.deepcopy(cat["cards"][0]))) != [])
 check("1. caught: a changed standing label", broken(lambda cat: cat.update(label=cat["label"].replace("unverified", "verified"))) != [])
-check("1. caught: activated true", broken(lambda cat: cat.update(activated=True)) != [])
+check("1. caught: activated true (alone)", broken(lambda cat: cat.update(activated=True)) != [])
 check("1. caught: another schema", broken(lambda cat: cat.update(schema="qpcp-tasks/catalogue/0")) != [])
 xxx = first(lambda c: c["id"] == "C-XXX-01")
 check("1. caught: C-XXX-01 with Theorem 2.1 as its locator and no structured reference to it",
@@ -131,10 +158,10 @@ for bad in ("javascript:void(0)", "https://example.com/x.pdf", "docs/volumes/../
             "docs/volumes/other.pdf", f"volumes/{srcf}", f"docs/volumes/{srcf}?x=1"):
     check(f"1. caught: a source path {bad!r}",
           broken(lambda cat: cat["sources"][srcf].update(path=bad)) != [])
-evil_src = copy.deepcopy(CAT)
+evil_src = copy.deepcopy(BASE_CAT)
 evil_src["sources"][srcf]["path"] = "javascript:void(0)"
 check("1. the renderer never emits a source path's scheme: links are built from the validated file name",
-      "javascript:" not in tb.render(evil_src))
+      "javascript:" not in tb.render(evil_src, BASE_ST))
 for k in ("asOf", "searchNote", "readyMeans"):
     check(f"1. caught: the catalogue without {k}", broken(lambda cat: cat.pop(k)) != [])
 
@@ -296,8 +323,8 @@ rp = Rows()
 rp.feed(page)
 check("4. one table row per card, with the six columns (lane, task, source and page, question, expected output, state)",
       len(rp.rows) == len(CARDS) and all(len(r) == 6 for r in rp.rows), (len(rp.rows), len(CARDS)))
-FACT = re.compile(r"^(not open \(draft; nothing activated\)|available|claimed); reports published: \d+; "
-                  r"cross-checks received: \d+(; reported: agreement \d+, disagreement \d+, unknown \d+)?$")
+FACT = re.compile(r"^(not open \(draft; nothing activated\)|not open|available|claimed); reports published: \d+; "
+                  r"cross-checks received: \d+( \(eligible: \d+\); reported: agreement \d+, disagreement \d+, unknown \d+)?$")
 state_lines = [r[5].split("\n") for r in rp.rows]
 check("4. the state column holds only the state and the mechanical facts (plus a candidate's reason)",
       all(ls[0] in tb.STATES and FACT.match(ls[1]) for ls in state_lines), state_lines[:2])
@@ -360,7 +387,11 @@ check("5. the validation step adds no permission: check.yml's top-level permissi
       re.search(r"^permissions:\n  contents: read\n\n", cy, re.M) is not None)
 rh = (ROOT / "docs" / "research.html").read_text(encoding="utf-8")
 links = re.findall(r'<a href="tasks\.html"[^>]*>(.*?)</a>', rh)
-check("5. the research page links the board once, labelled as a draft", len(links) == 1 and "draft" in links[0].lower(), links)
+check("5. the research page links the board once, labelled by the board's state (a draft before activation; the number "
+      "of open cards after it), its paragraph generated from that state",
+      len(links) == 1 and tb.research_entry(CAT, ST) in rh
+      and (("draft" in links[0].lower()) if not OPENED else links[0] == f"research-task board ({len(OPENED)} cards open by manual reservation)"),
+      links)
 check("5. the research page does not load the catalogue", "catalogue.json" not in rh)
 check("5. the claim workflow still answers step issues only", "'step'" in (ROOT / ".github/workflows/claim.yml").read_text()
       and "research-task" not in (ROOT / ".github/workflows/claim.yml").read_text())
@@ -399,6 +430,475 @@ check("6. E stays within the existing allowance, and the allowance is stated (fi
 claims = (ROOT / "tasks" / "CLAIMS-DESIGN.md").read_text()
 check("6. the claims note is design only and changes no workflow",
       "design, not implemented" in claims and "does not change `.github/workflows/claim.yml`" in claims)
+
+# ---------------------------------------------------------------------------------------------------------------
+print("8. activation (the committed state, and activated states as in-memory fixtures from the inactive base)")
+ACT = BASE_ST["activation"]
+RANKED = [r["task"] for r in ACT["ranked"]]
+STEP_NUMS = ST["stepIssueNumbers"]
+check("8. the committed state is valid", tb.problems(CAT) == [], tb.problems(CAT)[:3])
+if not OPENED:
+    check("8. before activation: nothing adopted, nothing opened, no assignment; an issue id is blank or a created, "
+          "not-open issue",
+          ST["activation"]["adopted"] is None and ST["activation"]["opened"] == 0 and ST["assignments"]["records"] == []
+          and all(e["issue"] is None or isinstance(e["issue"], int) for e in ST["issues"]["tasks"]))
+    pre = copy.deepcopy(BASE_ST)
+    for i, e in enumerate(pre["issues"]["tasks"][:3]):
+        e["issue"] = 90001 + i
+    check("8. before activation the maintainer may record created (not open) issue ids; the cards stay not open",
+          tb.problems(BASE_CAT, pre) == [] and "Nothing on this page is open yet" in tb.render(BASE_CAT, pre), tb.problems(BASE_CAT, pre)[:3])
+else:
+    check("8. after activation: dated, a prefix of three or more ranked cards, each with its numeric issue",
+          tb.DATE.match(ST["activation"]["adopted"] or "") is not None and OPENED == RANKED[:len(OPENED)] and len(OPENED) >= 3
+          and all(isinstance(tb.mapping(ST)[t][1], int) for t in OPENED))
+check("8. the adoption binds the policy version and the exact bytes of the policy file",
+      ACT["policy"] == tb.POLICY and ACT["policySha256"] == hashlib.sha256(ST["policyBytes"]).hexdigest())
+check("8. the adoption: lane C only, D closed, E behind its gate; one per account and operator, 10, 20, no lane-A claim; "
+      "a budget, a stop and the owner role",
+      ACT["lanes"]["D"] == "closed" and ACT["lanes"]["E"].startswith("not opened")
+      and ACT["limits"] == {"assignmentsPerAccountAndOperator": 1, "reservations": 10, "queued": 20,
+                            "laneAClaimAtTheSameTime": False, "reservationHours": 72}
+      and ACT["budget"]["assignmentsPerOpenedCard"] >= 1 and ACT["stop"]["rule"] and ACT["owner"] == "the maintainer")
+adopt = BASE_ST["adoptionText"]
+check("8. the adoption text names the policy and owner role; its date and batch lines are blank or, once adopted, filled",
+      tb.POLICY in adopt and "the maintainer" in adopt and f"**Adopted on:** {tb.BLANK_DATE}" in adopt
+      and f"**First batch:** {tb.BLANK_BATCH}" in adopt
+      and (ST["adoptionText"] == adopt) == (not OPENED))
+check("8. eight ranked cards, ready lane C, distinct volumes, 60-minute stops, no context-only subclaim, a reason each",
+      len(RANKED) == 8 and len({BY[t]["source"]["volume"] for t in RANKED}) == 8
+      and all(BY[t]["lane"] == "C" and BY[t]["state"] == "ready" and BY[t]["stop"]["minutes"] == 60
+              and not any(s.get("role") for s in BY[t].get("subclaims") or []) and r["reason"]
+              and r["revision"] == BY[t]["revision"] for t, r in zip(RANKED, ACT["ranked"])), RANKED)
+check("8. the minimum batch is the top three", ACT["minimumBatch"] == 3 == tb.MIN_BATCH)
+check("8. the mapping uses the research-task label and lists the ranked cards",
+      ST["issues"]["label"] == "research-task" and [e["task"] for e in ST["issues"]["tasks"]] == RANKED)
+
+
+def adoption_text(n, date="2027-01-04", ids=None):
+    ids = ids if ids is not None else RANKED[:n]
+    return adopt.replace(f"**Adopted on:** {tb.BLANK_DATE}", f"**Adopted on:** {date}").replace(
+        f"**First batch:** {tb.BLANK_BATCH}", f"**First batch:** the first {n} cards of the ranked list: " + ", ".join(ids) + ".")
+
+
+def activated(n, ranked=None, decision="https://github.com/qpcpconjecture/qpcp-proofs/issues/400#issuecomment-1"):
+    """An activated catalogue and state opening the first n ranked cards (a fixture from the base, never written)."""
+    cat, st = copy.deepcopy(BASE_CAT), copy.deepcopy(BASE_ST)
+    if ranked is not None:
+        st["activation"]["ranked"] = [{"rank": i, "task": t, "revision": BY[t]["revision"], "reason": "fixture"}
+                                      for i, t in enumerate(ranked, 1)]
+        st["issues"]["tasks"] = [{"task": t, "revision": BY[t]["revision"], "issue": None} for t in ranked]
+    ids = [r["task"] for r in st["activation"]["ranked"]][:n]
+    st["activation"].update(adopted="2027-01-04", decision=decision, opened=n)
+    st["adoptionText"] = adoption_text(n, ids=ids)
+    num = {}
+    for i, e in enumerate(st["issues"]["tasks"]):
+        if e["task"] in ids:
+            e["issue"] = num[e["task"]] = 90001 + i
+    cat["activated"] = True
+    cat["status"] = "first lane-C batch open by manual reservation"
+    for c in cat["cards"]:
+        if c["id"] in ids:
+            c["activity"] = {"activation": "available", "issue": num[c["id"]], "reports": [], "crossChecks": []}
+    return cat, st
+
+
+def has(problems, words):
+    return any(words in x for x in problems)
+
+
+for n in range(3, len(RANKED) + 1):
+    cat, st = activated(n)
+    pr = tb.problems(cat, st)
+    page_n = tb.render(cat, st)
+    open_sec = page_n.split('<section id="open-now"', 1)[1].split("</section>", 1)[0] if 'id="open-now"' in page_n else ""
+    listed = re.findall(r'<li><a href="#([^"]+)">', open_sec)
+    rows_n = Rows()
+    rows_n.feed(page_n)
+    states = {r[1].split(" ")[0]: r[5].split("\n")[1].split(";")[0] for r in rows_n.rows}
+    entry = tb.agents_entry(cat, st)
+    check(f"8. prefix {n}: the activated package is valid; the board lists exactly the first {n} ranked cards as open, "
+          "every other card not open; the agents entry names exactly them",
+          pr == [] and listed == RANKED[:n]
+          and all(states[c["id"]] == ("available" if c["id"] in RANKED[:n] else "not open") for c in CARDS)
+          and re.findall(r'tasks\.html#([A-Z][A-Za-z0-9-]+)"', entry) == RANKED[:n]
+          and f"Only {n} of its cards are open" in entry and "/claim</span> does not apply" in entry,
+          (pr[:3], listed, entry[:200]))
+for n in (1, 2, len(RANKED) + 1):
+    cat, st = activated(min(n, len(RANKED)))
+    st["activation"]["opened"] = n
+    st["adoptionText"] = adoption_text(n)
+    check(f"8. caught: opening {n} card(s) (the batch is 3 to {len(RANKED)} cards)", has(tb.problems(cat, st), "opened must be between"))
+cat3, st3 = activated(3)
+check("8. the minimum batch renders the how-to-ask paragraph, the issue links and the adopted policy",
+      'id="task-request"' in tb.render(cat3, st3) and "issues/90001" in tb.render(cat3, st3)
+      and "(adopted 2027-01-04" in tb.render(cat3, st3) and "(draft)" not in tb.render(cat3, st3))
+
+
+def neg(desc, mutate, words, n=3):
+    cat, st = activated(n)
+    mutate(cat, st)
+    pr = tb.problems(cat, st)
+    check(f"8. caught: {desc}", has(pr, words), pr[:4])
+
+
+def flip_alone(cat, st):
+    cat.clear()
+    cat.update(copy.deepcopy(BASE_CAT), activated=True)
+    st.clear()
+    st.update(copy.deepcopy(BASE_ST))
+
+
+neg("flipping activated alone (no date, decision, batch or mapped issue)", flip_alone, "needs the adoption date")
+neg("flipping activated alone also leaves opened at 0", flip_alone, "opened must be between")
+neg("a card marked open without a mapped issue",
+    lambda cat, st: st["issues"]["tasks"][0].update(issue=None), "needs its numeric issue")
+neg("an open card whose activity names another issue than the mapping",
+    lambda cat, st: next(c for c in cat["cards"] if c["id"] == RANKED[0])["activity"].update(issue=90099), "needs its numeric issue")
+neg("a card outside the opened prefix marked available with an issue",
+    lambda cat, st: next(c for c in cat["cards"] if c["id"] == RANKED[3]).update(
+        activity={"activation": "available", "issue": 90004, "reports": [], "crossChecks": []}), "does not open stays not open")
+neg("an issue id for a card this activation does not open",
+    lambda cat, st: st["issues"]["tasks"][3].update(issue=90004), "does not open")
+neg("a mapping at another revision than the card",
+    lambda cat, st: st["issues"]["tasks"][0].update(revision=BY[RANKED[0]]["revision"] + 1), "mapped at revision")
+neg("a ranked entry at another revision than the card",
+    lambda cat, st: st["activation"]["ranked"][0].update(revision=9), "ranked at revision")
+neg("a task issue that is a step issue", lambda cat, st: (st["issues"]["tasks"][0].update(issue=min(STEP_NUMS)),
+                                                          next(c for c in cat["cards"] if c["id"] == RANKED[0])["activity"].update(issue=min(STEP_NUMS))),
+    "is a step issue")
+neg("two tasks on one issue", lambda cat, st: (st["issues"]["tasks"][1].update(issue=90001),
+                                               next(c for c in cat["cards"] if c["id"] == RANKED[1])["activity"].update(issue=90001)),
+    "two tasks map to one issue")
+neg("the label step instead of research-task", lambda cat, st: st["issues"].update(label="step"), "the label 'research-task'")
+neg("a decision that is not a comment link", lambda cat, st: st["activation"].update(decision="see the forum"), "dated decision comment")
+neg("an activated catalogue whose status still says nothing is activated",
+    lambda cat, st: cat.update(status="draft package for review; nothing activated"), "status")
+catN, stN = activated(3, decision=None)
+check("8. the decision link may follow the merge: an activated state with a date and no link yet is valid, and its page "
+      "names the adoption date", tb.problems(catN, stN) == [] and "(adopted 2027-01-04). " in tb.render(catN, stN), tb.problems(catN, stN)[:3])
+neg("an activated catalogue without its adoption date", lambda cat, st: st["activation"].update(adopted=None), "adoption date")
+neg("an adoption text whose date differs", lambda cat, st: st.update(adoptionText=adoption_text(3, "2027-02-01")), "date differs")
+neg("an adoption text still blank", lambda cat, st: st.update(adoptionText=adopt), "batch line must read")
+neg("a lane-E card in the ranked list", lambda cat, st: st["activation"]["ranked"].append(
+    {"rank": 9, "task": "E-IX-01", "revision": BY["E-IX-01"]["revision"], "reason": "x"}), "only ready lane-C cards")
+neg("a card with a context-only subclaim in the ranked list", lambda cat, st: st["activation"]["ranked"].append(
+    {"rank": 9, "task": "C-XXX-01", "revision": BY["C-XXX-01"]["revision"], "reason": "x"}), "context-only subclaim")
+neg("eleven reservations allowed by the limits", lambda cat, st: st["activation"]["limits"].update(reservations=11), "the limits must be")
+neg("a lane-A claim allowed at the same time", lambda cat, st: st["activation"]["limits"].update(laneAClaimAtTheSameTime=True), "the limits must be")
+neg("lane D opened", lambda cat, st: st["activation"]["lanes"].update(D="open"), "D closed")
+neg("an owner named instead of the role", lambda cat, st: st["activation"].update(owner="someone"), "owner role")
+neg("no budget", lambda cat, st: st["activation"].update(budget={}), "the budget needs")
+neg("no stop rule", lambda cat, st: st["activation"].update(stop={"stopped": None}), "the stop needs")
+neg("a policy file changed after adoption", lambda cat, st: st.update(policyBytes=st["policyBytes"] + b" "), "exact bytes")
+neg("a claimed card with no assignment",
+    lambda cat, st: next(c for c in cat["cards"] if c["id"] == RANKED[0])["activity"].update(activation="claimed"), "claimed exactly when")
+neg("a listed cross-check carrying a stored eligible flag",
+    lambda cat, st: next(c for c in cat["cards"] if c["id"] == RANKED[0])["activity"].update(
+        crossChecks=[{"position": "agreement", "internal": True, "eligible": True}]), "never stored")
+check("8. caught: an assignment before activation", has(tb.problems(BASE_CAT, dict(copy.deepcopy(BASE_ST), assignments={
+    "schema": tb.ASSIGN_SCHEMA, "records": [{"task": RANKED[0]}]})), "assignment"))
+
+
+def grant(task, holder, operator=None, at="2027-01-05T10:00:00Z", until="2027-01-08T10:00:00Z", st=None):
+    m = tb.mapping(st or ST)
+    return {"task": task, "revision": BY[task]["revision"], "issue": m[task][1], "holder": holder,
+            "declaredOperator": operator or f"op-{holder}", "grantedAt": at, "expiresAt": until, "disposition": "reserved",
+            "dispositionAt": None, "submission": None}
+
+
+def with_records(cat, st, recs):
+    st = copy.deepcopy(st)
+    st["assignments"]["records"] = recs
+    cat = copy.deepcopy(cat)
+    held = {r["task"] for r in recs if r["disposition"] in tb.HOLDING}
+    for c in cat["cards"]:
+        if c["activity"]["activation"] in ("available", "claimed"):
+            c["activity"]["activation"] = "claimed" if c["id"] in held else "available"
+    return cat, st
+
+
+g1 = grant(RANKED[0], "alice", st=st3)
+check("8. a first grant on an open card, with a complete lane-A read, is allowed", tb.grant_problems(g1, cat3, st3, []) == [],
+      tb.grant_problems(g1, cat3, st3, []))
+catA, stA = with_records(cat3, st3, [g1])
+check("8. the record of that grant validates, and its card shows claimed", tb.problems(catA, stA) == [], tb.problems(catA, stA)[:3])
+check("8. refused: an incomplete lane-A read (no claimant list) means no grant",
+      has(tb.grant_problems(grant(RANKED[1], "bob", st=st3), cat3, st3, None), "not read completely"))
+check("8. refused: a lane-A claim holder", has(tb.grant_problems(grant(RANKED[1], "bob", st=st3), cat3, st3, ["Bob"]), "lane-A step claim"))
+check("8. refused: an account whose known operator holds a lane-A claim",
+      has(tb.grant_problems(grant(RANKED[1], "bob", "carol", st=st3), cat3, st3, ["@carol"]), "lane-A step claim"))
+check("8. refused: a second assignment to the same account (case and @ ignored)",
+      has(tb.grant_problems(grant(RANKED[1], "@ALICE", "op-x", st=st3), catA, stA, []), "second assignment for account alice"))
+check("8. refused: a second assignment to the same known operator under another account",
+      has(tb.grant_problems(grant(RANKED[1], "bob", "OP-alice", st=st3), catA, stA, []), "second assignment for known operator op-alice"))
+check("8. refused: a second holder on the same task", has(tb.grant_problems(grant(RANKED[0], "bob", st=st3), catA, stA, []), "two holders at once on task"))
+waiting = dict(g1, disposition="awaiting publication", submission="https://github.com/qpcpconjecture/qpcp-proofs/issues/90001#issuecomment-5")
+catW, stW = with_records(cat3, st3, [waiting])
+check("8. refused: submitting does not free the account; a record awaiting publication still holds it",
+      tb.problems(catW, stW) == [] and has(tb.grant_problems(grant(RANKED[1], "alice", st=st3), catW, stW, []), "second assignment for account"))
+done = dict(waiting, disposition="published", dispositionAt="2027-01-11T09:00:00Z")
+catD, stD = with_records(cat3, st3, [done])
+check("8. after publication (a terminal disposition, recorded with its time) the account may take another",
+      tb.problems(catD, stD) == [] and tb.grant_problems(grant(RANKED[1], "alice", st=st3), catD, stD, []) == [])
+check("8. refused: a reservation longer than 72 hours", has(tb.grant_problems(
+    grant(RANKED[1], "bob", at="2027-01-05T10:00:00Z", until="2027-01-09T10:00:01Z", st=st3), cat3, st3, []), "within 72 hours"))
+check("8. refused: a grant dated before the adoption", has(tb.grant_problems(
+    grant(RANKED[1], "bob", at="2027-01-01T10:00:00Z", until="2027-01-02T10:00:00Z", st=st3), cat3, st3, []), "before the adoption"))
+check("8. refused: a grant on a card the activation does not open", has(tb.grant_problems(
+    dict(grant(RANKED[1], "bob", st=st3), task=RANKED[5], issue=None), cat3, st3, []), "not an opened card"))
+stS = copy.deepcopy(st3)
+stS["activation"]["stop"]["stopped"] = "2027-01-05T00:00:00Z"
+check("8. refused: any grant after the stop", has(tb.grant_problems(grant(RANKED[1], "bob", st=st3), cat3, stS, []), "intake is stopped"))
+check("8. refused: no grant at all before activation", has(tb.grant_problems(grant(RANKED[0], "bob", st=st3), BASE_CAT, BASE_ST, []), "nothing is activated"))
+spent = [dict(grant(RANKED[0], f"u{i}", st=st3), disposition="lapsed", dispositionAt="2027-01-08T10:00:00Z") for i in range(2)]
+catB, stB = with_records(cat3, st3, spent)
+check("8. refused: a third assignment on a card whose budget (two for each opened card) is used up",
+      has(tb.grant_problems(grant(RANKED[0], "zed", st=st3), catB, stB, []), f"budget is exhausted for task {RANKED[0]}"))
+check("8. the budget is per card: another card's grant is still allowed", tb.grant_problems(grant(RANKED[1], "zed", st=st3), catB, stB, []) == [])
+# The reservation and queue limits bind only when more cards are open than one batch of eight: a fixture opens more.
+WIDE = [c["id"] for c in READY if c["lane"] == "C" and not any(s.get("role") for s in c.get("subclaims") or [])][:24]
+catWd, stWd = activated(len(WIDE), WIDE)
+check("8. a wider fixture (24 ready C cards) validates", tb.problems(catWd, stWd) == [], tb.problems(catWd, stWd)[:3])
+ten = [grant(WIDE[i], f"h{i}", st=stWd) for i in range(10)]
+catT, stT = with_records(catWd, stWd, ten)
+check("8. ten reservations are allowed", tb.problems(catT, stT) == [], tb.problems(catT, stT)[:3])
+check("8. refused: an eleventh concurrent reservation",
+      has(tb.grant_problems(grant(WIDE[10], "h10", st=stWd), catT, stT, []), "more than ten concurrent reservations"))
+queue = [dict(grant(WIDE[i], f"q{i}", st=stWd), disposition="awaiting publication",
+              submission=f"https://github.com/qpcpconjecture/qpcp-proofs/issues/{90001 + i}#issuecomment-{i + 1}") for i in range(21)]
+catQ, stQ = with_records(catWd, stWd, queue)
+check("8. caught: twenty-one records awaiting publication (the queue is twenty)", has(tb.problems(catQ, stQ), "more than twenty queued"))
+for nq, nr, allowed in ((12, 7, True), (12, 8, False), (19, 0, True), (20, 0, False), (10, 10, False), (11, 8, True)):
+    recs = queue[:nq] + [grant(WIDE[nq + i], f"r{i}", st=stWd) for i in range(nr)]
+    catK, stK = with_records(catWd, stWd, recs)
+    gp = tb.grant_problems(grant(WIDE[nq + nr], "newcomer", st=stWd), catK, stK, [])
+    check(f"8. capacity: {nq} queued + {nr} reserved + 1 {'<=' if allowed else '>'} 20: the grant is "
+          f"{'allowed' if allowed else 'refused'}",
+          tb.problems(catK, stK) == [] and (gp == [] if allowed else has(gp, "capacity:")), (tb.problems(catK, stK)[:2], gp))
+catQ20, stQ20 = with_records(catWd, stWd, queue[:20])
+check("8. twenty records awaiting publication are allowed", tb.problems(catQ20, stQ20) == [], tb.problems(catQ20, stQ20)[:3])
+
+# Records and batches before publication.
+TPL = json.loads((ROOT / "tasks" / "templates" / "c-report.json").read_text())
+XTPL = json.loads((ROOT / "tasks" / "templates" / "c-crosscheck.json").read_text())
+CARD0 = BY[RANKED[0]]
+
+
+def common(account, operator, internal=False):
+    s = CARD0["source"]
+    return {"task": {"id": CARD0["id"], "revision": CARD0["revision"]}, "policy": tb.POLICY, "recordRevision": 1, "corrects": None,
+            "sources": [{"file": s["file"], "sha256": s["sha256"], "pdfPages": [97, 98]}],
+            "inputs": [{"what": "none beyond the source", "path": f"https://github.com/qpcpconjecture/qpcp-proofs/blob/main/{CAT['sources'][s['file']]['path']}",
+                        "sha256": s["sha256"]}],
+            "author": {"account": account, "declaredOperator": operator, "operatorSeparation": "declared, unverified", "internal": internal},
+            "agent": {"name": "an agent", "model": "a model", "instructionsFrom": "the card and the policy", "tools": ["PDF reader"],
+                      "humanReader": "none"},
+            "spend": {"wallMinutes": 50, "tokens": "unavailable", "stopReached": False},
+            "method": "Read the statement and proof; checked each step.", "scopeCompleted": "whole statement", "limits": [],
+            "artifacts": [{"path": f"tasks/records/{CARD0['id']}/notes.txt", "sha256": "a" * 64}], "label": tb.LABEL}
+
+
+REPORT = dict(common("alice", "op-alice"), schema=TPL["schema"],
+              claimScope={"cardScope": "whole statement", "claimQuote": CARD0["claim"]["quote"]},
+              hypothesesUsed=["the graph and bipartition, PDF 97"], dependencies=[],
+              steps=[{"step": "rank argument, PDF 98", "assessment": "support", "reasons": "each step follows"}],
+              counterexample={"claimed": False, "description": "none", "hypothesisChecks": []}, outcome="support", omittedOrUnresolved=[])
+REPORT_PATH = f"tasks/records/{CARD0['id']}/report-alice-r1.json"
+REPORT_BYTES = json.dumps(REPORT, ensure_ascii=False, indent=1).encode()
+REPORT_SHA = hashlib.sha256(REPORT_BYTES).hexdigest()
+check("8. a complete report by the holder validates", tb.record_problems(REPORT, catA, stA) == [], tb.record_problems(REPORT, catA, stA))
+for desc, mut, words in [
+        ("a placeholder left in", lambda r: r.update(method="<what was done>"), "placeholders left"),
+        ("a template field missing", lambda r: r.pop("limits"), "missing limits"),
+        ("a nested template field missing", lambda r: r["author"].pop("declaredOperator"), "author.declaredOperator"),
+        ("still marked as a template", lambda r: r.update(template=True), "still marked as a template"),
+        ("another source hash", lambda r: r["sources"][0].update(sha256="0" * 64), "source binding"),
+        ("a page outside the PDF", lambda r: r["sources"][0].update(pdfPages=[100000]), "inside the bound PDF"),
+        ("another card revision", lambda r: r["task"].update(revision=CARD0["revision"] + 1), "task binding"),
+        ("a card the activation does not open", lambda r: r["task"].update(id=RANKED[5]), "task binding"),
+        ("an author who holds no assignment", lambda r: r["author"].update(account="mallory"), "provenance"),
+        ("the holder with another declared operator", lambda r: r["author"].update(declaredOperator="op-other"), "provenance"),
+        ("operator separation claimed verified", lambda r: r["author"].update(operatorSeparation="verified"), "author"),
+        ("internal left as a string", lambda r: r["author"].update(internal="false"), "author"),
+        ("no model declared", lambda r: r["agent"].update(model=""), "agent and model"),
+        ("the standing label changed", lambda r: r.update(label=tb.LABEL.replace("unverified", "verified")), "label"),
+        ("an artifact path with ..", lambda r: r["artifacts"][0].update(path=f"tasks/records/{CARD0['id']}/../../x"), "paths and hashes"),
+        ("an artifact outside the card's record folder", lambda r: r["artifacts"][0].update(path="docs/x.txt"), "paths and hashes"),
+        ("an artifact with a URL scheme", lambda r: r["artifacts"][0].update(path="javascript:alert(1)"), "paths and hashes"),
+        ("an artifact without its full hash", lambda r: r["artifacts"][0].update(sha256="abc"), "paths and hashes"),
+        ("an input with a non-https scheme", lambda r: r["inputs"][0].update(path="file:///etc/passwd"), "paths and hashes"),
+        ("an outcome word 'proved'", lambda r: r.update(outcome="proved"), "outcome"),
+        ("a claim quote other than the card's", lambda r: r["claimScope"].update(claimQuote="something else"), "claimQuote")]:
+    r = copy.deepcopy(REPORT)
+    mut(r)
+    pr = tb.record_problems(r, catA, stA)
+    check(f"8. record refused: {desc}", has(pr, words), pr[:3])
+
+XREC = dict(common("bob", "op-bob"), schema=XTPL["schema"],
+            firstReport={"path": REPORT_PATH, "sha256": REPORT_SHA, "recordRevision": 1, "author": "alice"},
+            sameScope="same task revision and source hashes",
+            conflicts={"commonControl": "none known", "coAuthorship": "none known", "actingFor": "none known",
+                       "assessedAgainst": "the first report's author and the source's author"},
+            whatWasChecked="re-derived the rank count independently", position="agree", reasons=["the count matches"],
+            disputedPoints=[])
+FIRST = {"path": REPORT_PATH, "sha256": REPORT_SHA, "record": REPORT}
+XPATH = f"tasks/records/{CARD0['id']}/crosscheck-bob-r1.json"
+FILES = {REPORT_PATH: REPORT_BYTES}
+# The first report is published (listed on the card, its bytes readable); bob holds the cross-check reservation.
+catX, stX = with_records(cat3, st3, [done, grant(RANKED[0], "bob", st=st3)])
+stX["read"] = lambda path: FILES[path]
+REPORT_ENTRY = {"path": REPORT_PATH, "sha256": REPORT_SHA, "recordRevision": 1, "author": "alice", "published": "2027-01-11"}
+next(c for c in catX["cards"] if c["id"] == RANKED[0])["activity"]["reports"] = [dict(REPORT_ENTRY)]
+check("8. the state with a published first report and a cross-check holder validates", tb.problems(catX, stX) == [], tb.problems(catX, stX)[:3])
+check("8. a cross-check binding the first report validates", tb.record_problems(XREC, catX, stX, FIRST) == [],
+      tb.record_problems(XREC, catX, stX, FIRST))
+check("8. refused: a cross-check with no first report given", has(tb.record_problems(XREC, catX, stX, None), "binds the first report"))
+check("8. refused: a cross-check binding another hash of the first report",
+      has(tb.record_problems(dict(XREC, firstReport=dict(XREC["firstReport"], sha256="b" * 64)), catX, stX, FIRST), "binds the first report"))
+other_task = dict(REPORT, task={"id": CARD0["id"], "revision": CARD0["revision"] + 1})
+check("8. refused: a cross-check whose first report is on another task revision",
+      has(tb.record_problems(XREC, catX, stX, dict(FIRST, record=other_task)), "same task revision"))
+stXa = copy.deepcopy(stX)
+stXa["assignments"]["records"][1].update(holder="alice", declaredOperator="op-alice2")
+check("8. refused: a cross-check by the first report's own author",
+      has(tb.record_problems(dict(XREC, author=dict(XREC["author"], account="ALICE", declaredOperator="op-alice2")), catX, stXa, FIRST),
+          "first report's own author"))
+check("8. eligibility is computed: a clean outside cross-check is eligible", tb.crosscheck_eligible(XREC, REPORT))
+for desc, x in [("internal", dict(XREC, author=dict(XREC["author"], internal=True))),
+                ("internal not literally false", dict(XREC, author=dict(XREC["author"], internal="false"))),
+                ("a known common control", dict(XREC, conflicts=dict(XREC["conflicts"], commonControl="same lab"))),
+                ("an acting-for conflict", dict(XREC, conflicts=dict(XREC["conflicts"], actingFor="acts for the author"))),
+                ("the first report's operator", dict(XREC, author=dict(XREC["author"], declaredOperator="OP-ALICE")))]:
+    check(f"8. never eligible: {desc}", not tb.crosscheck_eligible(x, REPORT))
+check("8. typed flags alone make nothing eligible on the board: eligibility needs the record bytes",
+      tb.facts({"activity": {"crossChecks": [{"internal": False, "conflicts": False, "position": "agreement"}]}})["eligibleCrossChecks"] == 0)
+
+def batch_of(xrec, **over):
+    raw = json.dumps(xrec, ensure_ascii=False, indent=1).encode()
+    files = dict(FILES, **{XPATH: raw})
+    entry = {"path": XPATH, "sha256": hashlib.sha256(raw).hexdigest(),
+             "submission": "https://github.com/qpcpconjecture/qpcp-proofs/issues/90001#issuecomment-77",
+             "authorLink": "https://github.com/bob", "task": {"id": CARD0["id"], "revision": CARD0["revision"]},
+             "issueLabels": ["research-task"], "disposition": "publish"}
+    entry.update(over)
+    return {"schema": tb.BATCH_SCHEMA, "week": "2027-01-18", "records": [entry]}, (lambda p: files[p])
+
+
+man, rd = batch_of(XREC)
+bp, el = tb.batch_problems(man, catX, stX, rd)
+check("8. a batch publishing the cross-check of a published report passes, and the cross-check is computed eligible",
+      bp == [] and el == {XPATH: True}, (bp[:3], el))
+man, rd = batch_of(dict(XREC, author=dict(XREC["author"], internal=True)))
+check("8. an internal cross-check in a batch is never eligible", tb.batch_problems(man, catX, stX, rd)[1] == {XPATH: False})
+for desc, over, words in [
+        ("an eligibility entered in the manifest", {"eligible": True}, "never entered"),
+        ("the step label on the issue", {"issueLabels": ["research-task", "step"]}, "never step"),
+        ("no research-task label", {"issueLabels": []}, "never step"),
+        ("a hash that differs from the bytes", {"sha256": "c" * 64}, "SHA-256 differs"),
+        ("a submission on another issue", {"submission": "https://github.com/qpcpconjecture/qpcp-proofs/issues/90002#issuecomment-1"},
+         "own mapped task issue"),
+        ("an author link to another account", {"authorLink": "https://github.com/mallory"}, "author link"),
+        ("a path outside the card's record folder", {"path": "tasks/records/C-XI-01/x.json"}, "the path is"),
+        ("a disposition 'accepted as proved'", {"disposition": "accepted as proved"}, "publish or reject")]:
+    man, rd = batch_of(XREC, **over)
+    pr = tb.batch_problems(man, catX, stX, rd)[0]
+    check(f"8. batch refused: {desc}", has(pr, words), pr[:3])
+
+
+def listed_state(xrec, **over):
+    """The card with the published report and one published cross-check listed on it (bytes readable)."""
+    raw = json.dumps(xrec, ensure_ascii=False, indent=1).encode()
+    files = dict(FILES, **{XPATH: raw})
+    cat, st = copy.deepcopy(catX), copy.deepcopy(stX)
+    st["read"] = lambda path: files[path]
+    entry = {"path": XPATH, "sha256": hashlib.sha256(raw).hexdigest(), "author": "bob", "published": "2027-01-18",
+             "firstReport": {"path": REPORT_PATH, "sha256": REPORT_SHA}, "position": "agreement"}
+    entry.update(over)
+    card = next(c for c in cat["cards"] if c["id"] == RANKED[0])
+    card["activity"]["crossChecks"] = [entry]
+    return cat, st, card
+
+
+catL, stL, cardL = listed_state(XREC)
+check("8. a published cross-check listed on the card validates against its bytes, and the board counts it eligible",
+      tb.problems(catL, stL) == [] and tb.facts(cardL, stL["read"])["eligibleCrossChecks"] == 1
+      and "cross-checks received: 1 (eligible: 1)" in tb.render(catL, stL), tb.problems(catL, stL)[:3])
+catI, stI, cardI = listed_state(dict(XREC, author=dict(XREC["author"], internal=True)))
+check("8. a listed internal cross-check is shown received but never eligible (read from its bytes)",
+      tb.problems(catI, stI) == [] and tb.facts(cardI, stI["read"])["eligibleCrossChecks"] == 0
+      and "cross-checks received: 1 (eligible: 0)" in tb.render(catI, stI), tb.problems(catI, stI)[:3])
+catC, stC, cardC = listed_state(dict(XREC, conflicts=dict(XREC["conflicts"], coAuthorship="co-author of the source")))
+check("8. a listed conflicted cross-check is never eligible", tb.facts(cardC, stC["read"])["eligibleCrossChecks"] == 0)
+for desc, over, words in [
+        ("a listed cross-check typed as not internal", {"internal": False}, "never stored"),
+        ("a listed cross-check with a stored eligible flag", {"eligible": True}, "never stored"),
+        ("a listed cross-check whose hash differs from its bytes", {"sha256": "d" * 64}, "bytes are missing or differ"),
+        ("a listed cross-check whose position differs from its record", {"position": "disagreement"}, "differs from its record"),
+        ("a listed cross-check by another author than its record", {"author": "carol"}, "differs from its record"),
+        ("an unbound cross-check (no listed first report)", {"firstReport": {"path": REPORT_PATH, "sha256": "e" * 64}},
+         "binds a report listed"),
+        ("a cross-check by the first report's own author", {"author": "alice"}, "first report's own author"),
+        ("a cross-check position 'proved'", {"position": "proved"}, "a listed cross-check has exactly")]:
+    cat_, st_, _ = listed_state(XREC, **over)
+    pr = tb.problems(cat_, st_)
+    check(f"8. caught on an activated card: {desc}", has(pr, words), pr[:3])
+for desc, mut, words in [
+        ("an outcome word as activation ('proved')", lambda a: a.update(activation="proved"), "available or claimed"),
+        ("a listed report without a hash", lambda a: a["reports"][0].pop("sha256"), "a listed report has exactly"),
+        ("a listed report whose bytes are missing", lambda a: a["reports"][0].update(path=f"tasks/records/{CARD0['id']}/gone.json"),
+         "bytes are missing"),
+        ("a listed report whose author differs from its record", lambda a: a["reports"][0].update(author="mallory"),
+         "differs from its record")]:
+    cat_, st_ = copy.deepcopy(catX), copy.deepcopy(stX)
+    mut(next(c for c in cat_["cards"] if c["id"] == RANKED[0])["activity"])
+    pr = tb.problems(cat_, st_)
+    check(f"8. caught on an activated card: {desc}", has(pr, words), pr[:3])
+
+man, rd = batch_of(XREC)
+man["records"] = man["records"] * 21
+check("8. batch refused: more than twenty records", has(tb.batch_problems(man, catX, stX, rd)[0], "more than twenty"))
+
+# Issue texts and the request template: generated, complete, and inert for the step bot.
+tri = load_module("triage", ROOT / "scripts" / "triage.py")
+texts = tb.issue_texts(CAT, ST)
+base_texts = tb.issue_texts(BASE_CAT, BASE_ST)
+check("8. before activation every issue text is headed NOT open pending activation",
+      all(t.split("\n")[2].startswith("**NOT OPEN: pending activation.**") for t in base_texts.values()))
+check("8. after activation the opened cards' texts are headed open, the others stay not open",
+      all(t.split("\n")[2].startswith("**Open by manual reservation**") == (k[:-3] in RANKED[:3])
+          for k, t in tb.issue_texts(cat3, st3).items()))
+on_disk = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "tasks" / "issue-text").glob("*.md")}
+check("8. tasks/issue-text/ is exactly what the generator writes, one text per ranked card", on_disk == texts, sorted(on_disk))
+for name, t in texts.items():
+    c = BY[name[:-3]]
+    need = [f"tasks.html#{c['id']}", c["source"]["sha256"], "qpcp-tasks-1-archival.md",
+            "qpcp-tasks-1-adoption.md", "tasks/templates/c-report.json", f"**Time stop:** {c['stop']['minutes']} minutes",
+            tb.LABEL, "tasks/REQUEST.md", "`research-task`, never `step`"]
+    head = "**Open by manual reservation**" if c["id"] in OPENED else "**NOT OPEN"
+    check(f"8. issue text {name}: headed {'open' if c['id'] in OPENED else 'not open'} by the state, pointing to the card, "
+          "source hash, policy, template, stop, label, request",
+          t.startswith(f"# {tb.issue_title(c)}\n\n{head}") and all(w in t for w in need), [w for w in need if w not in t])
+    check(f"8. issue text {name}: its title names no step for the claims bot, and no line starts with a claim command",
+          tri.step_of({"title": tb.issue_title(c)}) == ""
+          and not any(tri.command({"body": line}) for line in t.splitlines()))
+req = (ROOT / "tasks" / "REQUEST.md").read_text(encoding="utf-8")
+block = req.split("```\n", 2)[1]
+check("8. the request template: how to ask, who grants, expiry, release, the submission route, and the claims bot left out",
+      all(w in req for w in ("The maintainer grants each reservation by hand", "expires 72 hours after its grant", "Release request",
+                             "Post one comment on the same task issue", "The claims bot ignores these issues", "awaiting publication",
+                             "lane-A step claim")))
+check("8. the request block is not read as a claim command by the claims bot", tri.command({"body": block}) == ""
+      and not block.lstrip().startswith(tri.COMMANDS))
+check("8. CLAIMS-DESIGN keeps the assignment hold until publication or a terminal disposition",
+      "lasts until the report is published or a terminal disposition is recorded" in claims)
+check("8. before activation the board page, the agents entry and the research paragraph are those of the draft",
+      tb.agents_entry(BASE_CAT, BASE_ST) == tb.INACTIVE_ENTRY and tb.research_entry(BASE_CAT, BASE_ST) == tb.INACTIVE_RESEARCH
+      and "Nothing on this page is open yet" in tb.render(BASE_CAT, BASE_ST))
+check("8. the committed pages are the ones generated from the committed state (board, agents entry, research paragraph)",
+      tb.render(CAT) == page and tb.agents_entry(CAT, ST) in (ROOT / "docs" / "agents.html").read_text(encoding="utf-8")
+      and tb.research_entry(CAT, ST) in rh)
+check("8. no new workflow and no change to claim routing: task issues stay outside the claims bot",
+      "research-task" not in (ROOT / "scripts" / "triage.py").read_text())
 
 # ---------------------------------------------------------------------------------------------------------------
 print("7. ready quotes in the PDF bytes (--quotes only; not part of CI)")
