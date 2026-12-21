@@ -27,6 +27,16 @@ the decision is supported by evidence the record binds, and only then can a stat
     approval.json          the GitHub API object of the approving review (GET .../pulls/<n>/reviews/<id>): its
                            id, author id, state APPROVED, submission instant, commit (the record's head) and
                            body digest must equal the record's. A typed `APPROVED` in the record is not evidence;
+    decision.json          the admission decision receipt (record schema /3; the proposed addendum, ADDENDUM.md, not
+                           in force until posted): the GitHub API object of the decider's own decision comment on
+                           the statement pull request (GET .../issues/comments/<id>), posted before the merge
+                           (§6.1). Its id, URL, author id (the record's decider), posting instant (the record's
+                           `decided`), unedited state and body digest must equal the record's, and its text must
+                           name the record's attempt, head, statement blob, base and policy. A missing receipt
+                           HOLDS; a review object offered as the decision, another author, another pull request
+                           or an edited comment is INVALID. An approval is never the decision: a reviewer who is
+                           also the decider posts twice (P13). Authority, recusal and the conflict disposition are
+                           recorded for the maintainer's hand check, not decided here;
   The preview must say it is COMPLETE (`complete: true`, its character count, within PREVIEW_LIMIT): a rendering
     over the limit, or one whose completeness cannot be confirmed, HOLDS admission. A truncated preview can still
     be shown on the pull request for display; it is never the full rendering the decision relies on.
@@ -97,12 +107,12 @@ RECORD_DIR = "admissions/agent-review"
 EVIDENCE_DIR = "admissions/agent-review/evidence"
 HISTORY_DIR = "admissions/agent-review/history"
 REGISTRY_SCHEMA = "qpcp-agent-review-registry/2"
-RECORD_SCHEMA = "qpcp-agent-review-record/2"
+RECORD_SCHEMA = "qpcp-agent-review-record/3"
 PILOT_PROGRAM = "gap"
 LABEL = "Agent-reviewed statement; operator separation declared, unverified; no specialist review."
 INTERNAL_NOTE = "The reviewer's declared operator is the maintainer (an internal review)."
 NOT_REVIEWED = {
-    "missing": "No agent-review record; not shown as reviewed.",
+    "missing": "Pending: no agent-review record is published yet (unclassified); not shown as reviewed.",
     "invalid": "Agent-review record does not pass its checks; not shown as reviewed.",
     "held": "Agent-review decision held: its evidence or the effective policy is missing; not shown as reviewed.",
     "stale": "Agent-review record no longer matches the statement or its inputs; not shown as reviewed.",
@@ -326,7 +336,10 @@ def still_relied_on(reg, proposer_id, reviewer_id, decided, now):
 RECORD_KEYS = {"schema", "id", "supersedes", "policyVersion", "registryVersion", "registryCommit", "attempt", "pr", "head", "base",
                "statement", "inputs", "toolchain", "mathlib", "checker", "rendering", "witness", "classification",
                "search", "source", "intendedUse", "conflicts", "proposer", "reviewer", "review", "reasons", "reread",
-               "state", "decided"}
+               "state", "decided", "admission"}
+ADMISSION_KEYS = {"decider", "authority", "authorization", "conflicts", "decision"}
+DECISION_KEYS = {"comment", "url", "posted", "bodySha256", "receiptSha256"}
+AUTHORITIES = ("maintainer", "replacement-admitter")
 
 
 def record_problems(rec):
@@ -438,6 +451,21 @@ def record_problems(rec):
          "proposer and reviewer ids and logins are required")
     need(rec["state"] in RECORD_STATES, f"state must be one of {RECORD_STATES}")
     need(instant(rec["decided"]) is not None, "the decision instant is required (a valid calendar instant)")
+    ad = d("admission")
+    dc = ad.get("decision") if isinstance(ad.get("decision"), dict) else {}
+    dr = ad.get("decider") if isinstance(ad.get("decider"), dict) else {}
+    need(set(ad) == ADMISSION_KEYS and set(dr) == {"githubId", "login"} and gh_id(dr.get("githubId")) and text(dr.get("login"))
+         and ad.get("authority") in AUTHORITIES and isinstance(ad.get("authorization"), str)
+         and ad["authorization"].startswith("https://") and text(ad.get("conflicts"), 4),
+         f"the admission decision needs its decider (id, login), authority {AUTHORITIES}, the authorization's URL and "
+         "the conflict disposition")
+    need(set(dc) == DECISION_KEYS and gh_id(dc.get("comment")) and isinstance(dc.get("url"), str)
+         and dc["url"].startswith("https://") and instant(dc.get("posted")) is not None
+         and SHA256.fullmatch(str(dc.get("bodySha256"))) and SHA256.fullmatch(str(dc.get("receiptSha256"))),
+         "the admission decision receipt needs the decision comment's id, URL, posting instant, body digest and "
+         "receipt digest")
+    need(not dc or dc.get("posted") == rec["decided"], "the decision instant is the decision comment's posting instant")
+    need(not dc or dc.get("comment") != rv.get("id"), "the approval is not the admission decision: they are two posts")
     return out
 
 
@@ -557,6 +585,10 @@ def evidence_problems(rec, ev, git):
                 and ap.get("state") == "APPROVED" and ap.get("submitted_at") == rv["submitted"]
                 and ap.get("commit_id") == rec["head"] and isinstance(ap.get("body"), str) and sha256(ap["body"]) == rv["bodySha256"]):
             bad.append("the approval receipt does not match the record (id, reviewer, state, instant, commit or body)")
+    # The admission decision receipt (the decider's own post, separate from the approval).
+    h2, b2 = decision_problems(rec, ev)
+    held += h2
+    bad += b2
     # The predecessor, if any.
     if rec["supersedes"] is not None:
         h = ev(f"history:{rec['supersedes']['id']}")
@@ -696,6 +728,46 @@ def manual_capture_problems(rec, ev):
     return held, bad
 
 
+def decision_problems(rec, ev):
+    """(held, invalid) for the admission decision receipt, decision.json: the GitHub API object of the decider's
+    decision comment on the statement pull request. Missing: held (the decision is pending). Contradicting:
+    invalid."""
+    ad, dc = rec["admission"], rec["admission"]["decision"]
+    raw = ev("decision.json")
+    if raw is None:
+        return ["the admission decision receipt (decision.json) is not captured: the decision is pending"], []
+    if sha256(raw) != dc["receiptSha256"]:
+        return [], ["the captured admission decision receipt is not the bound one (digest)"]
+    try:
+        o = json.loads(raw)
+    except ValueError:
+        o = None
+    o = o if isinstance(o, dict) else {}
+    if "state" in o or "commit_id" in o or "submitted_at" in o or "pull_request_review_id" in o:
+        return [], ["a review or approval is offered as the admission decision: the decision is the decider's own "
+                    "separate post (P13)"]
+    user = o.get("user") if isinstance(o.get("user"), dict) else {}
+    body = o.get("body") if isinstance(o.get("body"), str) else None
+    bad = []
+    for ok, why in (
+            (o.get("id") == dc["comment"] and o.get("html_url") == dc["url"],
+             "the decision receipt is not the bound comment (id or URL)"),
+            (isinstance(o.get("issue_url"), str)
+             and o["issue_url"] == f"https://api.github.com/repos/{REPOSITORY}/issues/{rec['pr']}",
+             "the decision comment is not on the record's pull request"),
+            (user.get("id") == ad["decider"]["githubId"], "the decision comment's author is not the record's decider"),
+            (o.get("created_at") == dc["posted"], "the decision comment's posting instant is not the record's"),
+            (o.get("updated_at") == o.get("created_at"), "the decision comment has been edited: a correction is a new post"),
+            (body is not None and sha256(body) == dc["bodySha256"], "the decision comment's body is not the bound one"),
+            (body is not None and all(x in body for x in (rec["attempt"], rec["head"], rec["statement"]["blob"],
+                                                            rec["base"], rec["policyVersion"])),
+             "the decision text does not name the record's attempt, head, statement blob, base and policy"),
+            (ad["decider"]["githubId"] != rec["proposer"]["githubId"], "the proposer's account cannot decide its own attempt")):
+        if not ok:
+            bad.append(why)
+    return [], bad
+
+
 def review_time_registry_problems(rec, git):
     """Which registry decides the approval? The one on main when the review was made: load it from Git at the
     recorded commit, validate it, and check that its policy and its reviewer declarations permit this approval. Its existence as a blob, or a
@@ -772,6 +844,9 @@ def _assess(sid, rec, reg, actual, ev, git, now, disputed):
                       ta, td)
     if pdecl["maintainerOperated"] and not is_manual(rec):
         return "held", [MAINTAINER_ORIGIN_HELD]
+    if pdecl["maintainerOperated"] and rec["admission"]["authority"] != "replacement-admitter":
+        return "invalid", ["a maintainer-origin attempt is decided by an authorized replacement admitter (P13), never "
+                           "by the maintainer"]
     if is_manual(rec) and not pdecl["maintainerOperated"]:
         return "invalid", [OUTSIDE_MANUAL]
     held, bad = evidence_problems(rec, ev, git)
@@ -812,7 +887,7 @@ def review_of(sid, rec, reg, *, actual, ev, git, now, disputed=False, record_com
            "reviewRecord": f"{RECORD_DIR}/{sid}.json" if rec is not None else None,
            "reviewRecordCommit": record_commit if rec is not None else None,
            "reviewProblems": problems[:5], "reviewInternal": False, "reviewClassification": None,
-           "reviewSubstantive": None, "reviewBasis": None}
+           "reviewSubstantive": None, "reviewBasis": None, "reviewSupersedes": supersedes_link(rec)}
     if state != "valid":
         return out
     internal = eligibility(reg, rec["proposer"]["githubId"], rec["reviewer"]["githubId"], rec["review"]["submitted"],
@@ -820,6 +895,15 @@ def review_of(sid, rec, reg, *, actual, ev, git, now, disputed=False, record_com
     return dict(out, reviewClass="agent-reviewed", reviewLabel=LABEL, reviewInternal=internal,
                 reviewClassification=rec["classification"], reviewSubstantive=rec["witness"]["substantive"]["status"],
                 reviewBasis=BASIS_MANUAL if is_manual(rec) else BASIS)
+
+
+def supersedes_link(rec):
+    """The labelled link to the predecessor a correction or suspension replaced (kept, never edited), or None."""
+    sup = rec.get("supersedes") if isinstance(rec, dict) else None
+    if not (isinstance(sup, dict) and isinstance(sup.get("id"), str) and RECORD_ID.fullmatch(sup["id"])):
+        return None
+    return {"id": sup["id"], "path": f"{HISTORY_DIR}/{sup['id']}.json",
+            "label": f"Supersedes record {sup['id']} (kept; superseded, not current)"}
 
 
 # ------------------------------------------------------------------ files

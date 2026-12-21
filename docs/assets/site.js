@@ -339,7 +339,7 @@
      Founding and maintainer-admitted steps: "". */
   var REVIEW_LABEL = "Agent-reviewed statement; operator separation declared, unverified; no specialist review.";
   var REVIEW_NOT = {
-    missing: "No agent-review record; not shown as reviewed.",
+    missing: "Pending: no agent-review record is published yet (unclassified); not shown as reviewed.",
     invalid: "Agent-review record does not pass its checks; not shown as reviewed.",
     held: "Agent-review decision held: its evidence or the effective policy is missing; not shown as reviewed.",
     stale: "Agent-review record no longer matches the statement or its inputs; not shown as reviewed.",

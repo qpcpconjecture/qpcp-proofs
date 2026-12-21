@@ -202,6 +202,9 @@ program = next((row.split(":", 1)[1].strip() for row in src.splitlines() if row.
 plain = next((row.split(":", 1)[1].strip() for row in src.splitlines() if row.strip().startswith("PLAIN:")), "")
 actual = {"blob": ar.blob_id(lemma), "program": program, "plain": plain, "inputs": inputs}
 evidence = {"capture.json": raw, "witness.json": wres, "approval.json": appr}
+# The admission decision receipt (record schema /3): the replacement admitter's separate post, bound to this
+# capture's pull request, head, statement blob, base and decision instant (synthetic, like the approval).
+rec, evidence = ns["redecide"](rec, evidence)
 for p in sorted((out / "staged").iterdir()) + sorted((out / "steps").iterdir()):
     evidence[f"{p.parent.name}/{p.name}"] = p.read_bytes()
 now = (at + timedelta(minutes=3)).replace(tzinfo=None)  # naive UTC, as the feed passes it

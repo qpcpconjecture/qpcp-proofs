@@ -773,7 +773,7 @@ def assemble(tree, issues, closed_pulls, open_pulls, releases, now=None, record=
             review = {"reviewClass": "maintainer-admitted" if r["admission"] else "unclassified", "reviewState": None,
                       "reviewLabel": None, "reviewRecord": None, "reviewRecordCommit": None, "reviewProblems": [],
                       "reviewInternal": False, "reviewClassification": None, "reviewSubstantive": None,
-                      "reviewBasis": None}
+                      "reviewBasis": None, "reviewSupersedes": None}
         else:
             # Judged against the registry, the record's captured evidence, Git and the statement as it is now;
             # a malformed record or date makes this row `invalid`, never an exception (other rows are unaffected).
@@ -954,7 +954,7 @@ def assemble(tree, issues, closed_pulls, open_pulls, releases, now=None, record=
             "mainCommit": tree.get("commit", ""), "current": bool(record) and rec_commit == tree.get("commit"),
         },
         # What can be accepted today (#134): proofs and refutations of open steps
-        # always; a new statement only once a listed reviewer approves it.
+        # always; a new statement only by the maintainer's hand admission once admission is enabled (#160).
         # "statements": False: contributed admission is not yet enabled; a proposed statement is shown as
         # proposed, not admitted, and only the maintainer admits one (#160). "statementReviewers" is the
         # legacy reviewers.json count, still published; nothing reads it to decide anything, and it opens nothing.

@@ -38,6 +38,12 @@ fixture world in which the good record is `valid`; every case changes one thing.
      at the recorded commit must authorize the approval, and a later revocation keeps valid history (review-time registry); the real
      preview producer marks an over-limit rendering incomplete and the assessor holds it (rendering completeness); maintainer-origin
      proposals are held; the display states what a valid review rests on.
+ 11. Phase: the policy is adopted and admission stays off; every pilot text says so, and the enabling draft keeps blanks.
+ 12. The admission decision receipt (record schema /3; the proposed addendum, ADDENDUM.md): a record binds the
+     decider's own separate post on the pull request. Without the receipt it is held. Another author, pull request,
+     comment or posting instant, an edited comment, a text that does not name the attempt, head, blob, base and
+     policy, the proposer as decider, or an approval offered as the decision, is invalid. A reviewer who is also the
+     replacement admitter is valid with two posts.
 """
 import copy
 import hashlib
@@ -153,6 +159,26 @@ class FakeGit:
                 "lake-manifest.json": json.dumps({"packages": [{"name": "mathlib", "rev": MATHLIB}]}).encode()}.get(path)
 
 
+DECIDER = 9000900
+DECISION_URL = "https://github.com/qpcpconjecture/qpcp-proofs/pull/4242#issuecomment-555001"
+
+
+def decision_body(sid, attempt="A1", head=None, blob=None, base=None, policy=None):
+    """The decider's own decision comment (fixture): it names the attempt, head, statement blob, base and policy."""
+    return (f"Admission decision for {sid}, attempt {attempt}: admitted on the pilot route. Head {head or HEAD}, "
+            f"statement blob {blob or BLOB}, base {base or BASE}, policy {policy or POLICY['amendment']}. "
+            "Assessments and the remaining window are recorded in the review record.")
+
+
+def decision_receipt(body, comment=555001, author=None, posted=None, pr=4242, url=None, edited=None):
+    """The GitHub API object of that comment (GET .../issues/comments/<id>), as captured."""
+    posted = posted or T(20, "12:00:00")
+    return json.dumps({"id": comment, "html_url": url or DECISION_URL,
+                       "issue_url": f"https://api.github.com/repos/{ar.REPOSITORY}/issues/{pr}",
+                       "user": {"id": author or DECIDER, "login": "example-maintainer-9000900"}, "created_at": posted,
+                       "updated_at": edited or posted, "body": body}).encode()
+
+
 def world(sid="L900901", text=None):
     """A coherent (record, evidence, actual) for one statement."""
     text = text or f"def QPCP.Lemma.{sid} : Prop :=\n  ∀ (n : ℕ), 0 < n → n ≤ 3 → n * n ≤ 9"
@@ -167,7 +193,9 @@ def world(sid="L900901", text=None):
     body = "Approved: reasons, witness and search attached."
     appr = json.dumps({"id": 777, "user": {"id": 9000001, "login": "example-reviewer-9000001"}, "state": "APPROVED",
                        "submitted_at": T(20), "commit_id": HEAD, "body": body}).encode()
-    ev = {"statement-preview.zip": zbytes, "witness.json": wres, "approval.json": appr}
+    dbody = decision_body(sid)
+    dec = decision_receipt(dbody)
+    ev = {"statement-preview.zip": zbytes, "witness.json": wres, "approval.json": appr, "decision.json": dec}
     rec = {
         "schema": ar.RECORD_SCHEMA, "id": f"AR-{sid}-1", "supersedes": None, "policyVersion": POLICY["amendment"],
         "registryVersion": REG_BLOB, "registryCommit": REG_COMMIT, "attempt": "A1", "pr": 4242, "head": HEAD, "base": BASE,
@@ -191,9 +219,31 @@ def world(sid="L900901", text=None):
         "review": {"id": 777, "submitted": T(20), "bodySha256": sha(body), "receiptSha256": sha(appr)},
         "reasons": "The statement matches its PLAIN line and is a routine exercise.",
         "reread": {"at": T(20, "06:00:00"), "note": "Final reread of the record and its evidence before the decision."},
-        "state": "valid", "decided": T(20, "12:00:00")}
+        "state": "valid", "decided": T(20, "12:00:00"),
+        "admission": {"decider": {"githubId": DECIDER, "login": "example-maintainer-9000900"}, "authority": "maintainer",
+                      "authorization": POLICY["amendment"], "conflicts": "none: the decider has no material interest",
+                      "decision": {"comment": 555001, "url": DECISION_URL, "posted": T(20, "12:00:00"),
+                                   "bodySha256": sha(dbody), "receiptSha256": sha(dec)}}}
     actual = {"blob": BLOB, "program": "gap", "plain": PLAIN, "inputs": dict(INPUTS)}
     return rec, ev, actual
+
+
+def redecide(rec, ev, decided=None, decider=None, authority=None, login="example-decider"):
+    """The same record and evidence with a coherent decision receipt for another instant, decider or authority."""
+    rec, ev = copy.deepcopy(rec), dict(ev)
+    ad = rec["admission"]
+    if decided:
+        rec["decided"] = decided
+    if decider:
+        ad["decider"] = {"githubId": decider, "login": login}
+    if authority:
+        ad["authority"] = authority
+    body = decision_body(rec["statement"]["id"], rec["attempt"], rec["head"], rec["statement"]["blob"], rec["base"],
+                         rec["policyVersion"])
+    raw = decision_receipt(body, author=ad["decider"]["githubId"], posted=rec["decided"], pr=rec["pr"])
+    ad["decision"].update(posted=rec["decided"], bodySha256=sha(body), receiptSha256=sha(raw))
+    ev["decision.json"] = raw
+    return rec, ev
 
 
 def assess(rec, ev, actual, reg=REG, git=None, now=NOW, sid="L900901", disputed=False):
@@ -317,7 +367,7 @@ st, pb = assess(rec3, ev3, ACT)
 check("3. probe: an approval given before revocation cannot support a decision after it", st == "invalid" and "ended" in pb[0], (st, pb))
 st, pb = assess(mutate(GOOD, ("proposer", "githubId"), 9000105), EV, ACT)
 check("3. probe: a proposer declaration dated after the review and decision holds the decision", st == "held", (st, pb))
-st, pb = assess(mutate(GOOD, ("decided",), T(19, "23:00:00")), EV, ACT)
+st, pb = assess(*redecide(GOOD, EV, decided=T(19, "23:00:00")), ACT)
 check("3. probe: a decision earlier than its approval is invalid", st == "invalid" and "chronology" in pb[0], (st, pb))
 st, pb = assess(mutate(GOOD, ("reread", "at"), T(20, "13:00:00")), EV, ACT)
 check("3. a reread after the decision is invalid", st == "invalid", (st, pb))
@@ -900,6 +950,10 @@ def mc_world(over=None, retained=None):
                                                                            "digest": sha(raw)}})
     rec = mutate(rec, ("proposer",), {"githubId": 9000102, "login": "example-proposer-9000102"})
     rec["registryVersion"], rec["registryCommit"] = ar.blob_id(REG_MC_BYTES), MC_COMMIT
+    # Maintainer-origin: decided by the replacement admitter (here the reviewer's account, by a separate post).
+    rec, dev = redecide(rec, ev, decider=9000001, authority="replacement-admitter", login="example-reviewer-9000001")
+    if "decision.json" in ev or (retained or {}).get("decision.json", 0) is not None:
+        ev["decision.json"] = dev["decision.json"]
     return rec, ev, actual
 
 
@@ -1245,7 +1299,7 @@ for f in ("admissions/register.md", "JOIN.md", "CONTRIBUTING.md", "MAINTAINERS.m
           ".github/ISSUE_TEMPLATE/propose-lemma.yml", ".github/workflows/proposal.yml",
           "admissions/pilot-activation/AMENDMENT.md", "admissions/pilot-activation/ACCOUNTING.md",
           "admissions/pilot-activation/DECLARATIONS.md", "admissions/pilot-activation/REGISTER-UPDATE.md",
-          "admissions/pilot-activation/ENABLING.md"):
+          "admissions/pilot-activation/ENABLING.md", "admissions/pilot-activation/ADDENDUM.md"):
     t = re.sub(r"\s+", " ", (ROOT / f).read_text())
     check(f"11. {f} says the pilot is {PREPARED!r}", PREPARED in t.lower(), f)
     check(f"11. {f} says {ADOPTED!r}", ADOPTED in t.lower(), f)
@@ -1266,6 +1320,59 @@ m_manual = re.search(r'var REVIEW_BASIS_MANUAL = REVIEW_BASIS \+ "([^"]*)";', si
 check("11. the site's manual-capture basis is the feed's, and the class line uses it",
       m_manual is not None and ar.BASIS + m_manual.group(1) == ar.BASIS_MANUAL
       and "REVIEW_BASIS_MANUAL" in site_js.split("function reviewClassLine")[1][:600])
+
+# 12. The admission decision receipt (record schema /3; the proposed addendum): the decider's own post, bound.
+print("12. admission decision receipt")
+st, pb = assess(GOOD, EV, ACT)
+check("12. a coherent decision receipt, posted by the decider on the pull request: valid", st == "valid", (st, pb))
+st, pb = assess(GOOD, {k: v for k, v in EV.items() if k != "decision.json"}, ACT)
+check("12. no captured decision receipt: held (the decision is pending)", st == "held" and "pending" in " ".join(pb), (st, pb))
+check("12. a record with no admission binding fails its schema",
+      any("admission" in x for x in ar.record_problems(mutate(GOOD, ("admission",), KeyError))))
+check("12. a record whose admission names no decision comment fails its schema",
+      ar.record_problems(mutate(GOOD, ("admission", "decision"), {})) != [])
+st, pb = assess(GOOD, dict(EV, **{"decision.json": EV["decision.json"] + b" "}), ACT)
+check("12. a receipt that is not the bound one (digest): invalid", st == "invalid" and "bound one" in " ".join(pb), (st, pb))
+appr_as_dec = EV["approval.json"]
+st, pb = assess(mutate(GOOD, ("admission", "decision", "receiptSha256"), sha(appr_as_dec)),
+                dict(EV, **{"decision.json": appr_as_dec}), ACT)
+check("12. the approval offered as the decision: invalid, never a valid classification",
+      st == "invalid" and "separate post" in " ".join(pb), (st, pb))
+check("12. a decision bound to the approval's own id fails its schema (two posts are required)",
+      any("two posts" in x for x in ar.record_problems(mutate(GOOD, ("admission", "decision", "comment"), 777))))
+
+
+def receipt_variant(**kw):
+    body = kw.pop("body", decision_body("L900901"))
+    raw = decision_receipt(body, **kw)
+    rec = mutate(GOOD, ("admission", "decision"), dict(GOOD["admission"]["decision"], receiptSha256=sha(raw), bodySha256=sha(body)))
+    return assess(rec, dict(EV, **{"decision.json": raw}), ACT)
+
+
+for desc, kw, needle in (
+        ("another author than the record's decider", {"author": 9000555}, "author"),
+        ("a comment on another pull request", {"pr": 4243}, "pull request"),
+        ("an edited decision comment", {"edited": T(21)}, "edited"),
+        ("another comment id", {"comment": 555002}, "bound comment"),
+        ("another posting instant", {"posted": T(20, "12:30:00")}, "posting instant"),
+        ("a decision that names another head", {"body": decision_body("L900901", head="c" * 40)}, "does not name"),
+        ("a decision that names another statement blob", {"body": decision_body("L900901", blob="d" * 40)}, "does not name"),
+        ("a decision that names another attempt", {"body": decision_body("L900901", attempt="A2")},
+         "does not name")):
+    st, pb = receipt_variant(**kw)
+    check(f"12. probe: {desc}: invalid", st == "invalid" and needle in " ".join(pb), (st, pb))
+st, pb = assess(*redecide(GOOD, EV, decider=9000101, login="example-proposer-9000101"), ACT)
+check("12. the proposer's own account as decider: invalid", st == "invalid" and "proposer" in " ".join(pb), (st, pb))
+st, pb = mc_assess(*redecide(*mc_world()[:2], authority="maintainer"))
+check("12. a maintainer-origin attempt decided under the maintainer's authority: invalid (recusal, P13)",
+      st == "invalid" and "replacement admitter" in " ".join(pb), (st, pb))
+mrec, mev, _ = mc_world()
+st, pb = mc_assess(mrec, mev)
+check("12. reviewer and replacement admitter on one account, by two separate posts (approval and decision): valid",
+      st == "valid" and mrec["admission"]["decider"]["githubId"] == mrec["reviewer"]["githubId"]
+      and mrec["admission"]["decision"]["comment"] != mrec["review"]["id"], (st, pb))
+st, pb = assess(GOOD, EV, ACT, reg=dict(REG, policy=None))
+check("12. no effective policy: held, whatever the receipt", st == "held", (st, pb))
 
 print(f"{'FAILED' if fails else 'passed'}: {fails} failure(s)")
 sys.exit(1 if fails else 0)
