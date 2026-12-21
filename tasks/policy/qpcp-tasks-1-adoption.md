@@ -65,6 +65,8 @@ The maintainer grants a reservation only after a complete, dated read, made with
 
 An incomplete or stale read means no grant. `python3 -I scripts/task_board.py check-grant` makes the mechanical part of this check. It first validates the whole activation, catalogue, ledger and policy state and refuses on any existing problem; it then applies the one availability decision the pages use (not open, pending authority, stopped, held, claimed, spent or available).
 
+**Operators and shared control are declared, not verified.** Each grant keeps the operator it declared. Entries in `tasks/operators.json` (an account's operator, or accounts recorded as sharing control) are added with the time they were recorded and are never rewritten; each counts from that time. The checks read all of these records together as complete groups: two records that share an account, such as one for accounts A and B and another for B and C, put A, B and C in one group, whatever order the records are in. At most one live grant is held in a group. A record made while two of its members already hold live grants holds the state until the maintainer reconciles them.
+
 **One grant at a time, in order:** read the claims and the ledger, run `check-grant` on that read, record the grant in `tasks/assignments.json` and reply on the issue; then read again before the next grant. Grants are made only from a committed snapshot that already shows the batch open.
 
 **These are manual checks of a snapshot.** Nothing watches the repository between checks. The claims bot does not stop a task holder from claiming a lane-A step later, so the request template asks the holder to release the reservation first, and the maintainer reads the claims again before each grant.

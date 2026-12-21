@@ -1122,6 +1122,48 @@ catR4, stR4 = sync(catA, stR4, "2027-01-05T10:02:00Z")
 check("8. refused: a grant to an account recorded as sharing control with a live holder",
       has(gp(grant(RANKED[1], "bob", "op-bob", st=stR4, at="2027-01-05T10:03:00Z"), catR4, stR4), "sharing control"))
 
+# Review 213: the recorded shared-control relation is read as complete connected groups, whatever its order.
+SC_AB = {"accounts": ["alice", "bob"], "recordedAt": "2027-01-05T10:01:00Z", "note": "one lab"}
+SC_BC = {"accounts": ["bob", "carol"], "recordedAt": "2027-01-05T10:01:00Z", "note": "one lab"}
+for order, groups in (("[alice, bob] then [bob, carol]", [SC_AB, SC_BC]), ("[bob, carol] then [alice, bob]", [SC_BC, SC_AB])):
+    cO, sO = with_records(*activated(3), [g1])
+    sO["operators"]["sharedControl"] = copy.deepcopy(groups)
+    cO, sO = sync(cO, sO, "2027-01-05T10:02:00Z")
+    gC = grant(RANKED[1], "carol", "op-carol", st=sO, at="2027-01-05T10:03:00Z", until="2027-01-08T10:03:00Z")
+    check(f"8. probe 213 overlapping control groups ({order}): carol's grant is refused while alice holds G-0001",
+          tb.problems(cO, sO) == [] and has(gp(gC, cO, sO), "sharing control"), gp(gC, cO, sO)[:2])
+    check(f"8. probe 213 overlapping control groups ({order}): the same second grant written by hand makes the ledger invalid",
+          has(tb.problems(*with_records(cO, sO, [g1, gC])), "sharing control"))
+    check(f"8. probe 213 overlapping control groups ({order}): one complete group, the same from every member",
+          tb.control_group(sO, "alice", "op-alice") == tb.control_group(sO, "carol", "op-carol")
+          == tb.control_group(sO, "bob", "op-bob") == {"alice", "bob", "carol"},
+          (tb.control_group(sO, "alice", "op-alice"), tb.control_group(sO, "carol", "op-carol")))
+    check(f"8. ({order}) the recorded groups keep their own times and text; nothing is rewritten",
+          sO["operators"]["sharedControl"] == groups)
+    cL, sL = with_records(*activated(3), [g1, grant(RANKED[1], "carol", "op-carol", st=st3, at="2027-01-05T10:03:00Z")])
+    sL["operators"]["sharedControl"] = [dict(x, recordedAt="2027-01-05T10:05:00Z") for x in groups]
+    cL, sL = sync(cL, sL, "2027-01-05T10:06:00Z")
+    check(f"8. ({order}) a relationship recorded late, through a third account, between two live holders holds the state",
+          has(tb.problems(cL, sL), "hold both until the maintainer reconciles them"), tb.problems(cL, sL)[:2])
+    check(f"8. ({order}) the late relationship leaves each grant's declared operator as granted",
+          [r["declaredOperator"] for r in tb.records(sL)] == ["op-alice", "op-carol"])
+cE, sE = with_records(*activated(3), [g1])
+sE["operators"]["sharedControl"] = [dict(SC_AB, recordedAt="2027-01-05T10:04:00Z"), dict(SC_BC, recordedAt="2027-01-05T10:04:00Z")]
+cE, sE = sync(cE, sE, "2027-01-05T10:02:00Z")
+check("8. a shared-control record takes effect from its recorded time, not before",
+      tb.control_group(sE, "carol", "op-carol", "2027-01-05T10:03:00Z") == {"carol"}
+      and tb.control_group(sE, "carol", "op-carol", "2027-01-05T10:04:00Z") == {"alice", "bob", "carol"})
+cQ, sQ = activated(3)
+sQ["operators"]["sharedControl"] = [SC_BC, SC_AB]
+cQ, sQ = sync(cQ, sQ, "2027-01-05T10:02:00Z")
+check("8. lane-A: a claimant connected to the requester only through a chain of shared-control records is refused",
+      has(gp(grant(RANKED[0], "carol", "op-carol", st=sQ, at="2027-01-05T10:03:00Z"), cQ, sQ,
+             [{"account": "alice", "operator": "op-alice"}]), "lane-A claim: alice"))
+
+check("8. the adoption text states the complete-group rule and the declared-only basis",
+      "**Operators and shared control are declared, not verified.**" in ST["adoptionText"]
+      and "whatever order the records are in" in ST["adoptionText"] and "never rewritten" in ST["adoptionText"])
+
 # Review 211: the publication path (check-batch, check-record) requires valid common state first.
 def _no_authority(c, s):
     s["activation"]["opening"] = None

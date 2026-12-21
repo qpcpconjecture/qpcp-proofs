@@ -573,24 +573,77 @@ def _occupancy(st, row, at):
     return ops
 
 
-def _shared_control(st, x, r, at):
-    """Whether the holders of two grants are recorded, by `at`, as sharing control."""
-    a, b = _who(x.get("holder")), _who(r.get("holder"))
-    return a != b and any(isinstance(g, dict) and _time(g.get("recordedAt")) and g["recordedAt"] <= at
-                          and {a, b} <= {_who(m) for m in g.get("accounts") or []}
-                          for g in (st.get("operators") or {}).get("sharedControl") or [])
+def control_components(st, at=None, extra=()):
+    """The recorded control relation as complete connected groups, the same whatever order its records are in.
+
+    Accounts and operators are the nodes. Each link takes effect from its own recorded time and is never rewritten: a
+    ledger row links its holder to the operator it declared (from grantedAt); an entry in tasks/operators.json links
+    an account to its operator (from recordedAt); a shared-control record links all its accounts (from recordedAt).
+    `at` (None: every record) is the instant the relation is read at; `extra` adds (account, operator) links being
+    considered, such as a proposed grant's or a lane-A claimant's declaration. Two records that share an account
+    (`[a, b]` and `[b, c]`) therefore put a, b and c in one group. Returns a function giving each node's group."""
+    parent = {}
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def link(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb, key=repr)] = min(ra, rb, key=repr)
+
+    def due(t):
+        return at is None or (_time(t) and t <= at)
+
+    for r in records(st):
+        if isinstance(r, dict) and _text(r.get("holder")) and _text(r.get("declaredOperator")) and due(r.get("grantedAt")):
+            link(("account", _who(r["holder"])), ("operator", _who(r["declaredOperator"])))
+    for acc, e in ((st.get("operators") or {}).get("accounts") or {}).items():
+        if isinstance(e, dict) and _text(e.get("operator")) and due(e.get("recordedAt")):
+            link(("account", _who(acc)), ("operator", _who(e["operator"])))
+    for g in (st.get("operators") or {}).get("sharedControl") or []:
+        if isinstance(g, dict) and due(g.get("recordedAt")):
+            members = [("account", _who(m)) for m in g.get("accounts") or [] if _text(m)]
+            for m in members[1:]:
+                link(members[0], m)
+    for acc, op in extra:
+        if _text(acc) and _text(op):
+            link(("account", _who(acc)), ("operator", _who(op)))
+    return find
 
 
-def control_group(st, account, operator):
-    """The accounts known to share control with (account, operator): the account, every account declaring the same
-    operator, and any recorded shared-control group containing one of them."""
-    rel, groups = operator_relation(st)
-    acc, op = _who(account), _who(operator)
-    group = {acc} | {a for a, ops in rel.items() if op in ops}
-    for g in groups:
-        if g & group:
-            group |= g
-    return group
+def control_group(st, account, operator, at=None):
+    """The accounts in the same complete control group as (account, operator), read at `at` (None: every record)."""
+    find = control_components(st, at, [(account, operator)])
+    me = find(("account", _who(account)))
+    names = {n for (kind, n) in list(_nodes(st)) + [("account", _who(account))] if kind == "account"}
+    return {n for n in names if find(("account", n)) == me}
+
+
+def _nodes(st):
+    """Every account and operator node named anywhere in the recorded relation."""
+    out = set()
+    for r in records(st):
+        if isinstance(r, dict):
+            out |= {("account", _who(r.get("holder"))), ("operator", _who(r.get("declaredOperator")))}
+    for acc, e in ((st.get("operators") or {}).get("accounts") or {}).items():
+        out.add(("account", _who(acc)))
+        if isinstance(e, dict):
+            out.add(("operator", _who(e.get("operator"))))
+    for g in (st.get("operators") or {}).get("sharedControl") or []:
+        if isinstance(g, dict):
+            out |= {("account", _who(m)) for m in g.get("accounts") or []}
+    return out
+
+
+def _same_control(st, a, b, at, extra=()):
+    """Whether accounts a and b are in one complete control group read at `at`."""
+    find = control_components(st, at, extra)
+    return find(("account", _who(a))) == find(("account", _who(b)))
 
 
 def _operators_problems(st):
@@ -930,7 +983,7 @@ def assignment_problems(cat, st):
             fg = next((x for x in good if listed and x.get("id") == listed.get("grant")), None)
             if not listed or not fg or fg.get("disposition") != "published" or not _end(fg) or _end(fg) > g:
                 p.append(f"{tag}: a cross-check grant binds the card's first report, already published before this grant")
-            elif _who(fg.get("holder")) in control_group(st, r["holder"], r["declaredOperator"]):
+            elif _same_control(st, fg.get("holder"), r["holder"], None):
                 p.append(f"{tag}: a cross-check by the first report's author or someone sharing its control")
         for x in good:
             if x is r or not _overlap(x, r):
@@ -939,17 +992,18 @@ def assignment_problems(cat, st):
                 p.append(f"{tag}: overlaps {x['id']} on the same card (one holder at a time)")
             if _who(x.get("holder")) == _who(r["holder"]):
                 p.append(f"assignments: a second assignment for account {_who(r['holder'])} while {x['id']} still holds it")
+                continue
+            if (x["grantedAt"], x["id"]) > (r["grantedAt"], r["id"]):
+                continue  # each overlapping pair is judged once, at the later grant
             shared = _occupancy(st, x, r["grantedAt"]) & _occupancy(st, r, r["grantedAt"])
             if shared:
                 p.append(f"assignments: a second assignment for known operator {sorted(map(str, shared))[0]} while {x['id']} still holds it")
-            elif _end(x) is None and _end(r) is None and _time(snap):
-                late = (_occupancy(st, x, snap) & _occupancy(st, r, snap)) or _shared_control(st, x, r, snap)
-                if late:
-                    p.append(f"assignments: an operator correction or shared control recorded after {r['id']} was granted makes it "
-                             f"share control with live grant {x['id']}: hold both until the maintainer reconciles them")
-            if not shared and _shared_control(st, x, r, r["grantedAt"]):
-                p.append(f"assignments: {r['id']} was granted to an account recorded as sharing control with the holder of "
-                         f"live grant {x['id']}")
+            elif _same_control(st, x["holder"], r["holder"], r["grantedAt"]):
+                p.append(f"assignments: {r['id']} was granted to an account recorded, by then, as sharing control with the "
+                         f"holder of live grant {x['id']} (one complete control group, however its records are split)")
+            elif _end(x) is None and _end(r) is None and _time(snap) and _same_control(st, x["holder"], r["holder"], snap):
+                p.append(f"assignments: an operator correction or shared control recorded after {r['id']} was granted puts it "
+                         f"in one control group with live grant {x['id']}: hold both until the maintainer reconciles them")
     held = [r for r in good if r["disposition"] in HOLDING]
     reserved = sum(1 for r in held if r["disposition"] == "reserved")
     queued = len(held) - reserved
@@ -1011,11 +1065,15 @@ def grant_problems(new, cat, st, claims):
     elif known and known != {mine}:
         p.append(f"hold: account {_who(new['holder'])} is recorded with operator {sorted(map(str, known))}, not {mine}; "
                  "resolve it in tasks/operators.json before granting")
-    group = control_group(st, new["holder"], new["declaredOperator"])
+    declared = [(new["holder"], new["declaredOperator"])] + [
+        (c["account"], c["operator"]) for c in claims["claimants"] if isinstance(c, dict) and _text(c.get("operator"))]
+    find = control_components(st, g, declared)
+    me = find(("account", _who(new["holder"])))
     for c in claims["claimants"]:
         cw = _who(c if isinstance(c, str) else c["account"])
         ops = {_who(c["operator"])} if isinstance(c, dict) and _text(c.get("operator")) else current_operators(st, cw)
-        if cw in group or cw == mine or mine in ops or _who(new["holder"]) in ops or any(control_group(st, cw, o) & group for o in ops):
+        if find(("account", cw)) == me or cw == mine or mine in ops or _who(new["holder"]) in ops \
+                or any(find(("operator", o)) == me for o in ops):
             p.append(f"lane-A claim: {cw} holds a lane-A step claim and shares control with this request "
                      "(the account itself, its operator or a recorded shared control); holding both at once is not allowed")
         elif not ops:
