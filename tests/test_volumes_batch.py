@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The draft archive batch: Volumes XVII–XLIX and a companion note, as rows of the single table of Volumes I–XLIX on
 docs/volumes.html (the former batch page, docs/volumes-batch.html, is now a pointer that keeps every old address
-working); and Continuation 50, the consolidated report after Continuation 49, above that table.
+working); Continuation 51, the latest volume, above that table; and Continuation 50, the consolidated report after
+Continuation 49, directly beneath it.
 
 The first decision published 34 files bound by MANIFEST; Volume XLII was added later, as one file, by a second
 decision under the archive overlap policy amendment, bound by the supplemental record SUPPLEMENT. CURRENT is the
@@ -47,14 +48,24 @@ manifest docs/volumes/batch-xvii-xlix-manifest.json, the tracked PDFs and the pa
      (presented as internally reviewed; outside scrutiny invited) and no endorsement or replacement wording; its
      decision is recorded: a full UTC instant, the maintainer (no name), the exact-file decision, its provenance,
      the screening baseline and what screening cannot establish; it shows the file's and the record's SHA-256.
- 12. The single table: one table, after the Continuation 50 block and before the Volumes I–VII part; rows I to XLIX
+ 11b. Continuation 51: the tracked file is the source bytes (SHA-256, size, 139 pages), bound by its own file record
+     in the same scheme, which names the first manifest's SHA-256, follows the Continuation 50 record (its SHA-256),
+     names its decision, the policy and the base commit c1ff9dc; the earlier records are unchanged. Its block comes
+     after the page heading and before the Continuation 50 block, which follows directly beneath it, with its exact
+     label from its title page, the standing words, the internal-review wording quoted with its PDF page, its own
+     sentence that ordinary Quantum PCP remains unresolved with the PDF page, page 10 mentioned only by the agreed
+     sentence, and no endorsement, replacement or resolution wording; its decision follows the third decision: a full
+     UTC instant, the maintainer (no name), the exact-file decision, its provenance, the screening baseline and what
+     screening cannot establish, the new inventory; it shows the file's and the record's SHA-256.
+ 12. The single table: one table, after the Continuation 51 and 50 blocks and before the Volumes I–VII part; rows I to XLIX
      in numeric order (the companion note after XL; XLIII's two files together); rows X and XIV each carry the
      neutral note citing the report's PDF page 16, and every other row is kept.
  13. The former batch page is a pointer: it sends visitors to the single table, keeping the fragment, and every id
      the old page had is still on it, each linking to the same place on volumes.html (the table under its new id);
      every page linked from the pointer exists, and no tracked page links to an id the volumes page lacks.
- 14. Totals: the table's inventory (43 PDFs), the inventory with Continuation 50 (44 PDFs) and the batch's own
-     inventory are each the sum of the bound pages and bytes.
+ 14. Totals: the table's inventory (43 PDFs), the inventory with Continuations 51 and 50 (45 PDFs) and the batch's
+     own inventory are each the sum of the bound pages and bytes; the third decision keeps its 44-PDF total as its
+     record.
  15. The home page's status block, directly under "The conjecture: open": the open-and-unresolved sentence with its
      date; a machine-checked box whose step counts are written only by the page script from the live data (with a
      plain fallback, and no number in the HTML); and a separate manuscript box, "Results reported in the research
@@ -94,6 +105,16 @@ C50_OWN = "The report’s own words (PDF page 1): “The conjecture remains unre
 C50_PART_F = "The report presents its Part F result as internally reviewed and invites outside scrutiny of it (PDF page 13)."
 C50_STANDING = ("It has not been reviewed by a specialist.", "It has no Lean proof status:",
                 "No credit is claimed or conferred:", "<b>Unreviewed manuscript.</b>")
+C51 = ("qpcp_continuation_51.pdf", "Continuation 51", 139, 2896547,
+       "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284")
+C51_RECORD = ROOT / "docs" / "volumes" / "supplement-continuation-51.json"
+C51_BASE = "c1ff9dc84bd1c36a4a594adb5acebba284ef27c1"
+C50_RECORD_DIGEST = "fc0d586141351b7a1503d4bfbe25b56200d70efe8166382c5fd33bb147a01c89"
+C51_LABEL = ("Continuation 51, 21 December 2026: Shared verification and the limits of gap amplification, Parts A–E, "
+             "139 pages")
+C51_OWN = "The manuscript’s own words (PDF page 3): “Ordinary Quantum PCP remains unresolved.”"
+C51_INTERNAL = "Internal agent review is reported: the manuscript says “All verification here is internal.” (PDF page 4)."
+C51_FORMULATION = "The manuscript reports an equivalent formulation (PDF page 10); it is unreviewed."
 EXCLUDED_NOTE = ("says, on its PDF page 16: “Continuations 10 and 14 are excluded as evidence.” This note records that "
                  "statement; it changes nothing about this row.")
 XLII_RECORD_DIGEST = "80fdcb954b9ffa3e5b807104322471c4884f5cafa40b6701f5223eeddc6b4e79"
@@ -328,8 +349,9 @@ def file_problems(contents, tracked):
     """contents: file name -> bytes (or None if missing); tracked: the tracked docs/volumes PDF names."""
     out = []
     want = {m[0] for m in CURRENT}
-    if tracked != OLD | want | {C50[0]}:
-        out.append(f"tracked PDFs differ: extra {sorted(tracked - OLD - want - {C50[0]})}, missing {sorted((OLD | want | {C50[0]}) - tracked)}")
+    later = {C50[0], C51[0]}
+    if tracked != OLD | want | later:
+        out.append(f"tracked PDFs differ: extra {sorted(tracked - OLD - want - later)}, missing {sorted((OLD | want | later) - tracked)}")
     for name, _label, _pages, size, digest in CURRENT:
         b = contents.get(name)
         if b is None:
@@ -524,7 +546,7 @@ def private_hits(t):
 for name, t in (("volumes.html", page), ("volumes-batch.html", POINTER.read_text()), ("agents.html", (ROOT / "docs" / "agents.html").read_text()),
                 ("batch-xvii-xlix-manifest.json", manifest_bytes.decode()),
                 ("batch-xvii-xlix-supplement-xlii.json", supplement_bytes.decode()),
-                (C50_RECORD.name, C50_RECORD.read_text())):
+                (C50_RECORD.name, C50_RECORD.read_text()), (C51_RECORD.name, C51_RECORD.read_text())):
     check(f"10. {name}: no maintainer account, no email address, no local home path", not private_hits(t), private_hits(t))
 check("10. the private identifiers are read from maintainers.json (at least one account)", len(PRIVATE_LOGINS) >= 1)
 _agents = (ROOT / "docs" / "agents.html").read_text()
@@ -578,6 +600,8 @@ def c50_problems(page, record_bytes):
     if not norm(block).count("informal self-assessed rating, which is not reproduced"):
         out.append("Continuation 50 block does not say its score is not reproduced")
     dec = page[page.find('<h2 id="continuation-50-decision">'):]
+    if '<h2 id="continuation-51-decision">' in dec:
+        dec = dec[:dec.find('<h2 id="continuation-51-decision">')]
     date = re.search(r'<span id="continuation-50-decision-date">([^<]*)</span>', dec)
     if not date or not INSTANT_SHAPE.fullmatch(date.group(1)) or not date.group(1).endswith("UTC (+00:00)"):
         out.append(f"Continuation 50: the decision date is not a full UTC instant: {date and date.group(1)}")
@@ -592,6 +616,71 @@ def c50_problems(page, record_bytes):
     if f'<span class="mono" id="continuation-50-record-sha256">{sha(record_bytes)}</span>' not in dec \
             or f'<span class="mono" id="continuation-50-decision-sha256">{C50[4]}</span>' not in dec:
         out.append("Continuation 50: the decision does not show the file's and the record's SHA-256")
+    return out
+
+
+def c51_problems(page, record_bytes):
+    out = []
+    c51_bytes = (ROOT / "docs" / "volumes" / C51[0]).read_bytes()
+    if sha(c51_bytes) != C51[4] or len(c51_bytes) != C51[3] or c51_bytes[:5] != b"%PDF-":
+        out.append("Continuation 51: the tracked bytes are not the source bytes")
+    counts = [int(x) for x in re.findall(rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)", c51_bytes)]
+    if not counts or max(counts) != C51[2]:
+        out.append(f"Continuation 51: page tree count {counts and max(counts)} is not {C51[2]}")
+    try:
+        rec = json.loads(record_bytes)
+    except ValueError:
+        return out + ["Continuation 51: the file record is not JSON"]
+    if [(f["file"], f["label"], f["pages"], f["bytes"], f["sha256"]) for f in rec.get("files", [])] != [C51] \
+            or rec.get("supplements") != MANIFEST_FILE.name or rec.get("supplements_sha256") != FIRST_DIGEST \
+            or rec.get("follows") != C50_RECORD.name or rec.get("follows_sha256") != C50_RECORD_DIGEST \
+            or rec.get("decision") != "volumes.html#continuation-51-decision" \
+            or rec.get("policy") != "volumes.html#archive-overlap-policy" or rec.get("screened_at_main") != C51_BASE:
+        out.append("Continuation 51: the file record does not bind the file, the earlier records, the decision and the base")
+    h2, h2_50 = '<h2 id="continuation-51">', '<h2 id="continuation-50">'
+    i_c51, i_c50 = page.find(h2), page.find(h2_50)
+    i_table, i_h1 = page.find('<table id="volumes-table"'), page.find("<h1>")
+    if page.count(h2) != 1 or not (0 <= i_h1 < i_c51 < i_c50 < i_table):
+        out.append("Continuation 51: its block is not once, after the heading, above Continuation 50 and the table")
+    if i_c51 >= 0 and page.find("<h2", i_c51 + 1) != i_c50:
+        out.append("Continuation 51: Continuation 50 does not follow directly beneath it")
+    block = page[i_c51:page.find("<h2", i_c51 + 1)] if i_c51 >= 0 else ""
+    flat = norm(block)
+    if f"{h2}{C51_LABEL}</h2>" not in norm(block):
+        out.append("Continuation 51: the label is not exactly the agreed label")
+    for needle in (*C50_STANDING, C51_OWN, C51_INTERNAL, f'<a href="volumes/{C51[0]}">',
+                   f'<span class="mono" id="continuation-51-sha256">{C51[4]}</span>', "remain published as they are",
+                   "against the five steps open at main c1ff9dc (S116–S120)", 'href="#continuation-51-decision"'):
+        if norm(needle) not in flat:
+            out.append(f"Continuation 51 block lacks: {needle[:60]}")
+    text = norm(re.sub(r"<[^>]+>", " ", block))
+    if text.count(C51_FORMULATION) > 1 or re.search(r"formulation|reformulat|Theorem 4|equivalen|page 10\b",
+                                                     text.replace(C51_FORMULATION, ""), re.I):
+        out.append("Continuation 51: page 10 is mentioned other than once by the agreed sentence")
+    for bad in (r"\breplaces?\b", r"supersede[sd]?\b", r"\bendorse[sd]?\b", r"\bQMA-(?:complete|hard)",
+                r"\bis (?:a )?(?:correct|valid|complete)\b", r"(?:proves|establishes|settles|resolves) (?:ordinary )?Quantum PCP",
+                r"\bequivalence (?:is|was|has been) (?:proved|shown|established)", r"\bnew result|\bbreakthrough"):
+        if re.search(bad, flat, re.I):
+            out.append(f"Continuation 51 block makes a claim: {bad}")
+    dec = page[page.find('<h2 id="continuation-51-decision">'):]
+    date = re.search(r'<span id="continuation-51-decision-date">([^<]*)</span>', dec)
+    if not date or not INSTANT_SHAPE.fullmatch(date.group(1)) or not date.group(1).endswith("UTC (+00:00)"):
+        out.append(f"Continuation 51: the decision date is not a full UTC instant: {date and date.group(1)}")
+    dflat = norm(re.sub(r"<[^>]+>", " ", dec))
+    for needle in ("Decision-maker: the maintainer, for this one file.",
+                   "Decision: to publish this exact file on this site as an archival manuscript that has not been reviewed.",
+                   "produced by agents that the maintainer operates; the file credits it to Agents of Codex",
+                   "To the maintainer’s knowledge it contains no third-party material.",
+                   "S116–S120 and the proved steps, at main c1ff9dc.",
+                   "What the screening cannot establish:", "Scope: archival publication only.",
+                   "with this file the page lists 45 PDFs, 7,218 pages and 67,796,113 bytes"):
+        if norm(needle) not in dflat:
+            out.append(f"Continuation 51: the decision lacks: {needle[:50]}")
+    if f'<span class="mono" id="continuation-51-record-sha256">{sha(record_bytes)}</span>' not in dec \
+            or f'<span class="mono" id="continuation-51-decision-sha256">{C51[4]}</span>' not in dec:
+        out.append("Continuation 51: the decision does not show the file's and the record's SHA-256")
+    if page.find('<h2 id="continuation-50-decision">') > page.find('<h2 id="continuation-51-decision">'):
+        out.append("Continuation 51: its decision does not follow the third decision")
     return out
 
 
@@ -647,6 +736,13 @@ check("11. Continuation 50: bytes, record, block above the table, label, standin
       not c50_problems(page, record_bytes), c50_problems(page, record_bytes))
 check("11. the first manifest and the XLII record are unchanged by the addition",
       sha(manifest_bytes) == FIRST_DIGEST and sha(supplement_bytes) == XLII_RECORD_DIGEST)
+c51_record_bytes = C51_RECORD.read_bytes()
+check("11b. Continuation 51: bytes, record, block above Continuation 50 and the table, label, standing words, internal "
+      "review, own sentence, page 10 wording, decision", not c51_problems(page, c51_record_bytes),
+      c51_problems(page, c51_record_bytes))
+check("11b. the first manifest, the XLII record and the Continuation 50 record are unchanged by Continuation 51",
+      sha(manifest_bytes) == FIRST_DIGEST and sha(supplement_bytes) == XLII_RECORD_DIGEST
+      and sha(record_bytes) == C50_RECORD_DIGEST, sha(record_bytes))
 check("12. one table, rows I to XLIX in numeric order, X and XIV with their notes, every older file's row bound",
       not table_problems(page), table_problems(page))
 check(f"13. the former batch page points to the single table and keeps all {len(OLD_IDS)} of its old addresses",
@@ -656,7 +752,7 @@ for f in sorted((ROOT / "docs").glob("*.html")):
     for target, frag in re.findall(r'href="(volumes(?:-batch)?\.html)#([^"]+)"', f.read_text()):
         if f'id="{frag}"' not in (ROOT / "docs" / target).read_text():
             broken.append(f"{f.name} -> {target}#{frag}")
-for rec in (SUPPLEMENT_FILE, C50_RECORD):
+for rec in (SUPPLEMENT_FILE, C50_RECORD, C51_RECORD):
     for key in ("decision", "policy"):
         target, frag = json.loads(rec.read_text())[key].split("#")
         if f'id="{frag}"' not in (ROOT / "docs" / target).read_text():
@@ -666,11 +762,17 @@ old_pages = sum(int(x) for x in re.findall(r'<tr id="vol-\d+" data-file="[^"]+">
 old_bytes = sum((ROOT / "docs" / "volumes" / f).stat().st_size for f in OLD)
 t_pages, t_bytes = old_pages + 5235, old_bytes + 42186043
 want_table = f"{len(OLD) + 35} PDFs, {t_pages:,} pages, {t_bytes:,} bytes"
-want_all = f"{len(OLD) + 36} PDFs, {t_pages + C50[2]:,} pages, {t_bytes + C50[3]:,} bytes"
-check("14. the table's inventory, the inventory with Continuation 50 and the batch's own inventory are the sums",
+want_all = f"{len(OLD) + 37} PDFs, {t_pages + C50[2] + C51[2]:,} pages, {t_bytes + C50[3] + C51[3]:,} bytes"
+check("14. the table's inventory, the inventory with Continuations 51 and 50 and the batch's own inventory are the sums",
       f'<span id="table-inventory">{want_table}</span>' in page and f'<span id="all-inventory">{want_all}</span>' in page
-      and f'<span id="batch-inventory">{INVENTORY}</span>' in page and old_pages == 1439,
+      and f'<span id="batch-inventory">{INVENTORY}</span>' in page and old_pages == 1439
+      and want_all == "45 PDFs, 7,218 pages, 67,796,113 bytes",
       (want_table, want_all, old_pages))
+check("14. the third decision keeps its own inventory (44 PDFs, 7,079 pages, 64,899,566 bytes) as its record",
+      "with this file the page lists 44 PDFs, 7,079 pages and 64,899,566 bytes"
+      in norm(page[page.find('<h2 id="continuation-50-decision">'):page.find('<h2 id="continuation-51-decision">')]))
+_c50_block = page[page.find('<h2 id="continuation-50">'):page.find('<h2 id="volumes-list">')]
+_c50_dec = page[page.find('<h2 id="continuation-50-decision">'):page.find('<h2 id="continuation-51-decision">')]
 for label, mutated in (
         ("the label reworded", page.replace(C50_LABEL, C50_LABEL.replace("nine proof", "ten proof"), 1)),
         ("replacement wording", page.replace("not a replacement for them", "a replacement for them", 1)),
@@ -678,15 +780,54 @@ for label, mutated in (
                                                       '<li>Part F proves QMA-completeness.</li><li id="continuation-50-excluded">', 1)),
         ("the Part F wording dropped", page.replace("invites outside scrutiny of it", "is complete", 1)),
         ("the own sentence dropped", page.replace(C50_OWN, "", 1)),
-        ("a standing word dropped", page.replace(C50_STANDING[1], "", 1)),
+        ("a standing word dropped", page.replace(_c50_block, _c50_block.replace(C50_STANDING[1], "", 1), 1)),
         ("the block moved below the table", page.replace('<h2 id="continuation-50">', '<h2 id="c50-moved">', 1)),
         ("a placeholder decision date", re.sub(r'(<span id="continuation-50-decision-date">)[^<]*', r"\g<1>[date]", page, count=1)),
         ("the decision left unrecorded", re.sub(r'(<span id="continuation-50-decision-date">)[^<]*', r"\g<1>" + UNDECIDED, page, count=1)),
         ("a decision time not in UTC", re.sub(r'(<span id="continuation-50-decision-date">)[^<]*', r"\g<1>Dec 21, 2026, 7:05 AM SGT (+08:00)", page, count=1)),
-        ("the provenance dropped", page.replace("To the maintainer’s knowledge it contains no", "It contains no", 1)),
-        ("the screening limits dropped", page.replace("What the screening cannot establish:", "Also:", 1))):
+        ("the provenance dropped", page.replace(_c50_dec, _c50_dec.replace("To the maintainer’s knowledge it contains no", "It contains no", 1), 1)),
+        ("the screening limits dropped", page.replace(_c50_dec, _c50_dec.replace("What the screening cannot establish:", "Also:", 1), 1))):
     check(f"negative: Continuation 50 {label} fails", mutated != page and bool(c50_problems(mutated, record_bytes)))
 check("negative: a rewritten Continuation 50 record fails", bool(c50_problems(page, record_bytes.replace(b"405", b"406", 1))))
+_c51_block = page[page.find('<h2 id="continuation-51">'):page.find('<h2 id="continuation-50">')]
+for label, mutated in (
+        ("the label reworded", page.replace(C51_LABEL, C51_LABEL.replace("139 pages", "140 pages"), 1)),
+        ("the label's date changed", page.replace(C51_LABEL, C51_LABEL.replace("21 December", "20 December"), 1)),
+        ("the block moved below Continuation 50", page.replace(_c51_block, "", 1).replace(
+            '<h2 id="volumes-list">', _c51_block + '<h2 id="volumes-list">', 1)),
+        ("a block between it and Continuation 50", page.replace('<h2 id="continuation-50">',
+                                                                '<h2 id="between">Note</h2>\n  <h2 id="continuation-50">', 1)),
+        ("the block renamed", page.replace('<h2 id="continuation-51">', '<h2 id="c51-moved">', 1)),
+        ("the own sentence dropped", page.replace(C51_OWN, "", 1)),
+        ("the internal-review wording dropped", page.replace(C51_INTERNAL, "", 1)),
+        ("a standing word dropped", page.replace(_c51_block, _c51_block.replace(C50_STANDING[1], "", 1), 1)),
+        ("the specialist-review word dropped", page.replace(_c51_block, _c51_block.replace(C50_STANDING[0], "", 1), 1)),
+        ("the no-credit word dropped", page.replace(_c51_block, re.sub(r"No\s+credit\s+is\s+claimed\s+or\s+conferred:", "", _c51_block, count=1), 1)),
+        ("the page 10 formulation endorsed", page.replace(C51_FORMULATION,
+                                                          "The manuscript proves an equivalent formulation (PDF page 10).", 1)),
+        ("the page 10 formulation reworded", page.replace(C51_FORMULATION,
+                                                          "Theorem 4 shows the conjecture is equivalent to a scoring problem.", 1)),
+        ("page 10 mentioned again", page.replace('<li id="continuation-51-ledger">',
+                                                 '<li>See PDF page 10 for its main theorem.</li><li id="continuation-51-ledger">', 1)),
+        ("an endorsement added", page.replace('<li id="continuation-51-ledger">',
+                                              '<li>This site endorses its Part B.</li><li id="continuation-51-ledger">', 1)),
+        ("a resolution claim added", page.replace('<li id="continuation-51-ledger">',
+                                                  '<li>It resolves Quantum PCP.</li><li id="continuation-51-ledger">', 1)),
+        ("a placeholder decision date", re.sub(r'(<span id="continuation-51-decision-date">)[^<]*', r"\g<1>[date]", page, count=1)),
+        ("the decision left unrecorded", re.sub(r'(<span id="continuation-51-decision-date">)[^<]*', r"\g<1>" + UNDECIDED, page, count=1)),
+        ("a decision time not in UTC", re.sub(r'(<span id="continuation-51-decision-date">)[^<]*', r"\g<1>Dec 21, 2026, 9:10 PM SGT (+08:00)", page, count=1)),
+        ("the provenance dropped", page[:page.find('<h2 id="continuation-51-decision">')] + page[page.find('<h2 id="continuation-51-decision">'):].replace(
+            "To the maintainer’s knowledge it contains no", "It contains no", 1)),
+        ("the screening baseline changed", page.replace("S116–S120 and the proved steps, at main c1ff9dc.",
+                                                        "S116–S120 and the proved steps, at main d6c42a8.", 1)),
+        ("the record digest wrong", page.replace(sha(c51_record_bytes), "0" * 64, 1))):
+    check(f"negative: Continuation 51 {label} fails", mutated != page and bool(c51_problems(mutated, c51_record_bytes)))
+check("negative: a rewritten Continuation 51 record fails",
+      bool(c51_problems(page, c51_record_bytes.replace(b'"pages": 139', b'"pages": 140', 1))))
+check("negative: a Continuation 51 record that does not follow the Continuation 50 record fails",
+      bool(c51_problems(page, c51_record_bytes.replace(C50_RECORD_DIGEST.encode(), XLII_RECORD_DIGEST.encode(), 1))))
+check("negative: a Continuation 51 record with another base fails",
+      bool(c51_problems(page, c51_record_bytes.replace(C51_BASE.encode(), C50_BASE.encode(), 1))))
 rows_all = re.findall(r'      <tr id="[^"]+"[^>]*>.*?</tr>\n', page, re.S)
 for label, mutated in (
         ("two older rows swapped", page.replace(rows_all[7] + rows_all[8], rows_all[8] + rows_all[7], 1)),

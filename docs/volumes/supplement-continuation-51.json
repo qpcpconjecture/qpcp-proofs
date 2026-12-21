@@ -1,0 +1,19 @@
+{
+ "supplement": "Continuation 51, the volume after the consolidated report after Continuation 49, added to the archive as one file",
+ "supplements": "batch-xvii-xlix-manifest.json",
+ "supplements_sha256": "b5b07f711a6a92306ddce628aaa4817f5ebd7b18b65384e96c300ae33ca7bfe9",
+ "follows": "supplement-continuation-50.json",
+ "follows_sha256": "fc0d586141351b7a1503d4bfbe25b56200d70efe8166382c5fd33bb147a01c89",
+ "decision": "volumes.html#continuation-51-decision",
+ "policy": "volumes.html#archive-overlap-policy",
+ "screened_at_main": "c1ff9dc84bd1c36a4a594adb5acebba284ef27c1",
+ "files": [
+  {
+   "file": "qpcp_continuation_51.pdf",
+   "label": "Continuation 51",
+   "pages": 139,
+   "bytes": 2896547,
+   "sha256": "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284"
+  }
+ ]
+}
