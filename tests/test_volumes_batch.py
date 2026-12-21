@@ -56,7 +56,9 @@ manifest docs/volumes/batch-xvii-xlix-manifest.json, the tracked PDFs and the pa
      sentence that ordinary Quantum PCP remains unresolved with the PDF page, page 10 mentioned only by the agreed
      sentence, the overlap disclosure for S116 (PDF pages 57-58: the equal-weight case of its bound, with what is not
      established), the qualified overlap description (related material found; no proof of any of S116–S120 as stated
-     established; extension to the full statement not established) with no unqualified absence claim, the baseline,
+     established; extension to the full statement not established) with no unqualified absence claim, then once,
+     before the S116 passage, the dated sentence that S117–S120, open at the baseline c1ff9dc, have since been proved
+     in Lean (#343–#346, 21 December 2026) and S116 remains open (S116 never called proved), the baseline,
      method limits and credit rule, and no endorsement, replacement or resolution wording; its decision follows the third decision: a full
      UTC instant, the maintainer (no name), the exact-file decision, its provenance, the screening baseline and what
      screening cannot establish, the new inventory; it shows the file's and the record's SHA-256.
@@ -126,6 +128,10 @@ C51_S116 = ("For S116, the positive-operator walk estimate, PDF page 58 states, 
             "graph of PDF page 57. S116 as stated, with a separate weight for each step and any symmetric regular "
             "transition matrix, is not printed there, and the screen did not establish whether that argument extends to "
             "it. S116’s own source, Volumes VII, Theorem 13.1, already prints a proof.")
+# Dated after main 1aef887 merged the outside proofs of S117-S120 (#343-#346, 21 December 2026); the
+# screening baseline stays c1ff9dc, as recorded.
+C51_SINCE = ("S117–S120 were open at that screening baseline (main c1ff9dc) and have since been proved in Lean (pull "
+             "requests #343–#346, merged 21 December 2026); S116 remains open.")
 EXCLUDED_NOTE = ("says, on its PDF page 16: “Continuations 10 and 14 are excluded as evidence.” This note records that "
                  "statement; it changes nothing about this row.")
 XLII_RECORD_DIGEST = "80fdcb954b9ffa3e5b807104322471c4884f5cafa40b6701f5223eeddc6b4e79"
@@ -661,13 +667,19 @@ def c51_problems(page, record_bytes):
         out.append("Continuation 51: the label is not exactly the agreed label")
     for needle in (*C50_STANDING, C51_OWN, C51_INTERNAL, f'<a href="volumes/{C51[0]}">',
                    f'<span class="mono" id="continuation-51-sha256">{C51[4]}</span>', "remain published as they are",
-                   C51_OVERLAP, f'<span id="continuation-51-s116">{C51_S116}</span>',
+                   C51_OVERLAP, f'<span id="continuation-51-since">{C51_SINCE}</span>',
+                   f'<span id="continuation-51-s116">{C51_S116}</span>',
                    "it is not a full mathematical reading, and text inside images was not searched.",
                    "A proof of any of these steps is still credited to whoever submits a verified Lean proof.",
                    "The manuscript is unreviewed and is not a verified Lean contribution.",
                    'href="#continuation-51-decision"'):
         if norm(needle) not in flat:
             out.append(f"Continuation 51 block lacks: {needle[:60]}")
+    i_ov, i_since, i_s116 = (flat.find(norm(x)) for x in (C51_OVERLAP, C51_SINCE, C51_S116))
+    if not (0 <= i_ov < i_since < i_s116) or flat.count(norm(C51_SINCE)) != 1:
+        out.append("Continuation 51: the dated sentence is not once, after the overlap opening and before the S116 passage")
+    if re.search(r"S116 (?:has|was) (?:since )?(?:been )?proved|S116[^.<]{0,40}proved in Lean", re.sub(r"<[^>]+>", " ", block)):
+        out.append("Continuation 51: S116 is described as proved")
     text = norm(re.sub(r"<[^>]+>", " ", block))
     if text.count(C51_FORMULATION) > 1 or re.search(r"formulation|reformulat|Theorem 4|equivalen|page 10\b",
                                                      text.replace(C51_FORMULATION, ""), re.I):
@@ -827,6 +839,14 @@ for label, mutated in (
         ("page 10 mentioned again", page.replace('<li id="continuation-51-ledger">',
                                                  '<li>See PDF page 10 for its main theorem.</li><li id="continuation-51-ledger">', 1)),
         ("the S116 disclosure dropped", re.sub(r'<span id="continuation-51-s116">.*?</span>', "", page, count=1, flags=re.S)),
+        ("the dated sentence dropped", re.sub(r'<span id="continuation-51-since">.*?</span>', "", page, count=1, flags=re.S)),
+        ("the dated sentence moves the baseline", page.replace(C51_SINCE, C51_SINCE.replace("(main c1ff9dc)", "(main 1aef887)"), 1)),
+        ("the dated sentence names other pull requests", page.replace(C51_SINCE, C51_SINCE.replace("#343–#346", "#343–#347"), 1)),
+        ("the dated sentence loses its date", page.replace(C51_SINCE, C51_SINCE.replace(", merged 21 December 2026", ""), 1)),
+        ("S116 said to be proved", page.replace(C51_SINCE, C51_SINCE.replace("S116 remains open.", "S116 has since been proved too."), 1)),
+        ("the dated sentence moved below the S116 passage", page.replace(
+            f'<span id="continuation-51-since">{C51_SINCE}</span>\n      ', "", 1).replace(
+            "      Passages using the vocabulary of steps already", f'      <span id="continuation-51-since">{C51_SINCE}</span>\n      Passages using the vocabulary of steps already', 1)),
         ("the S116 disclosure shortened", page.replace(C51_S116, C51_S116.split(" S116 as stated")[0], 1)),
         ("the S116 limit dropped", page.replace("and the screen did not establish whether that argument extends to it. ", "", 1)),
         ("the old absence claim restored", page.replace(C51_OVERLAP, "An internal overlap screen (not a specialist review), "
