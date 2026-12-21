@@ -128,6 +128,7 @@ is this file's own; where the amendment is silent, the choice is labelled as suc
 | E9 | 2026-12-21T12:55:43Z | `policy` | The adopted pilot amendment, comment 7912557648 on #160 (https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7912557648; author id 40625465, author association MEMBER; created 2026-12-21T12:50:52Z, not edited when captured: `updated_at` equals `created_at`; text SHA-256 fda9ea8f4bef043e2e8f7a4dc3d7d50770065f244008457c7e17e93162e72413, 23,910 bytes), posted 2026-12-21T12:50:52Z, effective 2026-12-21T12:50:52Z (its own posting time, as it states). It adopts all seven replacements of its P1, none struck, and the historical rule of its P11. Disposition under P11: for the interval before 2026-12-20T16:59:00Z, the residual categories P11 names after the reads of E5 and E7 (deleted comments, review comments and reviews; issues or pull requests deleted or transferred out; earlier versions of edited bodies and comments not retrieved, other than the two read in E7; commit objects no longer served, of which none was found) give no provisional counted opening. It resolves H3 and H4 by that treatment, not by evidence, and does not establish that nothing else was opened. Posting it enabled nothing: admission stays off until the dated enabling decision. The adopted text is the comment; `admissions/pilot-activation/AMENDMENT.md` is the earlier draft. |
 | E10 | 2026-12-21T13:07:09Z | `scan` | Closing update from 2026-12-20T16:59:00Z to 2026-12-21T12:53:50Z (section 8, "E10"). Public openings, read-only on 2026-12-21 from 12:57:03Z to 13:06:37Z: items updated since the cutoff #160 and #338–#341; created in the interval only #340 and #341, both from the maintainer's account, neither adding a file under `QPCP/Lemmas/`; no force push, no review comment, ten issue comments (none edited, none with a statement marker); every earlier version of the edited pull request descriptions read through one read-only GraphQL query. Private and local work for the interval: the maintainer's own inventory declaration, comment 7912633925 on #160 (https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7912633925; author id 40625465; created 2026-12-21T12:53:50Z, not edited when captured; text SHA-256 e80aa5a6d0fe3c0e8405d12b1408ae1d39cdbcaa1f716cf188f7ea95a12bd21e), which declares no item to its knowledge and states its basis and limits. No attempt or counted rehearsal found. The interval after 2026-12-21T12:53:50Z needs a final read before enabling. |
 | E11 | 2026-12-21T13:07:09Z | `hold` | Hold status and count view after E10: H1 resolved by E8, H2 by E2, H3 and H4 by E9 (by treatment, uncertainty kept); accounted openings through 2026-12-21T12:53:50Z: 0 (section 7). |
+| E12 | 2026-12-21T17:24:00Z | `scan` | Final update from 2026-12-21T12:53:50Z to 2026-12-21T16:59:33Z (section 8, "E12"). Public openings, read-only on 2026-12-21 (provisional reads at 16:17:43Z–16:18:01Z and 16:54:34Z–16:55:03Z; closing read after the endpoint, 17:00:20Z–17:00:51Z): items updated in the interval #160, #320, #325–#328 and #342–#347; created in it #342 to #347. #343–#346 are one-file proofs of the existing steps S117–S120 (`QPCP/Proofs/`), merged by hand: not statement proposals and not counted openings. #342 (the binding) and #347 (an archive volume, open) are from the maintainer's account; none adds a file under `QPCP/Lemmas/`. No force push, no review comment, no review; nineteen issue comments, none edited and none with a statement marker; no description edited in the interval (one read-only GraphQL query). Private and local work for the interval: the maintainer's own inventory declaration, comment 7919919162 on #160 (https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7919919162; author id 40625465; created 2026-12-21T16:59:33Z, not edited when captured; text SHA-256 3bbb5443b8ea2530fe2b158b93d1a097600afeaf22857c1e3398ebad49923179), which declares no item to its knowledge and states its basis and limits (not every local folder was searched file by file); it also corrects the time label of comment 7912633925, whose coverage ends at its posting time, 2026-12-21T12:53:50Z. No attempt or counted rehearsal found. Accounted openings through 2026-12-21T16:59:33Z: 0 of 10; remaining slots: 10 (an accounted total, not a verified one). The P11 cutoff is unchanged. |
 
 ## 4. Attempts
 
@@ -169,11 +170,12 @@ eligibility decision that depends on the count is held.
 
 ## 7. Count
 
-Accounted openings under the pilot amendment's historical rule (P11, E9), through 2026-12-21T12:53:50Z (E10): 0,
-from the reads of E5, E7 and E10 and the declarations of E8 and E10, which declare no item. Remaining slots: 10.
-This is an accounted total under that rule, not a verified total. The ten do not refill: refused, withdrawn,
-archival and over-cap attempts keep their slots. A later discovery is appended with its original opening time and
-changes this figure; the interval after 2026-12-21T12:53:50Z is read again before enabling (E11).
+Accounted openings under the pilot amendment's historical rule (P11, E9), through 2026-12-21T16:59:33Z (E12): 0,
+from the reads of E5, E7, E10 and E12 and the declarations of E8, E10 and E12, which declare no item. Remaining
+slots: 10. This is an accounted total under that rule, not a verified total. The ten do not refill: refused,
+withdrawn, archival and over-cap attempts keep their slots. A later discovery is appended with its original opening
+time and changes this figure. The interval after 2026-12-21T16:59:33Z is covered by a final bounded read when the
+enabling decision is prepared; a change to the count or to eligibility found there is recorded before enabling.
 
 ## 8. Scans
 
@@ -383,6 +385,40 @@ basis and limits are part of it: not every local folder was searched file by fil
 **Result.** No attempt or counted rehearsal found in the interval. What none of the interfaces read returns (deleted
 comments, review comments and reviews) is not shown to be absent. The interval after 2026-12-21T12:53:50Z is not
 covered here: a final read before the enabling decision covers it.
+
+### E12: final update from 2026-12-21T12:53:50Z to 2026-12-21T16:59:33Z
+
+**Interval.** From the end of E10 to 2026-12-21T16:59:33Z, the posting time of the maintainer's inventory declaration
+for the interval. The P11 cutoff (2026-12-20T16:59:00Z) is not moved, and E9's historical treatment stays limited to
+it.
+
+**Method.** As E10's: read-only `gh api` GET calls for the items updated since 12:53:50Z, the newest items, the issue
+comments and review comments since then and the repository's issue events, each paginated to its end; each pull request
+updated in the interval with its files, commits and reviews, compared with the counts it reports; and one read-only
+GraphQL query for the description edit histories of #160 and #342–#347. Two provisional reads (16:17:43Z–16:18:01Z,
+16:54:34Z–16:55:03Z) and a closing read after the endpoint (17:00:20Z–17:00:51Z). `main` was
+`1aef887d3193e985ee8d938b82ecca9b7c52061d` at the closing read. Nothing was written to GitHub.
+
+**Results.**
+- Created in the interval: #342 (the pilot binding, merged), #343–#346 and #347. #343–#346 each add one regular file
+  `QPCP/Proofs/S117.lean` to `S120.lean`, proofs of existing steps, merged by hand at 16:48:34Z–16:49:38Z; they close
+  #325–#328. They are not statement proposals and not counted openings. #347 (an archive volume) is open. None adds a
+  file under `QPCP/Lemmas/`.
+- Issue comments: nineteen, none edited and none with a statement marker. Besides the two inventory declarations, they
+  are claim commands on #320 and #325–#327 and the claims bot's replies.
+- No force push, no transfer or deletion, no `proposal` label, no review comment and no review. No description was
+  edited in the interval.
+
+**Private and local work.** The maintainer's own declaration, [comment 7919919162](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7919919162)
+(author id 40625465, created 2026-12-21T16:59:33Z, unedited when captured, text SHA-256
+`3bbb5443b8ea2530fe2b158b93d1a097600afeaf22857c1e3398ebad49923179`): to the declarant's knowledge, no private or
+local contributed-statement proposal and no statement-admission rehearsal draft in the interval. Its stated basis and
+limits are part of it: not every local folder was searched file by file. It is a declaration, not an audit of private
+files. It also corrects the time label of comment 7912633925 (E10), whose coverage ends at its own posting time.
+
+**Result.** No attempt or counted rehearsal found in the interval. Accounted openings through 2026-12-21T16:59:33Z: 0
+of 10, with 10 slots remaining. What the interfaces read do not return (deleted comments, review comments and reviews)
+is not shown to be absent.
 
 ## 9. Corrections
 
