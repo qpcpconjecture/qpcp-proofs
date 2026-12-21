@@ -984,7 +984,7 @@ def grant_problems(new, cat, st, claims):
     return p
 
 
-# --- records: one structural and binding validation for submitted and published records ----------------------------
+# --- records: the same shape and binding checks whether a record is newly submitted or already listed ------------------
 
 PLACEHOLDER = re.compile(r"<[^<>]{2,}>")
 HEX = lambda v: isinstance(v, str) and bool(HEX64.match(v))

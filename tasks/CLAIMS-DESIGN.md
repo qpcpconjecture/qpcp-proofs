@@ -53,7 +53,7 @@ The hand record is `tasks/assignments.json`, one row per grant with a stable id.
 - a dated, complete read of the lane-A claims, made within the hour before the grant;
 - the account-to-operator relation in `tasks/operators.json` and the ledger: a claim by the account, its declared operator or an account sharing control refuses the grant, and a missing or conflicting operator holds it;
 - room in the queue for every outstanding reservation and the new grant;
-- the whole state again, as it would be after the grant: one assignment for each account and known operator, ten reservations, twenty queued records, the per-card budget and the chronology.
+- the whole state again, as it would be after the grant: at most one assignment per account or known operator, at most 10 reserved and 20 queued, the per-card budget and the chronology.
 
 These are manual checks of a snapshot. The script reads only the files and the claims snapshot it is given, and nothing watches the repository between checks. The claims bot does not stop a task holder from later claiming a lane-A step; the request template asks the holder to release the task first, and the maintainer reads the claims again before every grant.
 
