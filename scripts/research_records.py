@@ -30,7 +30,7 @@ never a judgement of suitability, and never authority: unknown or conflicted aut
    "state": "queued" | "selected-for-work" | "judged-suitable" | "not-suitable" | "pending",
    "subject": {"ref": "<type>/<id>.r<n>", "blob": "<40 hex>" (optional)},   the exact request revision (and blob)
    "decider": {"account": "<numeric id>", "role": "maintainer" | "delegate" | "qualified-person"},
-   "authorization": prose, "date": "YYYY-MM-DDTHH:MM:SSZ", "scope": prose, "conflicts": prose,
+   "authorization": prose, "date": "YYYY-MM-DDTHH:MM:SSZ" (exactly that UTC spelling, and a real calendar instant), "scope": prose, "conflicts": prose,
    "confirmation": {"kind": "comment", "url": "https://github.com/..."}         the decider's confirming comment
                  | {"kind": "declared-only", "note": prose},                    or explicitly declared only
    "basis": prose (required for judged-suitable and not-suitable)}
@@ -43,6 +43,7 @@ import importlib.util
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -99,6 +100,10 @@ def validate_decision(path, data):
     form.enum(r["decider"]["role"], "decider.role", ROLES)
     form.string(r["authorization"], "authorization", 2000, prose=True)
     form.string(r["date"], "date", 20, INSTANT)
+    try:
+        datetime.strptime(r["date"], "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        raise FormError("`date` is not a real calendar instant (UTC, YYYY-MM-DDTHH:MM:SSZ)") from None
     form.string(r["scope"], "scope", 2000, prose=True)
     form.string(r["conflicts"], "conflicts", 2000, prose=True)
     c = r["confirmation"]

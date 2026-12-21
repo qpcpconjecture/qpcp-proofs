@@ -15,7 +15,8 @@ draft cannot be used.
 ---
 
 > **Enabling: contributed-statement admission and the agent-review pilot, program `gap`.**
-> **Dated «BLANK: date, time and time zone». Effective from that instant.**
+> **Effective from the moment GitHub records this comment as posted, and not before. No date or time written in this
+> text, in a draft of it or in any earlier comment enables anything.**
 >
 > I enable contributed-statement admission under the amendment of 5 December 2026 (comment 7436767460) and the
 > pilot amendment (comment 7912557648) and its addendum («BLANK: link to the posted addendum comment»), on `main` at

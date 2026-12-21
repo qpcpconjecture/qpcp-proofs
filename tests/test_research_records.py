@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The form check of maintainer-added research and §8 decision records (scripts/research_records.py; #160 §8, §10.7).
 
-  1. Schema: a valid §8 decision record passes; a missing decider, authorization, date or exact request revision, an
+  1. Schema: a valid §8 decision record passes; an impossible calendar date (day, month, hour, minute, second, a
+     29 February outside a leap year) is rejected and a real leap day passes; a missing decider, authorization, date
+     or exact request revision, an
      unsupported decision type or state, a definition decision that names no definition request, and a suitability
      judgement by anyone but a qualified person (or without a basis or confirming comment) are rejected.
   2. The tree check on real Git trees, through the exact command check.yml runs: an empty record set reports zero
@@ -108,6 +110,18 @@ for desc, data, needle in (
         ("an id that is not the path's", decision(id="other"), "path")):
     got = form(PATH, data)
     check(f"1. rejected: {desc}", got.startswith("REJECTED") and needle in got, got)
+# The date: the exact UTC spelling, and a real calendar instant (a bounded FormError otherwise).
+for date in ("2026-02-30T10:00:00Z", "2026-13-01T10:00:00Z", "2026-12-22T24:00:00Z", "2026-12-22T10:60:00Z",
+             "2026-12-22T10:00:60Z", "2026-02-29T10:00:00Z", "2026-99-99T99:99:99Z", "0000-01-01T00:00:00Z"):
+    got = form(PATH, decision(date=date))
+    check(f"1. rejected: an impossible date {date}", got == "REJECTED: `date` is not a real calendar instant "
+          "(UTC, YYYY-MM-DDTHH:MM:SSZ)", got)
+for date in ("2028-02-29T23:59:59Z", "2026-12-31T00:00:00Z"):
+    got = form(PATH, decision(date=date))
+    check(f"1. a real instant passes: {date}" + (" (a leap day)" if "02-29" in date else ""), got == "ACCEPTED", got)
+for date in ("2026-12-22T10:00:00+00:00", "2026-12-22 10:00:00Z", "2026-12-22T10:00:00.5Z", "2026-1-2T10:00:00Z"):
+    got = form(PATH, decision(date=date))
+    check(f"1. rejected: not the exact UTC spelling {date!r}", got.startswith("REJECTED") and "date" in got, got)
 check("1. rejected: a decision record at a path outside research/decisions/",
       form("research/admin/def-tensor-norm.r1.json", decision()).startswith("REJECTED"))
 
@@ -187,6 +201,17 @@ with tempfile.TemporaryDirectory() as tmp:
     check("2. a malformed decision record fails the check, even inside a multi-file change (the whole tree is checked)",
           code == 1 and "REJECTED: research/decisions/def-other.r1.json" in out and "1 rejected" in out, out)
     g(d, "rm", "-q", bad)
+    g(d, "commit", "-q", "-m", "remove it")
+    code, out = run_step(d)
+    check("2. with it removed the tree passes", code == 0, out)
+    feb30 = "research/decisions/def-feb30.r1.json"
+    (d / feb30).write_bytes(decision(id="def-feb30", date="2026-02-30T10:00:00Z"))
+    g(d, "add", "-A")
+    g(d, "commit", "-q", "-m", "a decision record with an impossible date")
+    code, out = run_step(d)
+    check("2. an impossible date (2026-02-30) fails the tree check CI runs",
+          code == 1 and f"REJECTED: {feb30}: `date` is not a real calendar instant" in out and "1 rejected" in out, out)
+    g(d, "rm", "-q", feb30)
     g(d, "commit", "-q", "-m", "remove it")
     code, out = run_step(d)
     check("2. with it removed the tree passes again", code == 0, out)
