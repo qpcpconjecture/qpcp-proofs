@@ -8,7 +8,7 @@ govern exactly as posted. Posting it would enable nothing either: admission stil
 comment, which would link it.
 
 What the code and tests already do on `main`, if this addendum is adopted:
-- `scripts/agent_review.py` reads and judges `admissions/agent-review/L<N>.json` and its evidence, including the
+- `scripts/agent_review.py` reads and judges `admissions/agent-review/L<N>.json`, with the evidence it binds, including the
   admission decision receipt (record schema `qpcp-agent-review-record/3`);
 - `scripts/build_status.py` shows a merged statement with no published record as pending / unclassified;
 - `tests/test_agent_review_sequence.py` runs the publication sequence end to end on real Git.
@@ -77,8 +77,8 @@ None of that is policy. Only the posted text below would be.
 >   exclusion.
 >
 > **A4. Promotion (defers §10.5's promotion handling, for this pilot).**
-> - No human-reviewed classification of a contributed statement is available in this pilot until a separately reviewed
->   promotion procedure exists.
+> - Until a separately reviewed promotion procedure exists, this pilot gives no contributed statement a
+>   human-reviewed classification.
 > - §7 stays in force. A statement admitted on this route is never marked human-reviewed by a label, a merge, a
 >   decision, a record, or any agent's advice. The exclusion lasts until a separately valid promotion: a review of the
 >   exact object by an identified, consenting, qualified person.

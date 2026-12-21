@@ -56,8 +56,8 @@ follows it.
 - **The decision.** It is posted on the pull request, before the merge, from the decider's own account. It names the
   attempt, head, statement blob, base and policy. A reviewer who is also the replacement admitter posts it
   separately from the review. The merge is of exactly the head the decision names.
-- **The record, later.** The maintainer's own later pull request publishes `admissions/agent-review/L<N>.json` and
-  `evidence/<record id>/`. Until it merges, the statement shows as pending / unclassified.
+- **The record, later.** The maintainer's own later pull request publishes `admissions/agent-review/L<N>.json`, with
+  its evidence folder `evidence/<record id>/`. Until it merges, the statement shows as pending / unclassified.
 - **The receipt.** When publishing, capture the decision comment's API object, read with the maintainer's own
   access (`GET /repos/<owner>/<repo>/issues/comments/<id>`). Retain it as `decision.json`, and bind it in the
   record's `admission`: the decider (id and login), the authority (`maintainer` or `replacement-admitter`), the

@@ -8,7 +8,7 @@ comment) are invented fixtures, as the maintainer would capture them. Accounts a
 
 The sequence (the proposed addendum, admissions/pilot-activation/ADDENDUM.md; not in force until posted):
   1. The decision is posted on the pull request, then exactly its head is merged by hand. No record is published yet:
-     the statement is pending / unclassified, with no agent-review or human-review credit.
+     the statement is pending / unclassified, counted neither as agent-reviewed nor as human-reviewed.
   2. Another build, much later, with the follow-up never published (abandoned): still pending.
   3. The later maintainer commit publishes the record and its retained evidence: agent-reviewed, only with both the
      eligible approval and the decider's separate, bound decision. Without the decision receipt: held.
@@ -218,7 +218,7 @@ try:
     check("1. no record yet: pending / unclassified, not shown as reviewed",
           row and row["reviewState"] == "missing" and row["reviewLabel"].startswith("Pending") and "unclassified" in row["reviewLabel"],
           row and (row["reviewState"], row["reviewLabel"]))
-    check("1. the merge and a human-reviewed label give no agent-review and no human-review credit", no_credit(row, count),
+    check("1. the merge and a human-reviewed label count as neither agent-reviewed nor human-reviewed", no_credit(row, count),
           (row, count.get("agentReviewed"), count.get("humanReviewed")))
     # 2. The follow-up is abandoned: a much later build is still pending.
     row, count = build(r, now=LATER)

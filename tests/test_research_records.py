@@ -6,7 +6,7 @@
      judgement by anyone but a qualified person (or without a basis or confirming comment) are rejected.
   2. The tree check on real Git trees, through the exact command check.yml runs: an empty record set reports zero
      records checked; the four legacy files at their exact blobs are named and not checked; a valid maintainer-added
-     decision record is actually checked; a malformed one fails; a multi-file maintainer change cannot bypass it (the
+     decision record is checked for real; a malformed one fails; a multi-file maintainer change cannot bypass it (the
      whole tree is checked, not the diff); a changed legacy file, a Markdown "decision", a symbolic link, an
      executable and an unknown path are rejected, never skipped; a valid research record is checked by
      research_form.py.
@@ -166,7 +166,7 @@ with tempfile.TemporaryDirectory() as tmp:
     g(d, "add", "-A")
     g(d, "commit", "-q", "-m", "one maintainer-added decision record")
     code, out = run_step(d)
-    check("2. a valid maintainer-added decision record is actually checked", code == 0 and "1 records checked (1 §8 decision"
+    check("2. a valid maintainer-added decision record is checked for real", code == 0 and "1 records checked (1 §8 decision"
           in out and "CHECKED: §8 decision def-tensor-norm r1" in out, out)
     good_research = T.dump(T.attempt("a1"))
     (d / "research/attempt-log").mkdir(parents=True, exist_ok=True)

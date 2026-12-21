@@ -14,8 +14,8 @@ WHAT IS UNDER research/, EXPLICITLY (every file is one of these, or the check fa
   1. research/<type>/<id>.r<n>.json for a type research_form.py knows: validated by research_form.validate on the
      file's actual bytes (the contributor research route adds these, one at a time).
   2. research/decisions/<id>.r<n>.json: a §8 decision record, validated by the schema below on its actual bytes.
-  3. LEGACY: the four Markdown files named in LEGACY, each at its exact path AND exact blob. They are an archival
-     map, a note and two citation-check reports, published before this check; they are not §8 decision records and
+  3. LEGACY: the four Markdown files named in LEGACY, each at its exact path AND exact blob. They are
+     an archive map, one note and two reports on checked citations, published before this check; they are not §8 decision records and
      are not converted or claimed to pass a JSON form check. A change to one, or any other file (another Markdown
      file, a decision record with another suffix, a symbolic link, a submodule, an executable), is REJECTED, never
      skipped.
