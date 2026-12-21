@@ -12,7 +12,7 @@ The sequence (the proposed addendum, admissions/pilot-activation/ADDENDUM.md; no
   2. Another build, much later, with the follow-up never published (abandoned): still pending.
   3. The later maintainer commit publishes the record and its retained evidence: agent-reviewed, only with both the
      eligible approval and the decider's separate, bound decision. Without the decision receipt: held.
-  4. A wrong or missing decision binding, or the approval offered as the decision, and a bound decision without an
+  4. A wrong or missing decision binding (A10 is not A1: values are exact), or the approval offered as the decision, and a bound decision without an
      eligible retained approval: never a valid classification.
   5. A correction keeps its predecessor in the history folder; the current classification is the successor's and
      links the earlier record, labelled superseded. A suspension then stops the display and links its predecessor.
@@ -123,9 +123,9 @@ def base_repo():
 
 
 def decision_body(base, head, blob, attempt=ATTEMPT):
-    return (f"Admission decision for {SID}, attempt {attempt}: admitted on the pilot route. Head {head}, statement "
-            f"blob {blob}, base {base}, policy {POLICY['amendment']}. Assessments and the remaining window are in "
-            "the review record.")
+    return (f"Admission decision for {SID}: admitted on the pilot route.\n\nAttempt: {attempt}\nHead: {head}\n"
+            f"Statement blob: {blob}\nBase: {base}\nPolicy: {POLICY['amendment']}\n\n"
+            "Assessments and the remaining window are in the review record.")
 
 
 def decision_receipt(body, author=DECIDER, comment=555001, posted=T(20, "12:00:00"), pr=PR):
@@ -269,7 +269,15 @@ try:
         rec["admission"]["decision"].update(bodySha256=sha(body), receiptSha256=sha(raw))
         return rec, dict(ev, **{"decision.json": raw})
 
+    def attempt_a10(rec, ev):
+        body = decision_body(rec["base"], rec["head"], rec["statement"]["blob"], attempt=rec["attempt"] + "0")
+        raw = decision_receipt(body)
+        rec["admission"]["decision"].update(bodySha256=sha(body), receiptSha256=sha(raw))
+        return rec, dict(ev, **{"decision.json": raw})
+
     for desc, change in (("a decision posted by another account", other_author),
+                         ("a decision bound to attempt A10 for a record of attempt A1 (exact values, no prefix match)",
+                          attempt_a10),
                          ("the approval offered as the decision", approval_as_decision),
                          ("a decision naming another head", other_head)):
         rw, bw, hw = base_repo()

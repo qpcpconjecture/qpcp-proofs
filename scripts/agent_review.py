@@ -32,7 +32,9 @@ the decision is supported by evidence the record binds, and only then can a stat
                            the statement pull request (GET .../issues/comments/<id>), posted before the merge
                            (§6.1). Its id, URL, author id (the record's decider), posting instant (the record's
                            `decided`), unedited state and body digest must equal the record's, and its text must
-                           name the record's attempt, head, statement blob, base and policy. A missing receipt
+                           carry the binding block: the lines `Attempt: `, `Head: `, `Statement blob: `, `Base: `
+                           and `Policy: `, each exactly once with one value equal to the record's (exact values;
+                           a longer token containing the value does not count). A missing receipt
                            HOLDS; a review object offered as the decision, another author, another pull request
                            or an edited comment is INVALID. An approval is never the decision: a reviewer who is
                            also the decider posts twice (P13). Authority, recusal and the conflict disposition are
@@ -728,6 +730,35 @@ def manual_capture_problems(rec, ev):
     return held, bad
 
 
+# The decision post's binding block: one labelled line per bound value, each exactly once, compared as exact values
+# (never by occurrence inside a larger token). Labels are matched without regard to case, so a second, differently
+# spelled line for the same label is a duplicate, not ignored. The rest of the post (reasons) is not parsed.
+DECISION_BINDINGS = (("attempt", "Attempt"), ("head", "Head"), ("blob", "Statement blob"), ("base", "Base"),
+                     ("policy", "Policy"))
+_BINDING_LINE = re.compile(r"^[ \t]*(attempt|head|statement blob|base|policy)[ \t]*:(.*)$", re.I | re.M)
+
+
+def decision_bindings(body):
+    """({key: value}, problems) from the decision text's labelled binding lines. A value is the whole rest of its
+    line after `<Label>: `, with no other whitespace. Missing, duplicate and malformed lines are problems."""
+    found, problems = {}, []
+    names = {label.lower(): key for key, label in DECISION_BINDINGS}
+    for m in _BINDING_LINE.finditer(body.replace("\r\n", "\n")):
+        key, value = names[m.group(1).lower()], m.group(2)
+        if key in found:
+            problems.append(f"the decision text binds `{dict(DECISION_BINDINGS)[key]}` more than once")
+            continue
+        if not (value.startswith(" ") and value[1:] and value[1:] == value[1:].strip() and not any(c.isspace() for c in value[1:])):
+            problems.append(f"the decision text's `{dict(DECISION_BINDINGS)[key]}` line is not one value")
+            found[key] = None
+            continue
+        found[key] = value[1:]
+    for key, label in DECISION_BINDINGS:
+        if key not in found:
+            problems.append(f"the decision text has no `{label}:` binding line")
+    return found, problems
+
+
 def decision_problems(rec, ev):
     """(held, invalid) for the admission decision receipt, decision.json: the GitHub API object of the decider's
     decision comment on the statement pull request. Missing: held (the decision is pending). Contradicting:
@@ -759,14 +790,21 @@ def decision_problems(rec, ev):
             (o.get("created_at") == dc["posted"], "the decision comment's posting instant is not the record's"),
             (o.get("updated_at") == o.get("created_at"), "the decision comment has been edited: a correction is a new post"),
             (body is not None and sha256(body) == dc["bodySha256"], "the decision comment's body is not the bound one"),
-            (body is not None and all(x in body for x in (rec["attempt"], rec["head"], rec["statement"]["blob"],
-                                                            rec["base"], rec["policyVersion"])),
-             "the decision text does not name the record's attempt, head, statement blob, base and policy"),
             (ad["decider"]["githubId"] != rec["proposer"]["githubId"], "the proposer's account cannot decide its own attempt"),
             (ad["authority"] != "maintainer" or ad["decider"]["githubId"] != rec["reviewer"]["githubId"],
              "the reviewer's account cannot decide as the maintainer: a reviewer decides only as the replacement admitter")):
         if not ok:
             bad.append(why)
+    if isinstance(body, str):
+        got, problems = decision_bindings(body)
+        bad += problems
+        want = {"attempt": rec["attempt"], "head": rec["head"], "blob": rec["statement"]["blob"], "base": rec["base"],
+                "policy": rec["policyVersion"]}
+        for key, label in DECISION_BINDINGS:
+            if got.get(key) is not None and got[key] != want[key]:
+                bad.append(f"the decision text's `{label}` is not the record's (exact value)")
+    else:
+        bad.append("the decision comment has no text")
     return [], bad
 
 

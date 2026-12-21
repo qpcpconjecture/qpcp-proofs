@@ -41,8 +41,8 @@ fixture world in which the good record is `valid`; every case changes one thing.
  11. Phase: the policy is adopted and admission stays off; every pilot text says so, and the enabling draft keeps blanks.
  12. The admission decision receipt (record schema /3; the proposed addendum, ADDENDUM.md): a record binds the
      decider's own separate post on the pull request. Without the receipt it is held. Another author, pull request,
-     comment or posting instant, an edited comment, a text that does not name the attempt, head, blob, base and
-     policy, the proposer as decider, the reviewer deciding as the maintainer, or an approval offered as the
+     comment or posting instant, an edited comment, a binding block whose attempt, head, blob, base or policy line
+     is missing, duplicated or not exactly the record's value (A10 is not A1; no prefix or suffix matches), the proposer as decider, the reviewer deciding as the maintainer, or an approval offered as the
      decision, is invalid. A reviewer who is also the
      replacement admitter is valid with two posts.
 """
@@ -165,9 +165,10 @@ DECISION_URL = "https://github.com/qpcpconjecture/qpcp-proofs/pull/4242#issuecom
 
 
 def decision_body(sid, attempt="A1", head=None, blob=None, base=None, policy=None):
-    """The decider's own decision comment (fixture): it names the attempt, head, statement blob, base and policy."""
-    return (f"Admission decision for {sid}, attempt {attempt}: admitted on the pilot route. Head {head or HEAD}, "
-            f"statement blob {blob or BLOB}, base {base or BASE}, policy {policy or POLICY['amendment']}. "
+    """The decider's own decision comment (fixture): a sentence, then the binding block, one labelled line per value."""
+    return (f"Admission decision for {sid}: admitted on the pilot route.\n\n"
+            f"Attempt: {attempt}\nHead: {head or HEAD}\nStatement blob: {blob or BLOB}\nBase: {base or BASE}\n"
+            f"Policy: {policy or POLICY['amendment']}\n\n"
             "Assessments and the remaining window are recorded in the review record.")
 
 
@@ -1356,12 +1357,36 @@ for desc, kw, needle in (
         ("an edited decision comment", {"edited": T(21)}, "edited"),
         ("another comment id", {"comment": 555002}, "bound comment"),
         ("another posting instant", {"posted": T(20, "12:30:00")}, "posting instant"),
-        ("a decision that names another head", {"body": decision_body("L900901", head="c" * 40)}, "does not name"),
-        ("a decision that names another statement blob", {"body": decision_body("L900901", blob="d" * 40)}, "does not name"),
-        ("a decision that names another attempt", {"body": decision_body("L900901", attempt="A2")},
-         "does not name")):
+        ("a decision that names another head", {"body": decision_body("L900901", head="c" * 40)}, "`Head` is not"),
+        ("a decision that names another statement blob", {"body": decision_body("L900901", blob="d" * 40)},
+         "`Statement blob` is not"),
+        ("a decision that names another attempt", {"body": decision_body("L900901", attempt="A2")}, "`Attempt` is not"),
+        # Exact values, never substrings: a longer token that contains the bound value is another value.
+        ("attempt A10 for a record of attempt A1", {"body": decision_body("L900901", attempt="A10")}, "`Attempt` is not"),
+        ("a policy URL with a suffix", {"body": decision_body("L900901", policy=POLICY["amendment"] + "-other")},
+         "`Policy` is not"),
+        ("a 41-character head whose first 40 characters are the record's head",
+         {"body": decision_body("L900901", head=HEAD + "0")}, "`Head` is not"),
+        ("a base given as a prefix of the record's base", {"body": decision_body("L900901", base=BASE[:12])}, "`Base` is not"),
+        ("a missing binding line (no Base)", {"body": decision_body("L900901").replace(f"Base: {BASE}\n", "")},
+         "no `Base:` binding line"),
+        ("a duplicate binding line, same value", {"body": decision_body("L900901") + f"\nHead: {HEAD}\n"},
+         "`Head` more than once"),
+        ("conflicting binding lines (the record's attempt, then another)",
+         {"body": decision_body("L900901") + "\nattempt: A2\n"}, "`Attempt` more than once"),
+        ("a binding line carrying two values", {"body": decision_body("L900901", head=HEAD + " " + "c" * 40)},
+         "not one value"),
+        ("the values only in prose, with no binding block",
+         {"body": f"Admitted: attempt A1, head {HEAD}, statement blob {BLOB}, base {BASE}, policy {POLICY['amendment']}."},
+         "no `Attempt:` binding line")):
     st, pb = receipt_variant(**kw)
     check(f"12. probe: {desc}: invalid", st == "invalid" and needle in " ".join(pb), (st, pb))
+st, pb = receipt_variant(body=decision_body("L900901"))
+check("12. the exact binding block (attempt, full head, blob and base ids, policy URL), each once: valid", st == "valid", (st, pb))
+st, pb = receipt_variant(body=decision_body("L900901").replace("\n", "\r\n"))
+check("12. the same block with CRLF line ends (as a browser may post it): valid", st == "valid", (st, pb))
+st, pb = receipt_variant(body=decision_body("L900901").replace("Statement blob:", "statement BLOB:"))
+check("12. a label in another letter case is the same label: valid when its value is exact", st == "valid", (st, pb))
 st, pb = assess(*redecide(GOOD, EV, decider=9000101, login="example-proposer-9000101"), ACT)
 check("12. the proposer's own account as decider: invalid", st == "invalid" and "proposer" in " ".join(pb), (st, pb))
 st, pb = assess(*redecide(GOOD, EV, decider=GOOD["reviewer"]["githubId"], login="example-reviewer"), ACT)

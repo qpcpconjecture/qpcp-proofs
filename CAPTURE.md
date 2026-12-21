@@ -53,8 +53,19 @@ This checklist says how the maintainer captures the evidence a review record bin
 The proposed addendum (`admissions/pilot-activation/ADDENDUM.md`, A1–A2) changes only where the record is published
 and what it binds. It adds no sixth step: the five steps above still end with the final reread, and the decision
 follows it.
-- **The decision.** It is posted on the pull request, before the merge, from the decider's own account. It names the
-  attempt, head, statement blob, base and policy. A reviewer who is also the replacement admitter posts it
+- **The decision.** It is posted on the pull request, before the merge, from the decider's own account. Below its
+  reasons it carries the binding block, each line exactly once, each value exactly the record's (full ids, no
+  abbreviation):
+
+  ```
+  Attempt: A<k>
+  Head: <40-character commit id>
+  Statement blob: <40-character blob id>
+  Base: <40-character commit id>
+  Policy: <policy URL>
+  ```
+
+  A reviewer who is also the replacement admitter posts it
   separately from the review. The merge is of exactly the head the decision names.
 - **The record, later.** The maintainer's own later pull request publishes `admissions/agent-review/L<N>.json`, with
   its evidence folder `evidence/<record id>/`. Until it merges, the statement shows as pending / unclassified.
@@ -67,7 +78,8 @@ follows it.
   - It holds a record without the receipt.
   - It refuses as invalid:
     - a receipt from another author, another pull request or an edited comment;
-    - a receipt whose text does not name those values;
+    - a binding line that is missing, appears twice, or differs from the record's value (for example A10 for
+      A1, or a head with an extra character);
     - an approval offered as the decision;
     - the proposer's account as decider, or the reviewer's account deciding as the maintainer;
     - a maintainer-origin attempt decided under the maintainer's authority (P13).

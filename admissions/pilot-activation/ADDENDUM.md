@@ -47,8 +47,11 @@ None of that is policy. Only the posted text below would be.
 >   - the conflict disposition;
 >   - the decision comment itself: id, URL, posting time, body digest, and the digest of its captured API object
 >     (`decision.json`).
-> - The decision comment must be posted on the statement's pull request from the decider's own account, unedited. It
->   must name the attempt, head, statement blob, base and policy, and its posting time is the record's decision time.
+> - The decision comment must be posted on the statement's pull request from the decider's own account, unedited. Its
+>   posting time is the record's decision time. It carries a binding block: one line each, `Attempt: `, `Head: `,
+>   `Statement blob: `, `Base: ` and `Policy: `, followed by exactly one value. Each value must equal the record's
+>   exactly: the attempt id, the full 40-character head, blob and base ids, and the policy URL. A value merely
+>   contained in a longer token does not count. The rest of the comment is free text.
 > - The decision receipt is captured when the record is published, after CAPTURE.md's five steps, which still end with
 >   the final reread.
 > - **Missing receipt:** the decision is held.
@@ -56,7 +59,7 @@ None of that is policy. Only the posted text below would be.
 >   - another author;
 >   - another pull request;
 >   - an edited comment;
->   - a text that does not name those values;
+>   - a binding line that is missing, appears twice, or differs from the record's value;
 >   - an approval offered as the decision;
 >   - the proposer's account as decider;
 >   - the reviewer's account deciding as the maintainer;
