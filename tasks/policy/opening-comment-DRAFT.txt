@@ -24,8 +24,10 @@ The eight ranked task cards and their issues, with the catalogue tasks/catalogue
 7. C-XXII-01 r3, issue #355
 8. C-XXXVII-01 r1, issue #356
 
-This authority opens the first three, C-XXXIX-01 r1 (#349), C-CN-01 r1 (#350) and C-XVII-01 r1 (#351). The other
-five stay not open, and their issues keep saying so.
+This authority opens all eight as the first batch: C-XXXIX-01 r1 (#349), C-CN-01 r1 (#350), C-XVII-01 r1 (#351),
+C-XIX-01 r1 (#352), C-XLV-01 r1 (#353), C-XI-01 r1 (#354), C-XXII-01 r3 (#355) and C-XXXVII-01 r1 (#356). Opening a
+card is not granting it: every grant still passes the claim, operator, budget, reservation and queue checks of
+section 5 of the adoption text.
 
 Effect. This authority takes effect at [BLANK: the effective UTC instant, at or after this comment], and in no case
 before the package of #348, as reviewed at the head above, is on main. The only changes allowed on top of that head
@@ -60,13 +62,12 @@ How the blanks are filled, without a circular reference
    after the merge, and grants wait for that snapshot.
 3. The comment's link, numeric author id and posting time, the SHA-256 of its exact text, and the adoption date
    (the date of the posting time, UTC) exist only after posting. They are recorded in tasks/activation.json
-   (opening and adopted), together with the opened batch of three, in one small change on top of the reviewed head.
+   (opening and adopted), together with the opened batch of eight, in one small change on top of the reviewed head.
    That change alters nothing else apart from the regenerated pages and issue texts, so the receipt refers to the
    comment, and the comment refers to the reviewed head, never to the commit that records it.
 4. The open snapshot time is observed after the merge and recorded only in the separate follow-up change. It is
    never predicted.
 
-Where to post. The validator accepts a link of the form
-https://github.com/qpcpconjecture/qpcp-proofs/issues/<number>#issuecomment-<id>. A comment on #348 has that form
-when its number is written in the issues path, which GitHub resolves to the same comment. A comment on a task issue
-has it directly.
+Where to post. The comment is posted on pull request #348. Its link is recorded in the form the validator accepts,
+https://github.com/qpcpconjecture/qpcp-proofs/issues/348#issuecomment-<id>, which GitHub resolves to the same
+comment as the pull request link.
