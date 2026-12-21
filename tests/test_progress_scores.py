@@ -23,7 +23,7 @@ and not a progress figure for the project.
      the regex no-gap reading are kept as well. This is a check of the tracked source; it does not show that
      arbitrary JavaScript-generated output is free of scores.
   3a. The single table of Volumes I–XLIX (whose XVII–XLIX rows were the draft archive batch page), the
-     Continuation 50 block above it, and the former batch page (docs/volumes-batch.html, now a pointer) show no score
+     Continuation 51 and 50 blocks above it, and the former batch page (docs/volumes-batch.html, now a pointer) show no score
      at all, in any of the same readings: they lie outside the two permitted sections, and inserting a score into
      them (literal, entity-encoded, tag-split or in an attribute) must fail.
      The older sections keep their exceptions unchanged.
@@ -217,6 +217,11 @@ for label, mutate in (
         ("the score in the volumes table", lambda f: {**f, "docs/volumes.html": page.replace(nav, nav.replace("</tbody>", f"<tr><td>{first}</td></tr></tbody>"), 1)}),
         ("the score in the Continuation 50 block", lambda f: {**f, "docs/volumes.html": page.replace(
             '<li id="continuation-50-ledger">', f'<li>Progress: {first}</li><li id="continuation-50-ledger">', 1)}),
+        ("the score in the Continuation 51 block", lambda f: {**f, "docs/volumes.html": page.replace(
+            '<li id="continuation-51-ledger">', f'<li>Progress: {first}</li><li id="continuation-51-ledger">', 1)}),
+        ("the score in the Continuation 51 decision", lambda f: {**f, "docs/volumes.html": page.replace(
+            '<li>Decision-maker: the maintainer, for this one file.</li>\n    <li id="continuation-51-decision-text">',
+            f'<li>Decision-maker: the maintainer, for this one file. Rated {first}.</li>\n    <li id="continuation-51-decision-text">', 1)}),
         ("the score in the Volume XIII section", lambda f: {**f, "docs/volumes.html": page.replace(
             '<li id="volume-xiii-ledger">', f'<li>Current progress: {first}</li><li id="volume-xiii-ledger">', 1)}),
         ("the score twice in its own section", lambda f: {**f, "docs/volumes.html": page.replace(
