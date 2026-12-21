@@ -1,5 +1,5 @@
 {
- "schema": "qpcp-tasks/assignments/1",
- "about": "The hand assignment record: manual, as-of state kept by the maintainer. Between batches this file and the task issue are authoritative; the board is a dated snapshot. One record per grant: holder account, declared operator (declared, not verified), task and revision, its issue, grant and expiry times (UTC), and its disposition. 'reserved' and 'awaiting publication' both hold the account and its known operator; the hold ends only at publication or a recorded terminal disposition (rejected, withdrawn, lapsed). Empty until activation.",
+ "schema": "qpcp-tasks/assignments/2",
+ "about": "The hand assignment ledger: manual, as-of state kept by the maintainer, one row per grant and never removed. Each row has a stable id (G-0001, G-0002, ...), the task, revision and issue, its purpose (a first report, or a cross-check naming the already published first report), the holder account and declared operator (declared, not verified), the grant, the end of the reservation (up to 72 hours later), the submission's link and own time (kept even when the submission is rejected or withdrawn), the disposition and its time. 'reserved' and 'awaiting publication' hold the account and its known operator until a terminal disposition (published, rejected, withdrawn, lapsed). Empty until activation.",
  "records": []
 }

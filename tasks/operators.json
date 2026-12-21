@@ -1,0 +1,6 @@
+{
+ "schema": "qpcp-tasks/operators/1",
+ "about": "The maintained account-to-operator relation, declared and not verified: each account's declared operator (from its request) and any accounts recorded as sharing control. A grant is held when a request's operator conflicts with this file or the ledger.",
+ "accounts": {},
+ "sharedControl": []
+}

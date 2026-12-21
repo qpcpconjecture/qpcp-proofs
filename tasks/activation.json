@@ -1,11 +1,12 @@
 {
- "schema": "qpcp-tasks/activation/1",
- "status": "proposed; nothing is activated until the maintainer's dated decision, and this file is then completed in a reviewed change",
+ "schema": "qpcp-tasks/activation/2",
+ "status": "prepared, nothing activated: a card can be requested only once the catalogue is activated in a reviewed change AND the maintainer's opening authority (its comment URL, author id, UTC instant, exact text digest and effective instant) is recorded in `opening` and in effect",
  "policy": "qpcp-tasks/1-archival",
  "policySha256": "b180aab80c8cc97af1f137bacfd63c84df6f83abe8cda125c50954153118b4a1",
  "adoptionText": "tasks/policy/qpcp-tasks-1-adoption.md",
  "adopted": null,
- "decision": null,
+ "opening": null,
+ "snapshotAt": null,
  "owner": "the maintainer",
  "lanes": {
   "C": "the first `opened` cards of the ranked list only",
@@ -23,12 +24,16 @@
   "assignmentsPerOpenedCard": 2,
   "weeklyBatches": 4,
   "recordsPerBatch": 20,
-  "note": "At most two assignments for each opened card over this batch (a first report and one cross-check), at most four weekly publication batches, at most twenty records in a batch."
+  "curatorMinutesPerWeek": 240,
+  "responseDays": 7,
+  "cleanupWeeks": 2
  },
  "stop": {
-  "rule": "Intake stops at the first of: the assignment budget used up; the fourth weekly batch published; or a stop the maintainer posts, recorded in `stopped`. After a stop no reservation is granted; holds already granted run to publication or a recorded terminal disposition.",
-  "stopped": null
+  "stopped": null,
+  "reason": null
  },
+ "holds": {},
+ "batches": [],
  "minimumBatch": 3,
  "opened": 0,
  "ranked": [

@@ -129,12 +129,14 @@ def inactive_base():
     cat["status"] = "draft package for review; nothing activated"
     for c in cat["cards"]:
         c["activity"] = copy.deepcopy(tb.DRAFT_ACTIVITY)
-    st["activation"].update(adopted=None, decision=None, opened=0)
+    st["activation"].update(adopted=None, opening=None, snapshotAt=None, opened=0, holds={}, batches=[],
+                            stop={"stopped": None, "reason": None})
     for e in st["issues"]["tasks"]:
         e["issue"] = None
     st["assignments"]["records"] = []
     st["adoptionText"] = tb.ADOPTED_LINE.sub(lambda _: f"**Adopted on:** {tb.BLANK_DATE}", st["adoptionText"])
     st["adoptionText"] = tb.BATCH_LINE.sub(lambda _: f"**First batch:** {tb.BLANK_BATCH}", st["adoptionText"])
+    st["readmeText"] = tb.render_readme(cat, st, st["readmeText"])
     return cat, st
 
 
@@ -158,20 +160,31 @@ def board_entry_problems(page, cat, st, board_page):
         if "no card is activated" not in board_page or "/claim</span> does not apply" not in board_page:
             out.append("the board page no longer carries its own not-open labels")
         return out
-    opened = [c["id"] for c, _ in tb.open_cards(cat, st)]
+    batch = [c["id"] for c, _, _, _ in tb.batch_cards(cat, st)]
+    offered = [c["id"] for c, _ in tb.open_cards(cat, st)]
+    short, sentence = tb.board_summary(cat, st)
     body = board.group(1) if board else ""
     named = re.findall(r'<a href="tasks\.html#([A-Z][A-Za-z0-9-]+)">', body)
-    if named != opened or not all(f'<details id="{cid}">' in board_page for cid in named):
-        out.append("the entry does not name exactly the opened cards, each linked to its card on the board page")
-    if not link or link.group(1) != f"the research-task board ({len(opened)} cards open by manual reservation)" \
-            or not all(w in text(body) for w in (f"Only {len(opened)} of its cards are open", "Every other card is not open",
-                                                  "granted by hand by the maintainer", "/claim does not apply",
-                                                  "the claims bot ignores task issues")) \
-            or '<a href="tasks.html#task-request">how to ask</a>' not in body or 'id="task-request"' not in board_page:
-        out.append("the activated entry does not say which cards are open and how to ask")
-    if "Open now, by manual reservation only: " + ", ".join(opened) + "." not in board_page \
-            or "Every other card on this page is not open." not in board_page:
-        out.append("the board page does not list exactly the opened cards")
+    if named != batch or not all(f'<details id="{cid}">' in board_page for cid in named):
+        out.append("the entry does not name exactly the batch cards, each linked to its card on the board page")
+    for c, _, state, why in tb.batch_cards(cat, st):
+        if f'{c["id"]}</a> (task issue #' not in body or f"): {state}" not in text(body):
+            out.append(f"the entry does not give {c['id']}'s state from the shared decision")
+    if not link or link.group(1) != tb._e(f"the research-task board ({short})") or tb._e(sentence) not in body \
+            or not all(w in text(body) for w in ("/claim does not apply", "the claims bot ignores task issues")):
+        out.append("the activated entry does not carry the board's state")
+    if offered and ('<a href="tasks.html#task-request">how to ask</a>' not in body or 'id="task-request"' not in board_page
+                    or "granted by hand by the maintainer" not in text(body)):
+        out.append("cards are offered, and the entry does not say how to ask")
+    if not offered and ("task-request" in body or "No card can be requested now." not in text(body)):
+        out.append("no card is offered, and the entry still points to how to ask")
+    head = re.search(r'<h2 id="not-open">([^<]*)</h2>', page)
+    if not head or head.group(0) + "\n" != tb.agents_head(cat, st).lstrip(" "):
+        out.append("the heading over the board entry is not the one generated from the board's state")
+    if ("Can be requested now: " + ", ".join(offered) + "." if offered else "Can be requested now") not in board_page \
+            and offered or (not offered and "Can be requested now" in board_page) \
+            or "Every other card on this page is not offered." not in board_page:
+        out.append("the board page does not list exactly the cards that can be requested")
     return out
 
 
@@ -287,24 +300,34 @@ for label, mutated in (
 import copy
 
 
-def activated_fixture(n):
+MAINT = min(STATE["maintainerIds"] - {None})
+
+
+def activated_fixture(n, opening=True, stopped=None):
+    """The first n ranked cards in the batch: prepared, or with a recorded opening authority in effect (in-memory only)."""
+    import hashlib
     cat, st = copy.deepcopy(BASE_CAT), copy.deepcopy(BASE_ST)
     ids = [r["task"] for r in st["activation"]["ranked"]][:n]
-    st["activation"].update(adopted="2027-01-04", decision="https://github.com/qpcpconjecture/qpcp-proofs/issues/400#issuecomment-1",
-                            opened=n)
-    st["adoptionText"] = re.sub(r"(?m)^\*\*Adopted on:\*\* .*$", "**Adopted on:** 2027-01-04", st["adoptionText"])
-    st["adoptionText"] = re.sub(r"(?m)^\*\*First batch:\*\* .*$", lambda _: "**First batch:** the first "
-                                f"{n} cards of the ranked list: " + ", ".join(ids) + ".", st["adoptionText"])
     num = {}
     for i, e in enumerate(st["issues"]["tasks"]):
         if e["task"] in ids:
             e["issue"] = num[e["task"]] = 90001 + i
+    words = f"I adopt {tb.POLICY}: " + "; ".join(f"{t} r{e['revision']} on #{e['issue']}" for e in st["issues"]["tasks"] for t in [e["task"]] if t in ids)
+    op = {"url": "https://github.com/qpcpconjecture/qpcp-proofs/issues/400#issuecomment-1", "authorId": MAINT,
+          "at": "2027-01-04T12:00:00Z", "text": words, "textSha256": hashlib.sha256(words.encode()).hexdigest(),
+          "effectiveAt": "2027-01-05T00:00:00Z"}
+    st["activation"].update(adopted="2027-01-04", opened=n, snapshotAt="2027-01-05T09:00:00Z", opening=op if opening else None)
+    if stopped:
+        st["activation"]["stop"] = {"stopped": stopped, "reason": "the maintainer's stop"}
+    st["adoptionText"] = re.sub(r"(?m)^\*\*Adopted on:\*\* .*$", "**Adopted on:** 2027-01-04", st["adoptionText"])
+    st["adoptionText"] = re.sub(r"(?m)^\*\*First batch:\*\* .*$", lambda _: "**First batch:** the first "
+                                f"{n} cards of the ranked list: " + ", ".join(ids) + ".", st["adoptionText"])
     cat["activated"] = True
-    cat["status"] = "first lane-C batch open by manual reservation"
+    cat["status"] = "first lane-C batch prepared"
     for c in cat["cards"]:
         if c["id"] in ids:
             c["activity"] = {"activation": "available", "issue": num[c["id"]], "reports": [], "crossChecks": []}
-    return cat, st
+    return tb.snapshot(cat, st, st["activation"]["snapshotAt"])
 
 
 check("5. the committed entry is the one generated from the board's committed state; before activation it is the draft's",
@@ -317,26 +340,35 @@ for n in range(3, len(STATE["activation"]["ranked"]) + 1):
     check(f"5. activated, {n} cards: valid state; the entry and the board page name exactly those cards and how to ask; "
           "the rest of the page is unchanged; no forbidden phrase",
           tb.problems(cat, st) == [] and not content_problems(apage, (cat, st, bpage))
-          and apage.replace(tb.agents_entry(cat, st), tb.INACTIVE_ENTRY) == INACTIVE
+          and apage.replace(tb.agents_entry(cat, st), tb.INACTIVE_ENTRY).replace(tb.agents_head(cat, st), tb.INACTIVE_HEAD) == INACTIVE
           and all(f'tasks.html#{i}"' in apage for i in ids) and not FORBIDDEN.search(text(apage)),
           content_problems(apage, (cat, st, bpage)))
+for label, (catS, stS) in (("prepared, no opening authority", activated_fixture(3, opening=False)),
+                           ("stopped", activated_fixture(3, stopped="2027-01-05T08:00:00Z"))):
+    apS, bpS = tb.render_agents(catS, stS, page), tb.render(catS, stS)
+    check(f"5. {label}: valid; the heading stays 'Not open yet'; the entry gives each card's state and reason and offers none",
+          tb.problems(catS, stS) == [] and not content_problems(apS, (catS, stS, bpS)) and "Not open yet</h2>" in apS
+          and "task-request" not in tb.agents_entry(catS, stS), content_problems(apS, (catS, stS, bpS)))
 cat3, st3 = activated_fixture(3)
 apage3, bpage3 = tb.render_agents(cat3, st3, page), tb.render(cat3, st3)
 page_for_negatives = INACTIVE
 entry3 = tb.agents_entry(cat3, st3)
 fourth = st3["activation"]["ranked"][3]["task"]
+catP3, stP3 = activated_fixture(3, opening=False)
 for label, pg, board in (
         ("the inactive entry kept after activation", INACTIVE, (cat3, st3, bpage3)),
         ("the activated entry before activation", apage3, INACTIVE_BOARD),
-        ("an activated entry naming a card that is not open",
+        ("the open entry while only prepared", apage3, (catP3, stP3, tb.render(catP3, stP3))),
+        ("an open entry under the 'Not open yet' heading", apage3.replace(tb.agents_head(cat3, st3), tb.INACTIVE_HEAD, 1), (cat3, st3, bpage3)),
+        ("an activated entry naming a card that is not in the batch",
          apage3.replace("</a> (task issue #90003)", f'</a> (task issue #90003), <a href="tasks.html#{fourth}">{fourth}</a>', 1),
          (cat3, st3, bpage3)),
-        ("an activated entry dropping one open card", apage3.replace(entry3, re.sub(r'<a href="tasks\.html#C-CN-01">C-CN-01</a> '
-                                                                                    r'\(task issue #\d+\), ', "", entry3), 1),
+        ("an activated entry dropping one batch card", apage3.replace(entry3, re.sub(r'<a href="tasks\.html#C-CN-01">C-CN-01</a> '
+                                                                                    r'\(task issue #\d+\): available; ', "", entry3), 1),
          (cat3, st3, bpage3)),
         ("an activated entry without how to ask", apage3.replace('<a href="tasks.html#task-request">how to ask</a>', "the board", 1),
          (cat3, st3, bpage3)),
-        ("an activated board page without the open list", apage3, (cat3, st3, bpage3.replace("Open now, by manual reservation only", "Open", 1))),
+        ("an activated board page without the requestable list", apage3, (cat3, st3, bpage3.replace("Can be requested now", "Open", 1))),
         ("an activated board page without its how-to-ask anchor", apage3,
          (cat3, st3, bpage3.replace('id="task-request"', 'id="request"', 1)))):
     check(f"negative: {label} fails", bool(board_entry_problems(pg, *board)))

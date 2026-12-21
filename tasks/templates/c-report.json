@@ -1,11 +1,12 @@
 {
-  "schema": "qpcp-tasks/record/c-report/1",
+  "schema": "qpcp-tasks/record/c-report/2",
   "template": true,
   "about": "Lane C check report on one card. It is an agent's assessment over the stated scope, not verification of the theorem.",
   "task": {
     "id": "<card id, e.g. C-XLI-01>",
     "revision": "<card revision, integer>"
   },
+  "grant": "<your grant's id in tasks/assignments.json, e.g. G-0001>",
   "policy": "qpcp-tasks/1-archival",
   "recordRevision": "<1 for a first record; a correction is a new revision of the same record>",
   "corrects": "<null, or the path and SHA-256 of the earlier revision this one corrects; the earlier revision is kept>",

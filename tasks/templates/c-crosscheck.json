@@ -1,11 +1,12 @@
 {
-  "schema": "qpcp-tasks/record/c-crosscheck/1",
+  "schema": "qpcp-tasks/record/c-crosscheck/2",
   "template": true,
-  "about": "Lane C cross-check. It names the report it re-examines and works on that report's task revision and sources. A disagreement completes the procedural stage and leaves the mathematics visibly disputed. A maintainer-operated (internal) record is never an eligible cross-check.",
+  "about": "Lane C cross-check. It is the card's second, later grant, made only after the first report is published on the card; it names that published report by its path and SHA-256 and works on the same task revision and sources. A disagreement completes the procedural stage and leaves the mathematics visibly disputed. A maintainer-operated (internal) record is never an eligible cross-check.",
   "task": {
     "id": "<card id, e.g. C-XLI-01>",
     "revision": "<card revision, integer>"
   },
+  "grant": "<your grant's id in tasks/assignments.json, e.g. G-0001>",
   "policy": "qpcp-tasks/1-archival",
   "recordRevision": "<1 for a first record; a correction is a new revision of the same record>",
   "corrects": "<null, or the path and SHA-256 of the earlier revision this one corrects; the earlier revision is kept>",
@@ -58,7 +59,7 @@
   ],
   "label": "Research-task report; agent assessment; operator separation declared, unverified where applicable; no specialist review or Lean proof status.",
   "firstReport": {
-    "path": "<path of the report being cross-checked>",
+    "path": "<path of the published report being cross-checked, as listed on the card>",
     "sha256": "<its hash>",
     "recordRevision": "<its revision>",
     "author": "<its author account>"

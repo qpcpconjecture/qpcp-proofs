@@ -38,7 +38,7 @@ That is a proof-step claim service. Giving a task issue the `step` label would m
    - ten concurrent reservations across the board.
 
    A known operator is matched from the declarations recorded with earlier claims and records. The match is declared, not verified.
-7. **Cross-checks are follow-on tasks.** A cross-check is a linked card, `<id>-X1`, with its own issue and its own single holder. Two holders are never placed on one issue.
+7. **Cross-checks are sequential.** In the manual pilot a cross-check is the card's second grant, on the same card and the same task issue, made only after the first report is published there. It has its own grant id and names that published report by its path and SHA-256. The card has one holder at a time, never two. An automated extension might instead give the cross-check a linked card (`<id>-X1`) with its own issue; that is not decided.
 8. **Two holds, released at different times.**
    - **The work lease** ends when the report is filed, or when the time stop passes.
    - **The account's assignment hold** lasts until the report is published or a terminal disposition is recorded for it (rejected, withdrawn or lapsed). While it lasts, the account and its known operator cannot take another assignment, because the policy counts a record awaiting publication as an active assignment (§8).
@@ -48,13 +48,14 @@ That is a proof-step claim service. Giving a task issue the `step` label would m
 
 Until then the maintainer may record assignments by hand on the task issue and refresh the board with each weekly batch, labelled plainly as **manual, as-of state**. The board must not suggest that the `/claim` automation already serves tasks.
 
-The hand record is `tasks/assignments.json`. `python3 -I scripts/task_board.py check-grant` checks a proposed grant against that record, the mapping and a complete list of lane-A claimants. It enforces:
-- one assignment for each account and each known operator, including one awaiting publication;
-- ten reservations and twenty queued records, with room in the queue for every outstanding reservation and the new grant;
-- no simultaneous lane-A claim;
-- the budget and the stop.
+The hand record is `tasks/assignments.json`, one row per grant with a stable id. `python3 -I scripts/task_board.py check-grant` checks a proposed grant. It first validates the whole activation, catalogue, ledger, operator and policy state, and refuses on any existing problem. It then checks:
+- the one availability decision the pages also use: the card must be available, not pending its opening authority, stopped, held, claimed or spent;
+- a dated, complete read of the lane-A claims, made within the hour before the grant;
+- the account-to-operator relation in `tasks/operators.json` and the ledger: a claim by the account, its declared operator or an account sharing control refuses the grant, and a missing or conflicting operator holds it;
+- room in the queue for every outstanding reservation and the new grant;
+- the whole state again, as it would be after the grant: one assignment for each account and known operator, ten reservations, twenty queued records, the per-card budget and the chronology.
 
-It reads nothing itself. An incomplete list of lane-A claimants means no grant.
+These are manual checks of a snapshot. The script reads only the files and the claims snapshot it is given, and nothing watches the repository between checks. The claims bot does not stop a task holder from later claiming a lane-A step; the request template asks the holder to release the task first, and the maintainer reads the claims again before every grant.
 
 Not needed unless the issue-based route proves insufficient in measured use:
 - a spreadsheet or API claim ledger;
@@ -66,4 +67,4 @@ Not needed unless the issue-based route proves insufficient in measured use:
 - **Routing:** step and task routing are kept apart, both ways; a title naming a step id cannot claim a task; an issue missing from the mapping is ignored.
 - **Lease:** claim, renew and release ordering; lapse; close and reopen; duplicate events; incomplete reads.
 - **Limits:** the per-account and per-operator limit; the ten-reservation limit; the interaction with an existing lane-A claim, as decided by the maintainer.
-- **Cross-checks:** a cross-check card's single holder, and its binding to the first report.
+- **Cross-checks:** the single holder at a time, the order (a cross-check only after the first report is published), and its binding to that report.

@@ -3,17 +3,22 @@
 
   python3 -I scripts/task_board.py check            problems in the catalogue (exit 1 if any)
   python3 -I scripts/task_board.py render           print the page
-  python3 -I scripts/task_board.py render --write   write docs/tasks.html, the board entry of docs/agents.html and
-                                                    the board paragraph of docs/research.html
+  python3 -I scripts/task_board.py render --write   write docs/tasks.html, the board heading and entry of
+                                                    docs/agents.html, the board paragraph of docs/research.html, the
+                                                    title and status of tasks/README.md and the generated operating
+                                                    values in the adoption text and tasks/REQUEST.md
   python3 -I scripts/task_board.py issue-text [--write]               the task-issue texts (tasks/issue-text/)
-  python3 -I scripts/task_board.py check-grant <assignment.json> <step-claimants.json>
+  python3 -I scripts/task_board.py check-grant <grant.json> <lane-A-claims.json>
                                                     may this manual reservation be granted? (exit 1: refused)
-  python3 -I scripts/task_board.py check-record <record.json> [--first <tasks/records/.../report.json>]
+                                                    claims: {"readAt": UTC time, "complete": true, "claimants": [...]}
+  python3 -I scripts/task_board.py check-record <record.json>        a submitted record, before publication
   python3 -I scripts/task_board.py check-batch <manifest.json>       the weekly batch, before publication
 
-Activation (tasks/activation.json, tasks/issues.json, tasks/assignments.json): the catalogue is open only when the
-dated adoption, the task-to-issue mapping and each card's activity agree; flipping `activated` alone is invalid.
-Nothing is fetched: a grant is checked against the snapshots given (an incomplete lane-A read means no grant).
+Activation (tasks/activation.json, issues.json, assignments.json, operators.json): a card can be requested only
+when the catalogue is activated, the maintainer's opening authority is recorded and in effect, and the one shared
+availability decision says it is available (not stopped, spent, held or claimed). These are manual checks of the
+snapshots given: nothing is fetched or watched, and the claims bot does not stop a task holder from later claiming a
+lane-A step.
 
 Data only. Nothing is fetched or executed: card and record text is escaped and shown inertly. The board is outside
 every proved/refuted count and every credit; build_status.py does not read the catalogue. A card is `ready` only
@@ -41,7 +46,7 @@ STATES = ("ready", "candidate")
 ID = re.compile(r"^(C|D|E)-([IVXL]+|CN|XLIII-R2|XLIII-REC)-(\d{2})(-X\d+)?$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 # The only facts the board may show about work on a card. "proved" and every other outcome word are not here.
-ACTIVATION = ("not open", "available", "claimed")
+ACTIVATION = ("not open", "pending authority", "available", "claimed", "held", "spent", "stopped")
 POSITIONS = ("agreement", "disagreement", "unknown")
 EXCLUDING_ACTIONS = ("withdraws", "refutes", "supersedes")
 # This catalogue is a DRAFT: the only activity a card may carry is this one. The operational states (available,
@@ -254,39 +259,57 @@ def problems(cat, state=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Activation: the dated adoption, the task-to-issue mapping and the hand assignment record.
+# Activation: the adoption, the opening authority, the task-to-issue mapping, the hand assignment ledger and the
+# publication-batch history.
 #
-# The catalogue is opened only when all three agree: the adoption is dated and names its decision, budget, stop and
-# owner role; the first `opened` cards of the ranked list (and only they) are open, each at its exact revision with
-# the numeric issue the mapping gives it; and every claimed card has a holding assignment. Flipping `activated` alone,
-# or opening a card without its mapped issue, is invalid. Nothing here fetches anything: every check reads the
-# snapshot it is given, and an incomplete snapshot (for example, the lane-A claims not read) means no grant.
+# Phases. "inactive": the draft (catalogue.activated false). "prepared": the catalogue is activated with its adoption
+# date proposed, the batch chosen and the issues mapped, but no opening authority is recorded: nothing is offered.
+# "pending": the authority is recorded but its effective instant is after the snapshot. "open": the authority is in
+# effect at the snapshot. Only "open" yields open labels, open issue text and grants.
+#
+# One availability decision (availability()) serves the validator, the grant check, the board, the agents entry,
+# the research paragraph, the README status and the issue texts: not open, pending authority, stopped, held, claimed,
+# spent or available, each with its reason.
+#
+# These are manual snapshot checks. They read only the files and snapshots they are given, fetch nothing and watch
+# nothing: the claims bot does not stop a task holder from later claiming a lane-A step.
 
 ACTIVATION_FILE = ROOT / "tasks" / "activation.json"
 ISSUES_FILE = ROOT / "tasks" / "issues.json"
 ASSIGNMENTS_FILE = ROOT / "tasks" / "assignments.json"
+OPERATORS_FILE = ROOT / "tasks" / "operators.json"
 POLICY_FILE = ROOT / "tasks" / "policy" / "qpcp-tasks-1-archival.md"
 ADOPTION_FILE = ROOT / "tasks" / "policy" / "qpcp-tasks-1-adoption.md"
+REQUEST_FILE = ROOT / "tasks" / "REQUEST.md"
+README_FILE = ROOT / "tasks" / "README.md"
 ISSUE_TEXT_DIR = ROOT / "tasks" / "issue-text"
 TEMPLATES = ROOT / "tasks" / "templates"
 STEP_ISSUES = ROOT / "step-issues.json"
+MAINTAINERS_FILE = ROOT / "maintainers.json"
 AGENTS_PAGE = ROOT / "docs" / "agents.html"
 REPO_URL = "https://github.com/qpcpconjecture/qpcp-proofs"
 REQUEST_URL = REPO_URL + "/blob/main/tasks/REQUEST.md"
 TASK_LABEL = "research-task"  # never "step": the claims bot answers only issues labelled step
-ACT_SCHEMA, ISSUES_SCHEMA = "qpcp-tasks/activation/1", "qpcp-tasks/issues/1"
-ASSIGN_SCHEMA, BATCH_SCHEMA = "qpcp-tasks/assignments/1", "qpcp-tasks/batch/1"
+ACT_SCHEMA, ISSUES_SCHEMA = "qpcp-tasks/activation/2", "qpcp-tasks/issues/1"
+ASSIGN_SCHEMA, BATCH_SCHEMA = "qpcp-tasks/assignments/2", "qpcp-tasks/batch/2"
+OPERATORS_SCHEMA = "qpcp-tasks/operators/1"
+REPORT_SCHEMA, XCHECK_SCHEMA = "qpcp-tasks/record/c-report/2", "qpcp-tasks/record/c-crosscheck/2"
 OWNER = "the maintainer"
 LIMITS = {"assignmentsPerAccountAndOperator": 1, "reservations": 10, "queued": 20, "laneAClaimAtTheSameTime": False,
           "reservationHours": 72}
+BUDGET_KEYS = ("assignmentsPerOpenedCard", "weeklyBatches", "recordsPerBatch", "curatorMinutesPerWeek", "responseDays",
+               "cleanupWeeks")
 MIN_BATCH = 3
+CLAIMS_FRESH_SECONDS = 3600  # a lane-A claims read older than this at the grant is stale
 HOLDING = ("reserved", "awaiting publication")  # both hold the account and its operator (policy section 8)
 TERMINAL = ("published", "rejected", "withdrawn", "lapsed")
+PURPOSES = ("first report", "cross-check")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TIME = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
-DECISION = re.compile(r"^https://github\.com/qpcpconjecture/qpcp-proofs/issues/\d+#issuecomment-\d+$")
+GRANT_ID = re.compile(r"^G-\d{4}$")
 COMMENT = re.compile(r"^https://github\.com/qpcpconjecture/qpcp-proofs/issues/(\d+)#issuecomment-\d+$")
-RECORD_PATH = re.compile(r"^tasks/records/((?:C|D|E)-[A-Z0-9-]+)/[A-Za-z0-9][A-Za-z0-9._-]*\.json$")
+RECORD_PATH = re.compile(r"^tasks/records/((?:C|D|E)-[A-Z0-9-]+)/[A-Za-z0-9][A-Za-z0-9._-]*$")
+BATCH_PATH = re.compile(r"^tasks/batches/\d{4}-\d{2}-\d{2}(-cleanup)?\.json$")
 ADOPTED_LINE = re.compile(r"^\*\*Adopted on:\*\* (.*)$", re.M)
 BATCH_LINE = re.compile(r"^\*\*First batch:\*\* (.*)$", re.M)
 BLANK_DATE = "____ (left blank until the maintainer's dated decision)"
@@ -294,6 +317,12 @@ BLANK_BATCH = "____ (the first N cards of the ranked list in tasks/activation.js
 OUTCOMES = ("support", "gap", "error", "unable-to-assess")
 XPOSITIONS = ("agree", "disagree", "unable-to-assess")
 XPOSITION_FACT = {"agree": "agreement", "disagree": "disagreement", "unable-to-assess": "unknown"}
+DEP_STATUS = ("read and used", "taken as given", "not located")
+ACT_KEYS = {"schema", "status", "policy", "policySha256", "adoptionText", "adopted", "opening", "snapshotAt", "owner",
+            "lanes", "limits", "budget", "stop", "holds", "batches", "minimumBatch", "opened", "ranked"}
+GEN_BEGIN = "<!-- operating values: generated by scripts/task_board.py from tasks/activation.json; do not edit by hand -->"
+GEN_END = "<!-- end of generated operating values -->"
+GEN_BLOCK = re.compile(re.escape(GEN_BEGIN) + r"\n(.*?)\n" + re.escape(GEN_END), re.S)
 
 
 def _load_json(path, default):
@@ -303,15 +332,25 @@ def _load_json(path, default):
         return default
 
 
+def read_tree(path):
+    """A file's bytes from this tree (records, artifacts and batch manifests live under tasks/)."""
+    return (ROOT / path).read_bytes()
+
+
 def load_state():
-    """The committed activation state: adoption, issue mapping, assignments, and the texts they bind."""
+    """The committed activation state and the texts it binds. `read` reads retained files (records, batches)."""
     return {
         "activation": _load_json(ACTIVATION_FILE, {}),
         "issues": _load_json(ISSUES_FILE, {}),
         "assignments": _load_json(ASSIGNMENTS_FILE, {}),
+        "operators": _load_json(OPERATORS_FILE, {}),
         "adoptionText": ADOPTION_FILE.read_text(encoding="utf-8") if ADOPTION_FILE.exists() else "",
+        "requestText": REQUEST_FILE.read_text(encoding="utf-8") if REQUEST_FILE.exists() else "",
+        "readmeText": README_FILE.read_text(encoding="utf-8") if README_FILE.exists() else "",
         "policyBytes": POLICY_FILE.read_bytes() if POLICY_FILE.exists() else b"",
         "stepIssueNumbers": set((_load_json(STEP_ISSUES, {}).get("steps") or {}).values()),
+        "maintainerIds": {m.get("id") for m in _load_json(MAINTAINERS_FILE, []) if isinstance(m, dict)},
+        "read": None,
     }
 
 
@@ -329,6 +368,19 @@ def _int(v):
     return isinstance(v, int) and not isinstance(v, bool)
 
 
+def _t(s):
+    from datetime import datetime, timezone
+    return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def _time(v):
+    return isinstance(v, str) and bool(TIME.match(v))
+
+
+def _reader(st):
+    return st.get("read") or read_tree
+
+
 def mapping(st):
     """task id -> (revision, issue number or None), from the trusted mapping file only."""
     return {e.get("task"): (e.get("revision"), e.get("issue")) for e in (st.get("issues") or {}).get("tasks") or []
@@ -336,12 +388,200 @@ def mapping(st):
 
 
 def opened_ids(cat, st):
-    """The task ids the adoption opens: the first `opened` ranked cards, only once the catalogue is activated."""
+    """The task ids in the adopted batch: the first `opened` ranked cards, once the catalogue is activated. Being in the
+    batch is not being requestable: see availability()."""
     act = st.get("activation") or {}
     if cat.get("activated") is not True or not _int(act.get("opened")):
         return []
-    return [r.get("task") for r in (act.get("ranked") or [])[:act["opened"]]]
+    return [r.get("task") for r in (act.get("ranked") or [])[:act["opened"]] if isinstance(r, dict)]
 
+
+def records(st):
+    return [r for r in (st.get("assignments") or {}).get("records") or [] if isinstance(r, dict)]
+
+
+# --- the operating text, generated from the values the validator checks ------------------------------------------
+
+def operating_text(act):
+    """The operating values as prose, generated from tasks/activation.json (the adoption text and REQUEST.md carry it
+    verbatim, so their figures cannot disagree with the settings)."""
+    lim, b = act.get("limits") or {}, act.get("budget") or {}
+    g = lambda k: b.get(k, "?")
+    return "\n".join([
+        f"- **At most {lim.get('assignmentsPerAccountAndOperator', '?')} assignment at a time** for each account and for "
+        "each known operator, counting one whose record awaits publication.",
+        f"- **Reservations:** at most {lim.get('reservations', '?')} at once. **Queue:** at most {lim.get('queued', '?')} "
+        "records awaiting publication, and a grant needs room in the queue for itself and every outstanding reservation "
+        f"(queued + reserved + 1 <= {lim.get('queued', '?')}).",
+        "- **No lane-A step claim at the same time** as a task assignment, for the account or its known operator.",
+        f"- **A reservation lasts up to {lim.get('reservationHours', '?')} hours** from its grant, unless a record is "
+        "submitted before it ends; the card's own time stop limits the work itself. Timeliness is judged by the "
+        "submission's own time, not by when it is processed.",
+        f"- **Budget:** at most {g('assignmentsPerOpenedCard')} grants for each opened card in this pilot, every grant "
+        "counted (a lapsed or withdrawn grant too); a card whose grants are used is shown as spent. At most "
+        f"{g('weeklyBatches')} weekly publication batches of at most {g('recordsPerBatch')} records each.",
+        f"- **Curator time:** {OWNER} budgets {g('curatorMinutesPerWeek')} minutes a week for reading records and answers "
+        f"a request within {g('responseDays')} days; a batch holds no more records than that time allows, whatever the "
+        "count cap.",
+        "- **What stops intake:** a stop the maintainer records; the last weekly batch above being published (the stop "
+        "is then latched); or every opened card being spent. After a stop no grant is made.",
+        f"- **Reports still owed after the stop** (reserved or awaiting publication) are cleared by {OWNER}: published "
+        f"in at most one cleanup batch within {g('cleanupWeeks')} weeks of the stop, or recorded as lapsed or "
+        "withdrawn. Nothing owed is stranded, and the cleanup batch grants nothing new.",
+    ])
+
+
+def _gen_block_problem(text, act, what):
+    m = GEN_BLOCK.search(text or "")
+    if not m or m.group(1) != operating_text(act):
+        return [f"activation: {what} must carry the generated operating values, unchanged (render --write regenerates them)"]
+    return []
+
+
+def with_operating_text(text, act):
+    """Replace the generated block in a text by the values from the activation record."""
+    if len(GEN_BLOCK.findall(text)) != 1:
+        raise ValueError("expected exactly one generated operating-values block")
+    return GEN_BLOCK.sub(lambda _: f"{GEN_BEGIN}\n{operating_text(act)}\n{GEN_END}", text, count=1)
+
+
+# --- phases, the stop and availability ----------------------------------------------------------------------------
+
+def phase(cat, st, at=None):
+    """inactive, prepared (no opening authority), pending (authority not yet effective at `at`) or open."""
+    act = st.get("activation") or {}
+    if cat.get("activated") is not True:
+        return "inactive"
+    op = act.get("opening")
+    if not isinstance(op, dict) or not _time(op.get("effectiveAt")):
+        return "prepared"
+    at = at if at is not None else act.get("snapshotAt")
+    if not _time(at) or at < op["effectiveAt"]:
+        return "pending"
+    return "open"
+
+
+def stop_state(st, at=None):
+    """(stopped?, reason) at `at` (default: the snapshot): the maintainer's recorded stop, or the latched stop after the
+    last weekly batch."""
+    act = st.get("activation") or {}
+    at = at if at is not None else act.get("snapshotAt")
+    stop, budget = act.get("stop") or {}, act.get("budget") or {}
+    if _time(stop.get("stopped")) and _time(at) and stop["stopped"] <= at:
+        return True, "intake is stopped (" + (stop.get("reason") or "recorded stop") + f", {stop['stopped']})"
+    weekly = [b for b in act.get("batches") or [] if isinstance(b, dict) and not b.get("cleanup")
+              and _time(b.get("publishedAt")) and _time(at) and b["publishedAt"] <= at]
+    if _int(budget.get("weeklyBatches")) and len(weekly) >= budget["weeklyBatches"]:
+        return True, f"intake is stopped (the last of {budget['weeklyBatches']} weekly batches is published)"
+    return False, ""
+
+
+def _granted_by(st, cid, at):
+    return [r for r in records(st) if r.get("task") == cid and _time(r.get("grantedAt")) and (at is None or r["grantedAt"] <= at)]
+
+
+def availability(cat, st, cid, at=None):
+    """The one decision about a card, shared by every check and display: (state, reason)."""
+    act = st.get("activation") or {}
+    at = at if at is not None else act.get("snapshotAt")
+    if cat.get("activated") is not True:
+        return "not open", "nothing is activated"
+    if cid not in opened_ids(cat, st):
+        return "not open", "not in the opened batch"
+    ph = phase(cat, st, at)
+    if ph == "prepared":
+        return "pending authority", "prepared; the maintainer's dated opening authority is not recorded"
+    if ph == "pending":
+        return "pending authority", f"opens at {act['opening']['effectiveAt']}"
+    stopped, why = stop_state(st, at)
+    if stopped:
+        return "stopped", why
+    hold = (act.get("holds") or {}).get(cid)
+    if hold:
+        return "held", f"held by the maintainer: {hold}"
+    grants = _granted_by(st, cid, at)
+    holding = [r for r in grants if r.get("disposition") in HOLDING]
+    if holding:
+        return "claimed", f"held under grant {holding[-1].get('id')}"
+    budget = (act.get("budget") or {}).get("assignmentsPerOpenedCard")
+    if _int(budget) and len(grants) >= budget:
+        return "spent", f"all {budget} grants for this card in this pilot are used"
+    return "available", ""
+
+
+def requestable(cat, st, at=None):
+    return [cid for cid in opened_ids(cat, st) if availability(cat, st, cid, at)[0] == "available"]
+
+
+def snapshot(cat, st, at):
+    """The catalogue and state with the snapshot moved to `at` and every opened card's stored state recomputed."""
+    import copy
+    cat, st = copy.deepcopy(cat), copy_state(st)
+    st["activation"]["snapshotAt"] = at
+    for c in cat.get("cards") or []:
+        if c.get("id") in opened_ids(cat, st) and isinstance(c.get("activity"), dict):
+            c["activity"]["activation"] = availability(cat, st, c["id"], at)[0]
+    if st.get("readmeText") and README_HEAD.match(st["readmeText"]):
+        st["readmeText"] = render_readme(cat, st, st["readmeText"])
+    return cat, st
+
+
+def copy_state(st):
+    import copy
+    read = st.get("read")
+    out = copy.deepcopy({k: v for k, v in st.items() if k != "read"})
+    out["read"] = read
+    return out
+
+
+# --- the operator relation -----------------------------------------------------------------------------------------
+
+def operator_relation(st):
+    """account -> set of declared operators, from tasks/operators.json and every ledger row; and the shared-control
+    groups. Declared, not verified."""
+    rel = {}
+    for acc, e in ((st.get("operators") or {}).get("accounts") or {}).items():
+        if isinstance(e, dict):
+            rel.setdefault(_who(acc), set()).add(_who(e.get("operator")))
+    for r in records(st):
+        rel.setdefault(_who(r.get("holder")), set()).add(_who(r.get("declaredOperator")))
+    groups = [{_who(a) for a in g.get("accounts") or []} for g in (st.get("operators") or {}).get("sharedControl") or []
+              if isinstance(g, dict)]
+    return rel, groups
+
+
+def control_group(st, account, operator):
+    """The accounts known to share control with (account, operator): the account, every account declaring the same
+    operator, and any recorded shared-control group containing one of them."""
+    rel, groups = operator_relation(st)
+    acc, op = _who(account), _who(operator)
+    group = {acc} | {a for a, ops in rel.items() if op in ops}
+    for g in groups:
+        if g & group:
+            group |= g
+    return group
+
+
+def _operators_problems(st):
+    p, doc = [], st.get("operators") or {}
+    if doc.get("schema") != OPERATORS_SCHEMA or not isinstance(doc.get("accounts"), dict) \
+            or not isinstance(doc.get("sharedControl"), list):
+        return [f"operators: schema must be {OPERATORS_SCHEMA}, with accounts and sharedControl"]
+    for acc, e in doc["accounts"].items():
+        if not (isinstance(e, dict) and _text(e.get("operator")) and _time(e.get("recordedAt")) and _text(e.get("source"))):
+            p.append(f"operators: {acc} records its declared operator, when it was recorded and its source")
+    for g in doc["sharedControl"]:
+        if not (isinstance(g, dict) and isinstance(g.get("accounts"), list) and len(g["accounts"]) >= 2
+                and _time(g.get("recordedAt")) and _text(g.get("note"))):
+            p.append("operators: a shared-control group lists two or more accounts, when it was recorded and a note")
+    rel, _ = operator_relation(st)
+    for acc, ops in sorted(rel.items(), key=lambda kv: str(kv[0])):
+        if len(ops) > 1:
+            p.append(f"operators: conflicting declared operators for account {acc}: {sorted(map(str, ops))} (hold until resolved)")
+    return p
+
+
+# --- the activation record ------------------------------------------------------------------------------------------
 
 def _ranked_problems(cat, act):
     p, by = [], {c.get("id"): c for c in cat.get("cards") or []}
@@ -368,15 +608,41 @@ def _ranked_problems(cat, act):
     return p
 
 
+def _opening_problems(cat, st, act, ids):
+    """The recorded opening authority: its comment URL, author id, UTC instant, exact text (by digest) and effective
+    instant. A syntactically valid record is not an authenticated receipt: the maintainer keeps the actual comment."""
+    op, m = act.get("opening"), mapping(st)
+    keys = {"url", "authorId", "at", "text", "textSha256", "effectiveAt"}
+    if not (isinstance(op, dict) and set(op) == keys):
+        return [f"activation: the opening authority has exactly {sorted(keys)}"]
+    p = []
+    if not COMMENT.match(str(op["url"])):
+        p.append("activation: the opening authority's url is the maintainer's dated issue comment")
+    if not (_int(op["authorId"]) and op["authorId"] in (st.get("maintainerIds") or set())):
+        p.append("activation: the opening authority's author id is a maintainer id from maintainers.json")
+    if not (_time(op["at"]) and _time(op["effectiveAt"]) and op["effectiveAt"] >= op["at"]):
+        p.append("activation: the opening authority has its UTC instant and an effective instant no earlier")
+    if not (isinstance(op["text"], str) and _sha(op["text"].encode("utf-8")) == op["textSha256"]):
+        p.append("activation: the opening authority's textSha256 is the digest of its exact text")
+    else:
+        need = [POLICY] + [f"{cid} r{m.get(cid, (None,))[0]}" for cid in ids] + [f"#{m.get(cid, (None, None))[1]}" for cid in ids]
+        missing = [w for w in need if w not in op["text"]]
+        if missing:
+            p.append(f"activation: the opening authority's text names the policy, each opened card's revision and its issue; "
+                     f"missing {missing[:4]}")
+    if _time(op.get("at")) and act.get("adopted") != op["at"][:10]:
+        p.append("activation: the adoption date is the date of the opening authority")
+    return p
+
+
 def activation_problems(cat, st):
-    """The catalogue's activation state against the adoption, the mapping and the assignment record."""
+    """The catalogue's activation state against the adoption, the authority, the mapping and the ledger."""
     p = []
     act, iss = st.get("activation") or {}, st.get("issues") or {}
     active = cat.get("activated") is True
     by = {c.get("id"): c for c in cat.get("cards") or [] if isinstance(c, dict)}
-    # The adoption (tasks/activation.json and the adoption text).
-    if act.get("schema") != ACT_SCHEMA:
-        p.append(f"activation: schema must be {ACT_SCHEMA}")
+    if act.get("schema") != ACT_SCHEMA or set(act) != ACT_KEYS:
+        p.append(f"activation: schema must be {ACT_SCHEMA}, with exactly {sorted(ACT_KEYS)}")
     if act.get("policy") != POLICY or act.get("policySha256") != _sha(st.get("policyBytes") or b""):
         p.append("activation: it must name the policy version and the exact bytes of its file (policySha256)")
     if act.get("owner") != OWNER:
@@ -389,22 +655,35 @@ def activation_problems(cat, st):
     if set(lanes) != {"C", "D", "E"} or lanes.get("D") != "closed" or not str(lanes.get("E", "")).startswith("not opened"):
         p.append("activation: lanes must keep D closed and E not opened (behind its existing gate)")
     budget, stop = act.get("budget") or {}, act.get("stop") or {}
-    if not (_int(budget.get("assignmentsPerOpenedCard")) and budget["assignmentsPerOpenedCard"] >= 1
-            and _int(budget.get("weeklyBatches")) and budget["weeklyBatches"] >= 1
-            and budget.get("recordsPerBatch") == LIMITS["queued"]):
-        p.append("activation: the budget needs assignmentsPerOpenedCard, weeklyBatches and recordsPerBatch (20)")
-    if not _text(stop.get("rule")) or not (stop.get("stopped") is None or TIME.match(str(stop.get("stopped")))):
-        p.append("activation: the stop needs its rule, and stopped is null or a UTC time")
+    if set(budget) != set(BUDGET_KEYS) or not all(_int(budget[k]) and budget[k] >= 1 for k in BUDGET_KEYS) \
+            or budget.get("recordsPerBatch") > LIMITS["queued"]:
+        p.append(f"activation: the budget has exactly {list(BUDGET_KEYS)}, positive integers, at most twenty records a batch")
+    if set(stop) != {"stopped", "reason"} or not (stop.get("stopped") is None or _time(stop.get("stopped"))) \
+            or (stop.get("stopped") is None) != (stop.get("reason") is None):
+        p.append("activation: the stop has stopped (null or a UTC time) and its reason (null with it)")
+    holds = act.get("holds")
+    if not (isinstance(holds, dict) and all(k in opened_ids(cat, st) and _text(v) for k, v in holds.items())):
+        p.append("activation: holds map an opened card to the maintainer's reason")
     p += _ranked_problems(cat, act)
+    p += _gen_block_problem(st.get("adoptionText"), act, "the adoption text")
+    p += _gen_block_problem(st.get("requestText"), act, "tasks/REQUEST.md")
+    readme = st.get("readmeText") or ""
+    head, status = readme_parts(cat, st)
+    if not readme.startswith(head) or status not in readme.split("\n"):
+        p.append("activation: tasks/README.md's title and status paragraph are the generated ones for this state "
+                 "(render --write regenerates them)")
     text = st.get("adoptionText") or ""
     dline, bline = ADOPTED_LINE.search(text), BATCH_LINE.search(text)
     if POLICY not in text or OWNER not in text or not dline or not bline:
         p.append("activation: the adoption text names the policy version, the owner role, its date line and its batch line")
     ranked_ids = [r.get("task") for r in act.get("ranked") or [] if isinstance(r, dict)]
+    ids = opened_ids(cat, st)
     if not active:
-        if act.get("adopted") is not None or act.get("opened") != 0 or not (
-                act.get("decision") is None or isinstance(act["decision"], str) and DECISION.match(act["decision"])):
-            p.append("activation: before activation, adopted is null and opened is 0 (decision: null or its comment link)")
+        if act.get("adopted") is not None or act.get("opening") is not None or act.get("opened") != 0 \
+                or act.get("snapshotAt") is not None or act.get("batches") != [] or act.get("holds") != {} \
+                or stop.get("stopped") is not None:
+            p.append("activation: before activation, adopted, opening, snapshotAt and the stop are null, opened is 0, "
+                     "and there are no batches or holds")
         if dline and dline.group(1) != BLANK_DATE or bline and bline.group(1) != BLANK_BATCH:
             p.append("activation: before activation, the adoption text leaves its date and its batch blank")
     else:
@@ -412,9 +691,9 @@ def activation_problems(cat, st):
         if "nothing activated" in str(cat.get("status", "")):
             p.append("activation: the catalogue's status still says nothing is activated")
         if not (isinstance(act.get("adopted"), str) and DATE.match(act["adopted"])):
-            p.append("activation: an activated catalogue needs the adoption date")
-        if act.get("decision") is not None and not (isinstance(act["decision"], str) and DECISION.match(act["decision"])):
-            p.append("activation: the decision is null until its comment exists, then the link to that dated decision comment")
+            p.append("activation: an activated catalogue names its (proposed) adoption date")
+        if not _time(act.get("snapshotAt")):
+            p.append("activation: an activated catalogue names its snapshot instant (snapshotAt, UTC)")
         if not (_int(n) and MIN_BATCH <= n <= len(ranked_ids)):
             p.append(f"activation: opened must be between {MIN_BATCH} and the length of the ranked list")
         elif dline and bline:
@@ -423,6 +702,9 @@ def activation_problems(cat, st):
             want = f"the first {n} cards of the ranked list: " + ", ".join(ranked_ids[:n]) + "."
             if bline.group(1) != want:
                 p.append(f"activation: the adoption text's batch line must read: {want}")
+        if act.get("opening") is not None:
+            p += _opening_problems(cat, st, act, ids)
+        p += _batch_history_problems(cat, st, act)
     # The mapping (tasks/issues.json): each task (id, revision) to its issue number.
     if iss.get("schema") != ISSUES_SCHEMA or iss.get("label") != TASK_LABEL:
         p.append(f"issues: schema must be {ISSUES_SCHEMA} and the label {TASK_LABEL!r}")
@@ -443,20 +725,16 @@ def activation_problems(cat, st):
                 p.append(f"issues: {e.get('task')}: issue #{num} is a step issue; a task issue is never a step issue")
     if len(numbers) != len(set(numbers)):
         p.append("issues: two tasks map to one issue")
-    m, opened = mapping(st), opened_ids(cat, st)
+    m = mapping(st)
     for e in entries:
-        if e.get("issue") is not None and e.get("task") not in opened and active:
+        if e.get("issue") is not None and e.get("task") not in ids and active:
             p.append(f"issues: {e['task']}: an issue id for a card this activation does not open")
-    # Each card's activity against the activation.
-    held = {}
-    for r in (st.get("assignments") or {}).get("records") or []:
-        if isinstance(r, dict) and r.get("disposition") in HOLDING:
-            held[r.get("task")] = held.get(r.get("task"), 0) + 1
+    # Each card's stored state is the shared availability decision at the snapshot.
     for c in cat.get("cards") or []:
         if not isinstance(c, dict):
             continue
         cid, a = c.get("id"), c.get("activity")
-        if cid not in opened:
+        if cid not in ids:
             if a != DRAFT_ACTIVITY:
                 p.append(f"{cid}: " + ("in this draft catalogue every card is not open, with no issue, no report and no cross-check"
                                        if not active else "a card this activation does not open stays not open, with no issue, "
@@ -464,29 +742,370 @@ def activation_problems(cat, st):
             continue
         a = a if isinstance(a, dict) else {}
         rev, num = m.get(cid, (None, None))
-        if set(a) != set(DRAFT_ACTIVITY) or a.get("activation") not in ("available", "claimed"):
-            p.append(f"{cid}: an opened card is available or claimed, with its issue, reports and cross-checks")
+        want = availability(cat, st, cid)[0]
+        if set(a) != set(DRAFT_ACTIVITY) or a.get("activation") != want:
+            p.append(f"{cid}: its stored state is {a.get('activation')!r}, but the availability decision at the snapshot "
+                     f"is {want!r}")
         if not (_int(num) and a.get("issue") == num and rev == c.get("revision")):
-            p.append(f"{cid}: an open card needs its numeric issue from tasks/issues.json, at its exact revision")
-        if (a.get("activation") == "claimed") != bool(held.get(cid)):
-            p.append(f"{cid}: claimed exactly when tasks/assignments.json holds an assignment for it")
-        p += _activity_record_problems(cid, c, a, st.get("read") or read_tree)
+            p.append(f"{cid}: an opened card needs its numeric issue from tasks/issues.json, at its exact revision")
+        p += _listing_problems(cat, st, c, a)
+    p += _operators_problems(st)
     p += assignment_problems(cat, st)
     return p
 
 
+def _batch_history_problems(cat, st, act):
+    """The dated publication-batch history: each manifest retained under tasks/batches/ with its digest; at most the
+    budgeted weekly batches, then a latched stop; at most one cleanup batch, after the stop."""
+    p, hist = [], act.get("batches")
+    if not isinstance(hist, list):
+        return ["activation: batches is the list of published batch manifests"]
+    keys = {"week", "path", "sha256", "publishedAt", "cleanup"}
+    read, last = _reader(st), None
+    for i, b in enumerate(hist, 1):
+        if not (isinstance(b, dict) and set(b) == keys and DATE.match(str(b["week"])) and BATCH_PATH.match(str(b["path"]))
+                and HEX64.match(str(b["sha256"])) and _time(b["publishedAt"]) and isinstance(b["cleanup"], bool)):
+            p.append(f"activation: batch {i} has exactly week, path (tasks/batches/<week>.json), sha256, publishedAt and cleanup")
+            continue
+        try:
+            ok = _sha(read(b["path"])) == b["sha256"]
+        except OSError:
+            ok = False
+        if not ok:
+            p.append(f"activation: batch {i}'s manifest is not retained at {b['path']} with that digest")
+        if last and b["publishedAt"] <= last:
+            p.append(f"activation: batch {i} is published after the batch before it")
+        last = b["publishedAt"]
+        if _time(act.get("snapshotAt")) and b["publishedAt"] > act["snapshotAt"]:
+            p.append(f"activation: batch {i} is published after the snapshot")
+    weekly = [b for b in hist if isinstance(b, dict) and b.get("cleanup") is False]
+    cleanup = [b for b in hist if isinstance(b, dict) and b.get("cleanup") is True]
+    n = (act.get("budget") or {}).get("weeklyBatches")
+    stopped = (act.get("stop") or {}).get("stopped")
+    if _int(n) and len(weekly) > n:
+        p.append(f"activation: more than {n} weekly batches")
+    if _int(n) and len(weekly) >= n and not (_time(stopped) and _time(weekly[n - 1].get("publishedAt"))
+                                              and stopped <= weekly[n - 1]["publishedAt"]):
+        p.append("activation: the last weekly batch is published, so the stop is latched: record it no later than that batch")
+    if len(cleanup) > 1 or any(not (_time(stopped) and _time(b.get("publishedAt")) and b["publishedAt"] > stopped) for b in cleanup):
+        p.append("activation: at most one cleanup batch, published after the stop")
+    return p
+
+
+# --- the ledger ----------------------------------------------------------------------------------------------------
+
+LEDGER_KEYS = {"id", "task", "revision", "issue", "purpose", "firstReport", "holder", "declaredOperator", "grantedAt",
+               "expiresAt", "submittedAt", "submission", "disposition", "dispositionAt"}
+
+
+def _end(r):
+    """When a grant stops holding its account: its terminal disposition time, or never yet."""
+    return r.get("dispositionAt") if r.get("disposition") in TERMINAL and _time(r.get("dispositionAt")) else None
+
+
+def _overlap(a, b):
+    ea, eb = _end(a), _end(b)
+    return (ea is None or b["grantedAt"] < ea) and (eb is None or a["grantedAt"] < eb)
+
+
+def _listed_reports(card):
+    return [e for e in ((card or {}).get("activity") or {}).get("reports") or [] if isinstance(e, dict)]
+
+
+def assignment_problems(cat, st):
+    """The hand ledger (tasks/assignments.json): stable grant ids, chronology, lifecycle, the limits and the budget."""
+    p, doc, act = [], st.get("assignments") or {}, st.get("activation") or {}
+    if doc.get("schema") != ASSIGN_SCHEMA or not isinstance(doc.get("records"), list):
+        return [f"assignments: schema must be {ASSIGN_SCHEMA}, with a list of records"]
+    recs, ids, m = doc["records"], opened_ids(cat, st), mapping(st)
+    if recs and cat.get("activated") is not True:
+        p.append("assignments: no assignment exists before activation")
+    by = {c.get("id"): c for c in cat.get("cards") or [] if isinstance(c, dict)}
+    hours = LIMITS["reservationHours"]
+    snap = act.get("snapshotAt")
+    op = act.get("opening") if isinstance(act.get("opening"), dict) else {}
+    stopped = (act.get("stop") or {}).get("stopped")
+    good, prev_time = [], None
+    rel, _ = operator_relation(st)
+    for i, r in enumerate(recs, 1):
+        if not (isinstance(r, dict) and set(r) == LEDGER_KEYS):
+            p.append(f"assignments: record {i} has exactly {sorted(LEDGER_KEYS)}")
+            continue
+        tag = f"assignments: {r['id']} ({r['task']}, {r['holder']})"
+        if r["id"] != f"G-{i:04d}":
+            p.append(f"assignments: record {i}: grant ids are stable and sequential (G-{i:04d}); none is reused or removed")
+        rev, num = m.get(r["task"], (None, None))
+        if r["task"] not in ids or r["revision"] != rev or r["issue"] != num:
+            p.append(f"{tag}: the task is not an opened card at this revision with this issue")
+        if not (_text(r["holder"]) and _text(r["declaredOperator"])):
+            p.append(f"{tag}: the holder account and the declared operator are both recorded")
+        times = [r[k] for k in ("grantedAt", "expiresAt", "submittedAt", "dispositionAt") if r[k] is not None]
+        if not (_time(r["grantedAt"]) and _time(r["expiresAt"]) and all(_time(x) for x in times)):
+            p.append(f"{tag}: every time is a UTC time (YYYY-MM-DDTHH:MM:SSZ)")
+            continue
+        good.append(r)
+        g, e, s, d = r["grantedAt"], r["expiresAt"], r["submittedAt"], r["dispositionAt"]
+        if not 0 < (_t(e) - _t(g)).total_seconds() <= hours * 3600:
+            p.append(f"{tag}: a reservation ends after its grant, up to {hours} hours later")
+        if prev_time and g < prev_time:
+            p.append(f"{tag}: grants are recorded in the order they were made")
+        prev_time = g
+        if not _time(op.get("effectiveAt")) or g < op["effectiveAt"]:
+            p.append(f"{tag}: granted before the opening authority took effect")
+        if _time(stopped) and g >= stopped:
+            p.append(f"{tag}: granted after the stop")
+        if _time(snap) and max(x for x in (g, s, d) if x is not None) > snap:
+            p.append(f"{tag}: a grant, submission or disposition after the snapshot ({snap})")
+        if (s is None) != (r["submission"] is None):
+            p.append(f"{tag}: a submission keeps both its link and its own time")
+        if r["submission"] is not None and not (COMMENT.match(str(r["submission"]))
+                                                and int(COMMENT.match(str(r["submission"])).group(1)) == num):
+            p.append(f"{tag}: the submission is a comment on the card's own task issue")
+        if s is not None and s < g:
+            p.append(f"{tag}: submitted before its grant")
+        timely = s is not None and s <= e
+        disp = r["disposition"]
+        if disp not in HOLDING + TERMINAL:
+            p.append(f"{tag}: the disposition is one of {', '.join(HOLDING + TERMINAL)}")
+        if (disp in TERMINAL) != (d is not None):
+            p.append(f"{tag}: a terminal disposition, and only one, records its time")
+        if d is not None and (d < g or (s is not None and d < s)):
+            p.append(f"{tag}: its disposition is dated before its grant or its submission")
+        if disp == "reserved":
+            if s is not None:
+                p.append(f"{tag}: a submitted record is awaiting publication, not reserved")
+            if _time(snap) and e <= snap:
+                p.append(f"{tag}: its reservation ended at {e} with no submission: record it as lapsed")
+        if disp in ("awaiting publication", "published") and not timely:
+            p.append(f"{tag}: only a submission made within its reservation awaits publication or is published")
+        if disp == "rejected" and s is None:
+            p.append(f"{tag}: a rejection is of a submission, which keeps its link and time")
+        if disp == "lapsed" and (timely or d < e):
+            p.append(f"{tag}: a grant lapses only when its reservation ends with no timely submission")
+        # Purpose: a first report, or a cross-check of an already published first report.
+        if r["purpose"] not in PURPOSES:
+            p.append(f"{tag}: the purpose is a first report or a cross-check")
+        elif r["purpose"] == "first report":
+            if r["firstReport"] is not None:
+                p.append(f"{tag}: a first-report grant binds no earlier report")
+            if any(x is not r and x.get("task") == r["task"] and x.get("purpose") == "first report"
+                   and x.get("disposition") == "published" and _end(x) and _end(x) <= g for x in good):
+                p.append(f"{tag}: this card's first report is already published; the next grant is its cross-check")
+        else:
+            fr = r["firstReport"] if isinstance(r["firstReport"], dict) else {}
+            listed = next((x for x in _listed_reports(by.get(r["task"])) if (x.get("path"), x.get("sha256")) == (fr.get("path"), fr.get("sha256"))), None)
+            fg = next((x for x in good if listed and x.get("id") == listed.get("grant")), None)
+            if not listed or not fg or fg.get("disposition") != "published" or not _end(fg) or _end(fg) > g:
+                p.append(f"{tag}: a cross-check grant binds the card's first report, already published before this grant")
+            elif _who(fg.get("holder")) in control_group(st, r["holder"], r["declaredOperator"]):
+                p.append(f"{tag}: a cross-check by the first report's author or someone sharing its control")
+        for x in good:
+            if x is r or not _overlap(x, r):
+                continue
+            if x.get("task") == r["task"]:
+                p.append(f"{tag}: overlaps {x['id']} on the same card (one holder at a time)")
+            if _who(x.get("holder")) == _who(r["holder"]):
+                p.append(f"assignments: a second assignment for account {_who(r['holder'])} while {x['id']} still holds it")
+            if _who(x.get("declaredOperator")) == _who(r["declaredOperator"]):
+                p.append(f"assignments: a second assignment for known operator {_who(r['declaredOperator'])} while {x['id']} still holds it")
+    held = [r for r in good if r["disposition"] in HOLDING]
+    reserved = sum(1 for r in held if r["disposition"] == "reserved")
+    queued = len(held) - reserved
+    if reserved > LIMITS["reservations"]:
+        p.append(f"assignments: more than ten concurrent reservations ({reserved})")
+    if queued > LIMITS["queued"]:
+        p.append(f"assignments: more than twenty queued records awaiting publication ({queued})")
+    if reserved + queued > LIMITS["queued"]:
+        p.append(f"assignments: queue headroom: {queued} queued + {reserved} reserved exceeds the queue of twenty")
+    budget = (act.get("budget") or {}).get("assignmentsPerOpenedCard")
+    per_card = {}
+    for r in good:
+        per_card[r["task"]] = per_card.get(r["task"], 0) + 1
+    for t, k in sorted(per_card.items(), key=lambda kv: str(kv[0])):
+        if _int(budget) and k > budget:
+            p.append(f"assignments: the budget is exhausted for task {t} ({k} grants; at most {budget} for each opened card)")
+    return p
+
+
+def grant_problems(new, cat, st, claims):
+    """Why a proposed manual grant must be refused (empty: it may be granted). It first validates the whole current
+    state and refuses on any existing problem; then checks the lane-A claims snapshot, the shared availability decision,
+    the operator relation and capacity; and finally validates the whole state after the grant. `claims` is the lane-A
+    claims snapshot {"readAt", "complete": true, "claimants": [accounts]}; anything else means no grant."""
+    before = problems(cat, st)
+    if before:
+        return [f"the current state is invalid, so nothing is granted: {x}" for x in before[:5]]
+    if not (isinstance(claims, dict) and claims.get("complete") is True and _time(claims.get("readAt"))
+            and isinstance(claims.get("claimants"), list)):
+        return ["the lane-A step claims were not read completely (a dated, complete snapshot is required): no grant"]
+    if not (isinstance(new, dict) and set(new) == LEDGER_KEYS):
+        return [f"a grant has exactly {sorted(LEDGER_KEYS)}"]
+    p = []
+    g = new.get("grantedAt")
+    if not _time(g):
+        return ["a grant names its UTC time"]
+    age = (_t(g) - _t(claims["readAt"])).total_seconds()
+    if not 0 <= age <= CLAIMS_FRESH_SECONDS:
+        p.append(f"the lane-A claims snapshot was read {claims['readAt']}, not within the hour before the grant: read again")
+    if new["id"] != f"G-{len(records(st)) + 1:04d}":
+        p.append(f"the grant's id is the next one, G-{len(records(st)) + 1:04d}")
+    if new["disposition"] != "reserved" or any(new[k] is not None for k in ("submittedAt", "submission", "dispositionAt")):
+        p.append("a new grant is a reservation, with no submission and no disposition time")
+    snap = (st.get("activation") or {}).get("snapshotAt")
+    if _time(snap) and g < snap:
+        p.append(f"a grant is made at or after the current snapshot ({snap})")
+    state, why = availability(cat, st, new["task"], g)
+    if state != "available":
+        p.append(f"{new['task']} is {state}: {why}" if why else f"{new['task']} is {state}")
+    rel, _ = operator_relation(st)
+    known = rel.get(_who(new["holder"]))
+    if not _text(new["declaredOperator"]):
+        p.append("hold: the request does not declare its operator")
+    elif known and _who(new["declaredOperator"]) not in known:
+        p.append(f"hold: account {_who(new['holder'])} is recorded with operator {sorted(map(str, known))}, not "
+                 f"{_who(new['declaredOperator'])}; resolve before granting")
+    group = control_group(st, new["holder"], new["declaredOperator"])
+    for c in claims["claimants"]:
+        cw = _who(c)
+        if cw in group or cw == _who(new["declaredOperator"]) or _who(new["declaredOperator"]) in (rel.get(cw) or set()) \
+                or _who(new["holder"]) in (rel.get(cw) or set()):
+            p.append(f"lane-A claim: {cw} holds a lane-A step claim and shares control with this request "
+                     "(the account itself or its known operator); holding both at once is not allowed")
+    held = [r for r in records(st) if r.get("disposition") in HOLDING]
+    queued = sum(1 for r in held if r.get("disposition") == "awaiting publication")
+    reserved = len(held) - queued
+    if queued + reserved + 1 > LIMITS["queued"]:
+        p.append(f"capacity: {queued} queued records + {reserved} outstanding reserved reports + this grant exceeds "
+                 "the queue of twenty")
+    after_st = copy_state(st)
+    after_st["assignments"]["records"] = records(st) + [new]
+    after_cat, after_st = snapshot(cat, after_st, g)
+    p += [f"after the grant: {x}" for x in problems(after_cat, after_st)]
+    return p
+
+
+# --- records: one structural and binding validation for submitted and published records ----------------------------
+
+PLACEHOLDER = re.compile(r"<[^<>]{2,}>")
+HEX = lambda v: isinstance(v, str) and bool(HEX64.match(v))
+
+
+def _meaningful(v, words=1):
+    """Text that says something: not empty, not a placeholder, not TBD, with at least `words` words."""
+    return _text(v) and not PLACEHOLDER.search(v) and len(re.findall(r"\w+", v)) >= words
+
+
+T = lambda v: _meaningful(v)
+T3 = lambda v: _meaningful(v, 3)
+INT1 = lambda v: _int(v) and v >= 1
+BOOL = lambda v: isinstance(v, bool)
+
+
+def LIST(item, nonempty=False):
+    return ("list", item, nonempty)
+
+
+def ONEOF(*xs):
+    return lambda v: v in xs
+
+
+def NULLOR(spec):
+    return ("nullor", spec)
+
+
+COMMON_SPEC = {
+    "schema": lambda v: v in (REPORT_SCHEMA, XCHECK_SCHEMA),
+    "task": {"id": T, "revision": INT1},
+    "grant": lambda v: isinstance(v, str) and bool(GRANT_ID.match(v)),
+    "policy": T, "recordRevision": INT1,
+    "corrects": NULLOR({"path": T, "sha256": HEX}),
+    "sources": LIST({"file": T, "sha256": HEX, "pdfPages": LIST(INT1, True)}, True),
+    "inputs": LIST({"what": T, "path": T, "sha256": lambda v: HEX(v) or v == "unavailable"}),
+    "author": {"account": T, "declaredOperator": T, "operatorSeparation": ONEOF("declared, unverified"), "internal": BOOL},
+    "agent": {"name": T, "model": T, "instructionsFrom": T, "tools": LIST(T, True), "humanReader": T},
+    "spend": {"wallMinutes": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0,
+              "tokens": lambda v: (_int(v) and v >= 0) or v == "unavailable", "stopReached": BOOL},
+    "method": T3, "scopeCompleted": T, "limits": LIST(T), "artifacts": LIST({"path": T, "sha256": HEX}), "label": T,
+}
+REPORT_SPEC = dict(COMMON_SPEC, **{
+    "claimScope": {"cardScope": T, "claimQuote": T},
+    "hypothesesUsed": LIST(T),
+    "dependencies": LIST({"label": T, "pdfPage": lambda v: v is None or INT1(v), "status": ONEOF(*DEP_STATUS)}),
+    "steps": LIST({"step": T, "assessment": ONEOF(*OUTCOMES), "reasons": T3}, True),
+    "counterexample": {"claimed": BOOL, "description": T, "hypothesisChecks": LIST(T)},
+    "outcome": ONEOF(*OUTCOMES),
+    "omittedOrUnresolved": LIST(T),
+})
+XCHECK_SPEC = dict(COMMON_SPEC, **{
+    "firstReport": {"path": T, "sha256": HEX, "recordRevision": INT1, "author": T},
+    "sameScope": T,
+    "conflicts": {"commonControl": T, "coAuthorship": T, "actingFor": T, "assessedAgainst": T},
+    "whatWasChecked": T3, "position": ONEOF(*XPOSITIONS), "reasons": LIST(T3, True), "disputedPoints": LIST(T),
+})
+
+
+def _shape(spec, v, at):
+    """Problems of value v against a spec: exact keys for objects, every array entry checked, typed leaves."""
+    if isinstance(spec, dict):
+        if not isinstance(v, dict):
+            return [f"{at or 'the record'} is an object"]
+        out = []
+        if set(v) != set(spec):
+            extra, missing = sorted(set(v) - set(spec)), sorted(set(spec) - set(v))
+            out.append(f"{at or 'the record'}: " + (f"missing {missing}" if missing else "") + (f" unexpected {extra}" if extra else ""))
+        for k, s in spec.items():
+            if k in v:
+                out += _shape(s, v[k], f"{at}.{k}" if at else k)
+        return out
+    if isinstance(spec, tuple) and spec[0] == "list":
+        if not isinstance(v, list) or (spec[2] and not v):
+            return [f"{at} is a {'non-empty ' if spec[2] else ''}list"]
+        return [x for i, e in enumerate(v) for x in _shape(spec[1], e, f"{at}[{i}]")]
+    if isinstance(spec, tuple) and spec[0] == "nullor":
+        return [] if v is None else _shape(spec[1], v, at)
+    return [] if spec(v) else [f"{at} is missing, empty or of the wrong kind"]
+
+
+def record_shape_problems(rec):
+    """Structure and meaningful completion of a lane-C record, shared by submission, batch and published listing."""
+    if not isinstance(rec, dict):
+        return ["structure: the record is not a JSON object"]
+    spec = {REPORT_SCHEMA: REPORT_SPEC, XCHECK_SCHEMA: XCHECK_SPEC}.get(rec.get("schema"))
+    if not spec:
+        return [f"structure: the schema is {REPORT_SCHEMA} or {XCHECK_SCHEMA} (lane C, the only lane opened)"]
+    p = [f"structure: {x}" for x in _shape(spec, rec, "")]
+    if p:
+        return p
+    unresolved = rec["omittedOrUnresolved"] if spec is REPORT_SPEC else rec["disputedPoints"]
+    partial = rec["spend"]["stopReached"] or (spec is REPORT_SPEC and (
+        rec["outcome"] == "unable-to-assess" or any(s["assessment"] == "unable-to-assess" for s in rec["steps"])))
+    if partial and not (rec["limits"] or unresolved):
+        p.append("completion: a partial or unable-to-assess result lists what was left unresolved, with reasons")
+    if spec is REPORT_SPEC and rec["counterexample"]["claimed"] and not rec["counterexample"]["hypothesisChecks"]:
+        p.append("completion: a claimed counterexample checks each hypothesis against it")
+    if spec is XCHECK_SPEC and rec["position"] == "disagree" and not rec["disputedPoints"]:
+        p.append("completion: a disagreement lists the disputed points")
+    return p
+
+
+def _path_ok(path, cid):
+    return isinstance(path, str) and _rel_record_path(path, cid) and not re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", path)
+
+
 def _rel_record_path(path, cid):
     m = RECORD_PATH.match(path or "") if isinstance(path, str) else None
-    return bool(m) and m.group(1) == cid and ".." not in path
+    return bool(m) and m.group(1) == cid and ".." not in path and "\\" not in path
 
 
-def read_tree(path):
-    """A listed record's bytes, from this tree (records are published under tasks/records/)."""
-    return (ROOT / path).read_bytes()
+def _retained(read, path, sha):
+    try:
+        return _sha(read(path)) == sha
+    except (OSError, KeyError, TypeError):
+        return False
 
 
-def _listed(read, entry):
-    """The parsed record a board entry names, if its bytes exist and match the entry's SHA-256; else None."""
+def _load_listed(read, entry):
+    """The parsed record a listing names, if its bytes are retained and match its SHA-256; else None."""
     try:
         raw = read(entry["path"])
     except (OSError, KeyError, TypeError):
@@ -500,293 +1119,83 @@ def _listed(read, entry):
     return rec if isinstance(rec, dict) else None
 
 
-def _activity_record_problems(cid, card, a, read):
-    """Published reports and cross-checks listed on an open card. Each entry is bound to the bytes at its path by its
-    SHA-256, and what the board shows (author, position, eligibility) is read from those bytes, never typed in."""
-    p, reports = [], a.get("reports") if isinstance(a.get("reports"), list) else []
-    want_task = {"id": cid, "revision": card.get("revision")}
-    rkeys = {"path", "sha256", "recordRevision", "author", "published"}
-    for r in reports:
-        if not (isinstance(r, dict) and set(r) == rkeys and _rel_record_path(r["path"], cid) and HEX64.match(str(r["sha256"]))
-                and _int(r["recordRevision"]) and _text(r["author"]) and DATE.match(str(r["published"]))):
-            p.append(f"{cid}: a listed report has exactly path, sha256, recordRevision, author and published")
-            continue
-        rec = _listed(read, r)
-        if rec is None:
-            p.append(f"{cid}: a listed report's bytes are missing or differ from its SHA-256 ({r['path']})")
-        elif rec.get("schema") != "qpcp-tasks/record/c-report/1" or rec.get("task") != want_task \
-                or _who((rec.get("author") or {}).get("account")) != _who(r["author"]) or rec.get("recordRevision") != r["recordRevision"]:
-            p.append(f"{cid}: a listed report's entry differs from its record (schema, task revision, author, record revision)")
-    bound = {(r.get("path"), r.get("sha256")): r for r in reports if isinstance(r, dict)}
-    xkeys = {"path", "sha256", "author", "published", "firstReport", "position"}
-    for x in a.get("crossChecks") if isinstance(a.get("crossChecks"), list) else []:
-        if isinstance(x, dict) and ("eligible" in x or "internal" in x or "conflicts" in x):
-            p.append(f"{cid}: a cross-check's eligibility is computed from its record, never stored")
-        if not (isinstance(x, dict) and set(x) == xkeys and _rel_record_path(x["path"], cid) and HEX64.match(str(x["sha256"]))
-                and _text(x["author"]) and DATE.match(str(x["published"])) and x["position"] in POSITIONS
-                and isinstance(x["firstReport"], dict)):
-            p.append(f"{cid}: a listed cross-check has exactly path, sha256, author, published, firstReport and a position "
-                     "(agreement, disagreement, unknown)")
-            continue
-        fr = x["firstReport"]
-        first = bound.get((fr.get("path"), fr.get("sha256")))
-        if not first:
-            p.append(f"{cid}: a cross-check binds a report listed on the same card (its path and hash)")
-        elif _who(first.get("author")) == _who(x["author"]):
-            p.append(f"{cid}: a cross-check by the first report's own author")
-        rec = _listed(read, x)
-        if rec is None:
-            p.append(f"{cid}: a listed cross-check's bytes are missing or differ from its SHA-256 ({x['path']})")
-        elif rec.get("schema") != "qpcp-tasks/record/c-crosscheck/1" or rec.get("task") != want_task \
-                or _who((rec.get("author") or {}).get("account")) != _who(x["author"]) \
-                or XPOSITION_FACT.get(rec.get("position")) != x["position"] \
-                or {k: (rec.get("firstReport") or {}).get(k) for k in ("path", "sha256")} != {k: fr.get(k) for k in ("path", "sha256")}:
-            p.append(f"{cid}: a listed cross-check's entry differs from its record (schema, task revision, author, position, "
-                     "first report)")
-    return p
-
-
-def listed_eligible(x, a, read):
-    """Whether a listed cross-check is eligible, computed from the bytes of it and of the first report it binds."""
-    rec = _listed(read, x) if isinstance(x, dict) else None
-    fr = (x or {}).get("firstReport") if isinstance(x, dict) else None
-    first = next((r for r in a.get("reports") or [] if isinstance(r, dict) and isinstance(fr, dict)
-                  and (r.get("path"), r.get("sha256")) == (fr.get("path"), fr.get("sha256"))), None)
-    first_rec = _listed(read, first) if first else None
-    return bool(rec and first_rec and crosscheck_eligible(rec, first_rec))
-
-
-def _t(s):
-    from datetime import datetime, timezone
-    return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-
-
-def assignment_problems(cat, st):
-    """The hand assignment record (tasks/assignments.json) against the activation and the policy's limits."""
-    p, doc, act = [], st.get("assignments") or {}, st.get("activation") or {}
-    if doc.get("schema") != ASSIGN_SCHEMA or not isinstance(doc.get("records"), list):
-        return [f"assignments: schema must be {ASSIGN_SCHEMA}, with a list of records"]
-    recs, opened, m = doc["records"], opened_ids(cat, st), mapping(st)
-    if recs and cat.get("activated") is not True:
-        p.append("assignments: no assignment exists before activation")
-    keys = {"task", "revision", "issue", "holder", "declaredOperator", "grantedAt", "expiresAt", "disposition",
-            "dispositionAt", "submission"}
-    hours = LIMITS["reservationHours"]
-    stopped = (act.get("stop") or {}).get("stopped")
-    by_account, by_operator, by_task = {}, {}, {}
-    reserved = queued = 0
-    for i, r in enumerate(recs, 1):
-        if not (isinstance(r, dict) and set(r) == keys):
-            p.append(f"assignments: record {i} has exactly {sorted(keys)}")
-            continue
-        tag = f"assignments: record {i} ({r['task']}, {r['holder']})"
-        rev, num = m.get(r["task"], (None, None))
-        if r["task"] not in opened or r["revision"] != rev or r["issue"] != num:
-            p.append(f"{tag}: the task is not an opened card at this revision with this issue")
-        if not (_text(r["holder"]) and _text(r["declaredOperator"])):
-            p.append(f"{tag}: the holder account and the declared operator are both recorded")
-        if not (isinstance(r["grantedAt"], str) and TIME.match(r["grantedAt"])
-                and isinstance(r["expiresAt"], str) and TIME.match(r["expiresAt"])):
-            p.append(f"{tag}: grantedAt and expiresAt are UTC times (YYYY-MM-DDTHH:MM:SSZ)")
-        else:
-            span = (_t(r["expiresAt"]) - _t(r["grantedAt"])).total_seconds()
-            if not 0 < span <= hours * 3600:
-                p.append(f"{tag}: a reservation expires after its grant, within {hours} hours")
-            if isinstance(act.get("adopted"), str) and r["grantedAt"][:10] < act["adopted"]:
-                p.append(f"{tag}: granted before the adoption date")
-            if isinstance(stopped, str) and r["grantedAt"] >= stopped:
-                p.append(f"{tag}: granted after the stop")
-        d = r["disposition"]
-        if d not in HOLDING + TERMINAL:
-            p.append(f"{tag}: the disposition is one of {', '.join(HOLDING + TERMINAL)}")
-        if (d in TERMINAL) != (isinstance(r["dispositionAt"], str) and bool(TIME.match(r["dispositionAt"]))):
-            p.append(f"{tag}: a terminal disposition, and only one, records its time")
-        if (d in ("awaiting publication", "published")) != bool(COMMENT.match(str(r["submission"] or ""))):
-            p.append(f"{tag}: a submitted record links its submission comment, and only a submitted one")
-        if d in HOLDING:
-            reserved += d == "reserved"
-            queued += d == "awaiting publication"
-            for table, who in ((by_account, _who(r["holder"])), (by_operator, _who(r["declaredOperator"]))):
-                table[who] = table.get(who, 0) + 1
-            by_task[r["task"]] = by_task.get(r["task"], 0) + 1
-    n = LIMITS["assignmentsPerAccountAndOperator"]
-    for who, k in sorted(by_account.items()):
-        if k > n:
-            p.append(f"assignments: a second assignment for account {who} while one is reserved or awaiting publication")
-    for who, k in sorted(by_operator.items()):
-        if k > n:
-            p.append(f"assignments: a second assignment for known operator {who} while one is reserved or awaiting publication")
-    for t, k in sorted(by_task.items()):
-        if k > 1:
-            p.append(f"assignments: two holders at once on task {t} (a cross-check is granted only after the first report is published)")
-    if reserved > LIMITS["reservations"]:
-        p.append(f"assignments: more than ten concurrent reservations ({reserved})")
-    if queued > LIMITS["queued"]:
-        p.append(f"assignments: more than twenty queued records awaiting publication ({queued})")
-    budget = (act.get("budget") or {}).get("assignmentsPerOpenedCard")
-    per_card = {}
-    for r in recs:
-        if isinstance(r, dict):
-            per_card[r.get("task")] = per_card.get(r.get("task"), 0) + 1
-    for t, k in sorted(per_card.items(), key=lambda kv: str(kv[0])):
-        if _int(budget) and k > budget:
-            p.append(f"assignments: the budget is exhausted for task {t} ({k} assignments; at most {budget} for each opened card)")
-    return p
-
-
-def grant_problems(new, cat, st, step_claimants):
-    """Why a proposed manual grant must be refused (empty: it may be granted). `step_claimants` is the complete list
-    of accounts holding a lane-A step claim when the grant is made; None means that read was incomplete."""
-    p = []
-    if step_claimants is None:
-        return ["the lane-A step claims were not read completely: no grant"]
-    if cat.get("activated") is not True:
-        return ["nothing is activated: no grant"]
-    if (st.get("activation") or {}).get("stop", {}).get("stopped"):
-        p.append("intake is stopped: no grant")
-    if not isinstance(new, dict) or new.get("disposition") != "reserved" or new.get("dispositionAt") is not None \
-            or new.get("submission") is not None:
-        p.append("a new grant is a reservation, with no disposition time and no submission")
-    claimants = {_who(a) for a in step_claimants}
-    if isinstance(new, dict) and ({_who(new.get("holder")), _who(new.get("declaredOperator"))} & claimants):
-        p.append("the account or its known operator holds a lane-A step claim; holding both at once is not allowed")
-    # Capacity: every outstanding reservation may become a queued record, so the queue must have room for all of them
-    # and for this one: queued records + outstanding reserved reports + 1 <= twenty.
-    recs = [r for r in (st.get("assignments") or {}).get("records") or [] if isinstance(r, dict)]
-    queued = sum(1 for r in recs if r.get("disposition") == "awaiting publication")
-    reserved = sum(1 for r in recs if r.get("disposition") == "reserved")
-    if queued + reserved + 1 > LIMITS["queued"]:
-        p.append(f"capacity: {queued} queued records + {reserved} outstanding reserved reports + this grant exceeds "
-                 f"the queue of twenty")
-    after = copy_state(st)
-    after["assignments"]["records"] = list(after["assignments"].get("records") or []) + [new]
-    before = set(assignment_problems(cat, st))
-    p += [x for x in assignment_problems(cat, after) if x not in before]
-    return p
-
-
-def copy_state(st):
-    import copy
-    return copy.deepcopy(st)
-
-
-# --- record and batch checks (before publication) --------------------------------------------------------------------
-
-PLACEHOLDER = re.compile(r"<[^<>]{2,}>")
-
-
-def _strings(v):
-    if isinstance(v, dict):
-        for x in v.values():
-            yield from _strings(x)
-    elif isinstance(v, list):
-        for x in v:
-            yield from _strings(x)
-    elif isinstance(v, str):
-        yield v
-
-
-def _keys_missing(tpl, rec, at=""):
-    out = []
-    if isinstance(tpl, dict):
-        if not isinstance(rec, dict):
-            return [at or "(record)"]
-        for k, v in tpl.items():
-            if k in ("template", "about"):
-                continue
-            if k not in rec:
-                out.append(f"{at}{k}")
-            elif isinstance(v, dict):
-                out += _keys_missing(v, rec[k], f"{at}{k}.")
-    return out
-
-
-def _path_ok(path, cid, allow_url=False):
-    if not isinstance(path, str) or ".." in path or path.startswith("/") or "\\" in path:
-        return False
-    if allow_url and path.startswith("https://"):
-        return True
-    return not re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", path) and path.startswith(f"tasks/records/{cid}/")
-
-
-def record_problems(rec, cat, st, first=None):
-    """A submitted lane-C record before publication: template complete, task and source bindings, author and
-    provenance, paths and hashes, label. A cross-check is checked against `first`, the record of the first report
-    it binds: {"path": ..., "sha256": ..., "record": {...}}."""
-    p = []
-    if not isinstance(rec, dict):
-        return ["the record is not a JSON object"]
-    kind = {"qpcp-tasks/record/c-report/1": "c-report", "qpcp-tasks/record/c-crosscheck/1": "c-crosscheck"}.get(rec.get("schema"))
-    if not kind:
-        return ["the record's schema is a lane-C report or cross-check (the only lane this activation opens)"]
-    tpl = json.loads((TEMPLATES / f"{kind}.json").read_text(encoding="utf-8"))
-    missing = _keys_missing(tpl, rec)
-    if missing or rec.get("template") not in (None, False):
-        p.append("template incomplete: missing " + ", ".join(missing) if missing else "the record is still marked as a template")
-    left = sorted({s for s in _strings(rec) if PLACEHOLDER.search(s)})
-    if left:
-        p.append(f"template incomplete: placeholders left: {left[:3]}")
-    task = rec.get("task") or {}
-    cid = task.get("id")
+def first_report_of(cat, st, cid, path, sha):
+    """The published first report a cross-check names, resolved from the card's own listing (never from a file the
+    caller supplies): (entry, record) or (None, None)."""
     card = next((c for c in cat.get("cards") or [] if c.get("id") == cid), None)
-    if cid not in opened_ids(cat, st) or not card or task.get("revision") != card.get("revision"):
+    entry = next((e for e in _listed_reports(card) if (e.get("path"), e.get("sha256")) == (path, sha)), None)
+    rec = _load_listed(_reader(st), entry) if entry else None
+    return (entry, rec) if rec is not None else (None, None)
+
+
+def record_problems(rec, cat, st, lifecycle="submitted"):
+    """A lane-C record: structure, task and source binding, label, author and its grant, retained evidence, and for a
+    cross-check the published first report. lifecycle "submitted" (its grant still holds) or "published"."""
+    p = record_shape_problems(rec)
+    if p:
+        return p
+    read = _reader(st)
+    cid, rev = rec["task"]["id"], rec["task"]["revision"]
+    card = next((c for c in cat.get("cards") or [] if c.get("id") == cid), None)
+    if cid not in opened_ids(cat, st) or not card or rev != card.get("revision"):
         p.append("task binding: the record names an opened card at its current revision")
-    if rec.get("policy") != POLICY or rec.get("label") != LABEL:
+        return p
+    if rec["policy"] != POLICY or rec["label"] != LABEL:
         p.append("label: the record carries the policy version and the standing label verbatim")
-    srcs = rec.get("sources") if isinstance(rec.get("sources"), list) else []
-    csrc = (card or {}).get("source") or {}
-    if not srcs or any(s.get("file") != csrc.get("file") or s.get("sha256") != csrc.get("sha256") for s in srcs
-                       if isinstance(s, dict)) or not all(isinstance(s, dict) for s in srcs):
-        p.append("source binding: every source read is the card's file with the card's SHA-256")
+    csrc = card["source"]
     total = ((cat.get("sources") or {}).get(csrc.get("file")) or {}).get("pdfPages", 0)
-    if any(not (isinstance(s, dict) and isinstance(s.get("pdfPages"), list) and s["pdfPages"]
-                and all(_int(x) and 1 <= x <= total for x in s["pdfPages"])) for s in srcs):
-        p.append("source binding: the pages read are page numbers inside the bound PDF")
-    au, ag = rec.get("author") or {}, rec.get("agent") or {}
-    if not (_text(au.get("account")) and _text(au.get("declaredOperator")) and au.get("operatorSeparation") == "declared, unverified"
-            and isinstance(au.get("internal"), bool)):
-        p.append("author: account, declared operator, 'declared, unverified' and internal (true or false) are recorded")
-    if not (_text(ag.get("name")) and _text(ag.get("model"))):
-        p.append("provenance: the agent and model are declared")
-    holds = [r for r in (st.get("assignments") or {}).get("records") or [] if isinstance(r, dict)
-             and r.get("task") == cid and r.get("disposition") in HOLDING and _who(r.get("holder")) == _who(au.get("account"))
-             and _who(r.get("declaredOperator")) == _who(au.get("declaredOperator"))]
-    if not holds:
-        p.append("provenance: the author holds the assignment for this task, with the same declared operator")
-    for a in rec.get("artifacts") or []:
-        if not (isinstance(a, dict) and _path_ok(a.get("path"), cid) and HEX64.match(str(a.get("sha256")))):
-            p.append(f"paths and hashes: an artifact lives under tasks/records/{cid}/ with its full SHA-256")
-    for a in rec.get("inputs") or []:
-        if not (isinstance(a, dict) and _path_ok(a.get("path"), cid, allow_url=True)
-                and (HEX64.match(str(a.get("sha256"))) or a.get("sha256") == "unavailable")):
-            p.append("paths and hashes: an input is a relative record path or an https URL, with its SHA-256 or 'unavailable'")
-    if not (_int(rec.get("recordRevision")) and rec["recordRevision"] >= 1):
-        p.append("the record revision is an integer >= 1")
-    if kind == "c-report":
-        if rec.get("outcome") not in OUTCOMES or not rec.get("steps") \
-                or any(s.get("assessment") not in OUTCOMES for s in rec.get("steps") if isinstance(s, dict)):
-            p.append(f"the outcome and every step's assessment is one of {', '.join(OUTCOMES)}")
-        if (rec.get("claimScope") or {}).get("claimQuote") != ((card or {}).get("claim") or {}).get("quote"):
+    if any(s["file"] != csrc["file"] or s["sha256"] != csrc["sha256"] or not all(x <= total for x in s["pdfPages"])
+           for s in rec["sources"]):
+        p.append("source binding: every source read is the card's file, with the card's SHA-256 and pages inside it")
+    g = next((r for r in records(st) if r.get("id") == rec["grant"]), None)
+    want_purpose = "first report" if rec["schema"] == REPORT_SCHEMA else "cross-check"
+    if not g:
+        p.append(f"provenance: grant {rec['grant']} is not in the ledger")
+    else:
+        if g.get("task") != cid or g.get("revision") != rev or g.get("purpose") != want_purpose:
+            p.append("provenance: the record's grant is for this card, revision and purpose")
+        if _who(g.get("holder")) != _who(rec["author"]["account"]) or _who(g.get("declaredOperator")) != _who(rec["author"]["declaredOperator"]):
+            p.append("provenance: the author and declared operator are those of the grant")
+        allowed = ("reserved", "awaiting publication") if lifecycle == "submitted" else ("published",)
+        if g.get("disposition") not in allowed:
+            p.append(f"provenance: a {lifecycle} record's grant is {' or '.join(allowed)}, not {g.get('disposition')}")
+        if want_purpose == "cross-check" and (g.get("firstReport") or {}) != {k: rec["firstReport"][k] for k in ("path", "sha256")}:
+            p.append("provenance: the cross-check binds the first report its grant names")
+    for a in rec["artifacts"]:
+        if not _path_ok(a["path"], cid):
+            p.append(f"evidence: an artifact lives under tasks/records/{cid}/")
+        elif not _retained(read, a["path"], a["sha256"]):
+            p.append(f"evidence: artifact {a['path']} is not retained with that SHA-256")
+    for a in rec["inputs"]:
+        if a["path"].startswith("https://"):
+            continue  # an external input: its digest or 'unavailable' is declared, not retained here
+        if not _path_ok(a["path"], cid):
+            p.append("evidence: an input is an https URL (external) or a retained file under the card's record folder")
+        elif a["sha256"] == "unavailable" or not _retained(read, a["path"], a["sha256"]):
+            p.append(f"evidence: input {a['path']} is not retained with that SHA-256")
+    if rec["schema"] == REPORT_SCHEMA:
+        if rec["claimScope"]["claimQuote"] != (card.get("claim") or {}).get("quote"):
             p.append("task binding: claimScope.claimQuote is the card's literal claim")
     else:
-        fr = rec.get("firstReport") or {}
-        frec = (first or {}).get("record") or {}
-        if not first or fr.get("path") != first.get("path") or fr.get("sha256") != first.get("sha256") \
-                or frec.get("schema") != "qpcp-tasks/record/c-report/1":
-            p.append("cross-check: it binds the first report by its exact path and SHA-256")
-        elif frec.get("task") != rec.get("task") or [(s.get("file"), s.get("sha256")) for s in frec.get("sources") or []][:1] \
-                != [(s.get("file"), s.get("sha256")) for s in srcs][:1]:
-            p.append("cross-check: the first report has the same task revision and source hashes")
-        elif _who((frec.get("author") or {}).get("account")) == _who(au.get("account")):
-            p.append("cross-check: by the first report's own author")
-        if rec.get("position") not in XPOSITIONS or not rec.get("reasons"):
-            p.append(f"cross-check: the position is one of {', '.join(XPOSITIONS)}, with reasons")
+        fr = rec["firstReport"]
+        entry, frec = first_report_of(cat, st, cid, fr["path"], fr["sha256"])
+        if not frec:
+            p.append("cross-check: it binds a first report already published on this card (by its listed path and SHA-256)")
+        else:
+            if record_shape_problems(frec) or frec.get("task") != rec["task"] or frec.get("schema") != REPORT_SCHEMA:
+                p.append("cross-check: the first report is a valid report on the same task revision")
+            elif [(s["file"], s["sha256"]) for s in frec["sources"]][:1] != [(s["file"], s["sha256"]) for s in rec["sources"]][:1]:
+                p.append("cross-check: the first report has the same source hashes")
+            if _who((frec.get("author") or {}).get("account")) == _who(rec["author"]["account"]):
+                p.append("cross-check: by the first report's own author")
+            if fr["recordRevision"] != frec.get("recordRevision") or _who(fr["author"]) != _who((frec.get("author") or {}).get("account")):
+                p.append("cross-check: firstReport's revision and author are the first report's")
     return p
 
 
 def crosscheck_eligible(rec, first_rec):
-    """Computed, never read from a stored flag: only a literal internal false, no recorded conflict, and an author
-    and operator distinct from the first report's make a cross-check eligible."""
+    """Computed, never stored: a literal internal false, no recorded conflict, and an author and operator distinct
+    from the first report's. Callers also require both records to be valid."""
     au, fa = (rec or {}).get("author") or {}, (first_rec or {}).get("author") or {}
     conf = (rec or {}).get("conflicts") or {}
     return (au.get("internal") is False
@@ -795,83 +1204,117 @@ def crosscheck_eligible(rec, first_rec):
             and _who(au.get("declaredOperator")) != _who(fa.get("declaredOperator")))
 
 
+def listed(cat, st, card):
+    """The records listed on a card: [(kind, entry, record or None, problems)], each validated as published."""
+    out, read = [], _reader(st)
+    a = (card or {}).get("activity") or {}
+    for kind, key in (("report", "reports"), ("cross-check", "crossChecks")):
+        for e in a.get(key) or []:
+            rec = _load_listed(read, e) if isinstance(e, dict) else None
+            pr = []
+            if not (isinstance(e, dict) and set(e) == {"path", "sha256", "grant", "published"} and _rel_record_path(e["path"], card["id"])
+                    and HEX64.match(str(e["sha256"])) and GRANT_ID.match(str(e["grant"])) and DATE.match(str(e["published"]))):
+                pr.append(f"a listed {kind} has exactly path, sha256, grant and published (author, position and eligibility "
+                          "are read from the record, never stored)")
+            elif rec is None:
+                pr.append(f"a listed {kind}'s bytes are missing, differ from its SHA-256, or are not a JSON object")
+            else:
+                if (rec.get("schema") == REPORT_SCHEMA) != (kind == "report"):
+                    pr.append(f"a listed {kind} is a record of that kind")
+                if rec.get("grant") != e["grant"]:
+                    pr.append(f"a listed {kind}'s grant differs from its record's")
+                pr += record_problems(rec, cat, st, lifecycle="published")
+            out.append((kind, e, rec, pr))
+    return out
+
+
+def _listing_problems(cat, st, card, a):
+    p, seen_paths, seen_grants = [], set(), set()
+    for kind, e, rec, pr in listed(cat, st, card):
+        key = e.get("path") if isinstance(e, dict) else None
+        if key in seen_paths:
+            p.append(f"{card['id']}: {key} is listed twice")
+        seen_paths.add(key)
+        gid = e.get("grant") if isinstance(e, dict) else None
+        if gid in seen_grants:
+            p.append(f"{card['id']}: grant {gid} has more than one listed record")
+        seen_grants.add(gid)
+        p += [f"{card['id']}: {kind} {key}: {x}" for x in pr]
+    return p
+
+
+def _unique_valid(cat, st, card):
+    seen, out = set(), []
+    for kind, e, rec, pr in listed(cat, st, card):
+        if pr or e.get("path") in seen:
+            continue
+        seen.add(e["path"])
+        out.append((kind, e, rec))
+    return out
+
+
+def listed_eligible(cat, st, card, rec):
+    fr = rec.get("firstReport") or {}
+    _, frec = first_report_of(cat, st, card["id"], fr.get("path"), fr.get("sha256"))
+    return bool(frec) and not record_problems(rec, cat, st, "published") and crosscheck_eligible(rec, frec)
+
+
 def batch_problems(manifest, cat, st, read=None):
-    """The weekly batch manifest before publication. `read(path)` returns a record's bytes (default: from the tree).
-    Returns (problems, eligibility): eligibility maps each published cross-check path to the computed answer."""
-    read = read or (lambda path: (ROOT / path).read_bytes())
+    """A weekly batch manifest before publication. Returns (problems, eligibility of each cross-check, computed)."""
+    st = copy_state(st)
+    if read is not None:
+        st["read"] = read
+    read = _reader(st)
     p, elig = [], {}
     if not isinstance(manifest, dict) or manifest.get("schema") != BATCH_SCHEMA or not isinstance(manifest.get("records"), list):
         return [f"batch: schema must be {BATCH_SCHEMA}, with a list of records"], elig
     if not (isinstance(manifest.get("week"), str) and DATE.match(manifest["week"])):
         p.append("batch: the manifest names its week (YYYY-MM-DD)")
+    if stop_state(st)[0] and manifest.get("cleanup") is not True:
+        p.append("batch: intake is stopped; only the one cleanup batch remains")
     entries = manifest["records"]
-    if len(entries) > LIMITS["queued"]:
-        p.append("batch: more than twenty records in one batch")
-    keys = {"path", "sha256", "submission", "authorLink", "task", "issueLabels", "disposition"}
-    m, loaded = mapping(st), {}
+    cap = ((st.get("activation") or {}).get("budget") or {}).get("recordsPerBatch", LIMITS["queued"])
+    if len(entries) > cap:
+        p.append(f"batch: more than {cap} records in one batch")
+    keys = {"path", "sha256", "submission", "authorLink", "task", "grant", "issueLabels", "disposition"}
+    m, paths, grants, ledger = mapping(st), set(), set(), {r.get("id"): r for r in records(st)}
     for i, e in enumerate(entries, 1):
         if isinstance(e, dict) and "eligible" in e:
             p.append(f"batch: entry {i}: eligibility is computed, never entered in the manifest")
-            e = {k: v for k, v in e.items() if k != "eligible"}
         if not (isinstance(e, dict) and set(e) == keys):
             p.append(f"batch: entry {i} has exactly {sorted(keys)}")
             continue
+        if e["path"] in paths or e["grant"] in grants:
+            p.append(f"batch: entry {i}: a record or grant appears twice")
+            continue
+        paths.add(e["path"])
+        grants.add(e["grant"])
         cid = (e["task"] or {}).get("id")
         if not _rel_record_path(e["path"], cid):
-            p.append(f"batch: entry {i}: the path is tasks/records/{cid}/<name>.json")
+            p.append(f"batch: entry {i}: the path is tasks/records/{cid}/<name>")
             continue
-        try:
-            raw = read(e["path"])
-        except OSError:
-            p.append(f"batch: entry {i}: {e['path']} is missing")
+        rec = _load_listed(read, e)
+        if rec is None:
+            p.append(f"batch: entry {i}: {e['path']} is missing, differs from its SHA-256, or is not JSON")
             continue
-        if _sha(raw) != e["sha256"]:
-            p.append(f"batch: entry {i}: the SHA-256 differs from the record's bytes")
-        try:
-            rec = json.loads(raw.decode("utf-8"))
-        except ValueError:
-            p.append(f"batch: entry {i}: the record is not JSON")
-            continue
-        loaded[(e["path"], e["sha256"])] = rec
-        if rec.get("task") != e["task"]:
-            p.append(f"batch: entry {i}: the manifest's task revision differs from the record's")
+        if rec.get("task") != e["task"] or rec.get("grant") != e["grant"]:
+            p.append(f"batch: entry {i}: the manifest's task revision and grant are the record's")
         labels = e["issueLabels"] if isinstance(e["issueLabels"], list) else []
         if TASK_LABEL not in labels or "step" in labels:
             p.append(f"batch: entry {i}: the task issue is labelled {TASK_LABEL}, never step")
         cm = COMMENT.match(str(e["submission"]))
-        if not cm or int(cm.group(1)) != m.get(cid, (None, None))[1]:
-            p.append(f"batch: entry {i}: the submission link is a comment on the card's own mapped task issue")
+        if not cm or int(cm.group(1)) != m.get(cid, (None, None))[1] or (ledger.get(e["grant"]) or {}).get("submission") != e["submission"]:
+            p.append(f"batch: entry {i}: the submission link is the one recorded on its grant, on the card's own task issue")
         if e["authorLink"] != f"https://github.com/{((rec.get('author') or {}).get('account') or '').lstrip('@')}":
             p.append(f"batch: entry {i}: the author link is the record's author account")
         if e["disposition"] not in ("publish", "reject"):
             p.append(f"batch: entry {i}: the disposition is publish or reject")
-    published = {}
-    for c in cat.get("cards") or []:
-        for r in (c.get("activity") or {}).get("reports") or []:
-            published[(r.get("path"), r.get("sha256"))] = None
-    for i, e in enumerate(entries, 1):
-        if not (isinstance(e, dict) and e.get("disposition") == "publish" and (e.get("path"), e.get("sha256")) in loaded):
-            continue
-        rec = loaded[(e["path"], e["sha256"])]
-        first = None
-        if rec.get("schema") == "qpcp-tasks/record/c-crosscheck/1":
-            fr = rec.get("firstReport") or {}
-            key = (fr.get("path"), fr.get("sha256"))
-            in_batch = any(x.get("disposition") == "publish" and (x.get("path"), x.get("sha256")) == key for x in entries
-                           if isinstance(x, dict))
-            if key in loaded and in_batch:
-                first = {"path": key[0], "sha256": key[1], "record": loaded[key]}
-            elif key in published:
-                try:
-                    raw = read(key[0])
-                    if _sha(raw) == key[1]:
-                        first = {"path": key[0], "sha256": key[1], "record": json.loads(raw.decode("utf-8"))}
-                except (OSError, ValueError):
-                    first = None
-        for x in record_problems(rec, cat, st, first):
-            p.append(f"batch: entry {i}: {x}")
-        if first is not None:
-            elig[e["path"]] = crosscheck_eligible(rec, first["record"])
+        elif e["disposition"] == "publish":
+            p += [f"batch: entry {i}: {x}" for x in record_problems(rec, cat, st, "submitted")]
+            if rec.get("schema") == XCHECK_SCHEMA:
+                fr = rec.get("firstReport") or {}
+                _, frec = first_report_of(cat, st, cid, fr.get("path"), fr.get("sha256"))
+                elig[e["path"]] = bool(frec) and not record_problems(rec, cat, st, "submitted") and crosscheck_eligible(rec, frec)
     return p, elig
 
 
@@ -897,17 +1340,25 @@ def counts(cat):
     return out
 
 
-def facts(c, read=None):
-    """The mechanical facts the board shows for a card, and nothing else. Eligibility is read from the record bytes."""
-    act = c.get("activity") or {}
-    xs = act.get("crossChecks") or []
-    pos = {k: sum(1 for x in xs if x.get("position") == k) for k in POSITIONS}
+def facts(c, cat=None, st=None):
+    """The mechanical facts the board shows for a card, and nothing else: the shared availability decision and its
+    reason, and counts of the listed records that are valid and distinct. Positions and eligibility are read from the
+    record bytes, never from a stored field."""
+    a = c.get("activity") or {}
+    if cat is None or not (a.get("reports") or a.get("crossChecks")) and a.get("activation", "not open") == "not open":
+        return {"activation": a.get("activation", "not open"), "reason": "", "reportsPublished": 0, "crossChecksReceived": 0,
+                "eligibleCrossChecks": 0, "reported": {k: 0 for k in POSITIONS}}
+    st = st if st is not None else load_state()
+    state, why = availability(cat, st, c["id"])
+    valid = _unique_valid(cat, st, c)
+    xs = [rec for kind, e, rec in valid if kind == "cross-check"]
     return {
-        "activation": act.get("activation", "not open"),
-        "reportsPublished": len(act.get("reports") or []),
+        "activation": state,
+        "reason": why,
+        "reportsPublished": sum(1 for kind, e, rec in valid if kind == "report"),
         "crossChecksReceived": len(xs),
-        "eligibleCrossChecks": sum(1 for x in xs if listed_eligible(x, act, read or read_tree)),
-        "reported": pos,
+        "eligibleCrossChecks": sum(1 for rec in xs if listed_eligible(cat, st, c, rec)),
+        "reported": {k: sum(1 for rec in xs if XPOSITION_FACT.get(rec.get("position")) == k) for k in POSITIONS},
     }
 
 
@@ -984,8 +1435,11 @@ def _question(c):
 
 
 def _fact_text(f, active=False):
-    s = {"not open": "not open" if active else "not open (draft; nothing activated)", "available": "available",
-         "claimed": "claimed"}[f["activation"]]
+    s = f["activation"]
+    if s == "not open" and not active:
+        s = "not open (draft; nothing activated)"
+    elif f.get("reason") and s != "available":
+        s += f" ({f['reason']})"
     parts = [s, f"reports published: {f['reportsPublished']}", f"cross-checks received: {f['crossChecksReceived']}"]
     if f["crossChecksReceived"]:
         parts[-1] += f" (eligible: {f['eligibleCrossChecks']})"
@@ -997,39 +1451,77 @@ def issue_url(n):
     return f"{REPO_URL}/issues/{int(n)}"
 
 
-def open_cards(cat, st):
-    """(card, issue number) for each card this activation opens, in rank order."""
+def batch_cards(cat, st):
+    """(card, issue number, state, reason) for each card in the adopted batch, in rank order."""
     by, m = {c["id"]: c for c in cat.get("cards") or []}, mapping(st)
-    return [(by[cid], m[cid][1]) for cid in opened_ids(cat, st)]
+    return [(by[cid], m[cid][1], *availability(cat, st, cid)) for cid in opened_ids(cat, st)]
+
+
+def open_cards(cat, st):
+    """(card, issue number) for each card that can be requested now: the shared decision says available."""
+    return [(c, n) for c, n, s, _ in batch_cards(cat, st) if s == "available"]
+
+
+def board_summary(cat, st):
+    """One line on the board's state, shared by every page: (short, sentence)."""
+    ph = phase(cat, st)
+    if ph == "inactive":
+        return "draft, not open", "No card is open."
+    batch = batch_cards(cat, st)
+    n = len(batch)
+    if ph in ("prepared", "pending"):
+        why = batch[0][3] if batch else "pending"
+        return (f"{n} cards prepared, not open",
+                f"{n} cards are prepared for a first batch, but none is open: {why}.")
+    stopped, why = stop_state(st)
+    if stopped:
+        return "intake stopped", f"No card can be requested: {why}."
+    k = len(open_cards(cat, st))
+    return (f"{k} of {n} cards open by manual reservation",
+            f"{k} of the {n} cards in the first batch can be requested now, each by a manual reservation; every other card is not offered.")
 
 
 def _open_section(cat, st):
-    act, opened = st["activation"], open_cards(cat, st)
+    act, batch = st["activation"], batch_cards(cat, st)
+    ph = phase(cat, st)
     items = "".join(
         f'<li><a href="#{_e(c["id"])}">{_e(c["id"])} r{_e(c["revision"])}</a> ({_e(c["source"]["volume"])}): {_e(c["title"])}; '
         f'stop {_e(c["stop"]["minutes"])} min; task issue <a href="{_e(issue_url(n))}">#{_e(n)}</a>; '
-        f'{_e(c["activity"]["activation"])}</li>' for c, n in opened)
+        f'<b>{_e(s)}</b>{": " + _e(why) if why and s != "available" else ""}</li>' for c, n, s, why in batch)
+    head = {"prepared": "Prepared, not open", "pending": "Prepared, not yet open"}.get(ph) or (
+        "Intake stopped" if stop_state(st)[0] else "Open by manual reservation")
     return [
         '  <section id="open-now" class="note">',
-        f'    <h2>Open by manual reservation ({len(opened)} cards; as of {_e(cat["asOf"])})</h2>',
+        f'    <h2>{head} ({_e(board_summary(cat, st)[0])}; as of {_e(act.get("snapshotAt"))})</h2>',
         f"    <ol>{items}</ol>",
         '    <p id="task-request">How to ask: comment on the card\'s own task issue using '
-        f'<a href="{_e(REQUEST_URL)}">the request template</a>. {_e(OWNER.capitalize())} grants each reservation by hand '
-        f'and records it in tasks/assignments.json; it expires after {LIMITS["reservationHours"]} hours unless a record is '
-        "submitted, and a submitted record holds the account and its known operator until it is published or a terminal "
-        "disposition is recorded. One assignment at a time for each account and each known operator; not while holding a "
-        "lane-A step claim. Task issues carry the label <span class=\"mono\">research-task</span>; the step bot does not "
-        "process them and <span class=\"mono\">/claim</span> does not apply.</p>",
+        f'<a href="{_e(REQUEST_URL)}">the request template</a>, only while the card above is shown as available. '
+        f'{_e(OWNER.capitalize())} grants each reservation by hand and records it in tasks/assignments.json; it lasts up to '
+        f'{LIMITS["reservationHours"]} hours unless a record is submitted, and a submitted record holds the account and its '
+        "known operator until it is published or a terminal disposition is recorded. One assignment at a time for each "
+        "account and each known operator; not while holding a lane-A step claim. These are manual checks of a snapshot: "
+        "the claims bot does not stop a task holder from claiming a step later. Task issues carry the label "
+        '<span class="mono">research-task</span>; the claims bot ignores them and <span class="mono">/claim</span> does not apply.</p>',
         "  </section>",
     ]
+
+
+def _title_note(cat, st):
+    ph = phase(cat, st)
+    if ph == "inactive":
+        return " (draft)"
+    if ph in ("prepared", "pending"):
+        return " (prepared; not open)"
+    return " (intake stopped)" if stop_state(st)[0] else ""
 
 
 def render(cat, state=None):
     st = state if state is not None else load_state()
     active = cat.get("activated") is True
+    ph = phase(cat, st)
     n = counts(cat)
     total = len(cat.get("cards") or [])
-    issue_of = {c["id"]: num for c, num in open_cards(cat, st)}
+    issue_of = {c["id"]: num for c, num, _, _ in batch_cards(cat, st)} if ph == "open" else {}
     rows = []
     for lane in ("C", "E", "D"):
         for state in STATES:
@@ -1043,7 +1535,7 @@ def render(cat, state=None):
             rows.append("    <tbody>")
             for c in cards:
                 src = c["source"]
-                f = facts(c, st.get("read"))
+                f = facts(c, cat, st)
                 state_cell = _e(c["state"]) + "<br>" + _e(_fact_text(f, active))
                 if c["id"] in issue_of:
                     state_cell += f'<br><a href="{_e(issue_url(issue_of[c["id"]]))}">task issue #{_e(issue_of[c["id"]])}</a>'
@@ -1070,16 +1562,17 @@ def render(cat, state=None):
         "<head>",
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>Research-task board{'' if active else ' (draft)'} · qpcp-proofs</title>",
+        f"<title>Research-task board{_title_note(cat, st)} · qpcp-proofs</title>",
         '<link rel="stylesheet" href="assets/site.css">',
         "</head>",
         "<body>",
         '<header id="site-header"></header>',
         '<main class="wrap">',
-        f"  <h1>Research-task board{'' if active else ' (draft)'}</h1>",
+        f"  <h1>Research-task board{_title_note(cat, st)}</h1>",
         f'  <p class="small sans" id="task-totals">Catalogue version {_e(cat["catalogueVersion"])}, policy <span class="mono">{_e(cat["policy"])}</span> ' + (
-            (f'(adopted {_e(st["activation"]["adopted"])}: <a href="{_e(st["activation"]["decision"])}">the dated decision</a>). '
-             if st["activation"].get("decision") else f'(adopted {_e(st["activation"]["adopted"])}). ')
+            (f'(adopted {_e(st["activation"]["adopted"])}: <a href="{_e(st["activation"]["opening"]["url"])}">the opening authority</a>, '
+             f'in effect from {_e(st["activation"]["opening"]["effectiveAt"])}). '
+             if ph in ("open", "pending") else f'(adoption proposed for {_e(st["activation"]["adopted"])}; not in force: no opening authority is recorded). ')
             if active else "(draft, not in force). ") +
         f"{total} cards: {_e(totals)}. {excluded} archive statements are excluded because a later volume withdraws, refutes or supersedes them. "
         "These are inventory and workload totals, not results.</p>",
@@ -1090,8 +1583,9 @@ def render(cat, state=None):
         '  <section id="task-standing" class="note">',
         f'    <p id="task-label"><b>{_e(cat["label"])}</b></p>',
         "    <ul>",
-        ("      <li>Open now, by manual reservation only: " + ", ".join(_e(c["id"]) for c, _ in open_cards(cat, st))
-         + '. Every other card on this page is not open. <a href="#task-request">How to ask</a>. '
+        (f"      <li id=\"task-availability\">{_e(board_summary(cat, st)[1])} "
+         + ("Can be requested now: " + ", ".join(_e(c["id"]) for c, _ in open_cards(cat, st)) + ". " if open_cards(cat, st) else "")
+         + 'Every other card on this page is not offered. <a href="#open-now">Each batch card\'s state and reason</a>. '
          "<span class=\"mono\">/claim</span> does not apply to these cards.</li>" if active else
          "      <li>Nothing on this page is open yet: no card is activated, no task issue exists and <span class=\"mono\">/claim</span> does not apply to these cards.</li>"),
         "      <li>A card is <b>ready</b> only when its locator and printed text were confirmed on the page; every other card is a <b>candidate</b> and is not offered.</li>",
@@ -1122,18 +1616,27 @@ INACTIVE_ENTRY = (
 
 
 def agents_entry(cat, st):
-    """The agents page's board entry, from the same state as the board page. Before activation: unchanged."""
+    """The agents page's board entry, from the shared availability decision. Before activation: unchanged."""
     if cat.get("activated") is not True:
         return INACTIVE_ENTRY
-    opened = open_cards(cat, st)
-    cards = ", ".join(f'<a href="tasks.html#{_e(c["id"])}">{_e(c["id"])}</a> (task issue #{_e(num)})' for c, num in opened)
+    short, sentence = board_summary(cat, st)
+    cards = "; ".join(f'<a href="tasks.html#{_e(c["id"])}">{_e(c["id"])}</a> (task issue #{_e(num)}): {_e(s)}'
+                      + (f" ({_e(why)})" if why and s != "available" else "") for c, num, s, why in batch_cards(cat, st))
+    ask = ('To ask for an available card, see <a href="tasks.html#task-request">how to ask</a>: a comment on the card\'s own '
+           "task issue, granted by hand by the maintainer. " if open_cards(cat, st) else "No card can be requested now. ")
     return (
-        f'    <li id="not-open-board"><b>The research-task board.</b> Only {len(opened)} of its cards are open, each by a '
-        f"manual reservation: {cards}. Every other card is not open. To ask for one, see "
-        '<a href="tasks.html#task-request">how to ask</a>: a comment on the card\'s own task issue, granted by hand by the '
-        'maintainer; <span class="mono">/claim</span> does not apply and the claims bot ignores task issues. Its page, '
-        f'<a href="tasks.html" id="task-board-link">the research-task board ({len(opened)} cards open by manual reservation)</a>, '
-        "shows every card.</li>\n")
+        f'    <li id="not-open-board"><b>The research-task board.</b> {_e(sentence)} The first batch: {cards}. {ask}'
+        '<span class="mono">/claim</span> does not apply and the claims bot ignores task issues. Its page, '
+        f'<a href="tasks.html" id="task-board-link">the research-task board ({_e(short)})</a>, shows every card.</li>\n')
+
+
+AGENTS_HEAD = re.compile(r'  <h2 id="not-open">[^<]*</h2>\n')
+INACTIVE_HEAD = '  <h2 id="not-open">Not open yet</h2>\n'
+
+
+def agents_head(cat, st):
+    """The heading over the board entry: it may say "not open" only when nothing can be requested."""
+    return INACTIVE_HEAD if not open_cards(cat, st) else '  <h2 id="not-open">Not open yet, or open only in part</h2>\n'
 
 
 RESEARCH_PAGE = ROOT / "docs" / "research.html"
@@ -1145,15 +1648,14 @@ INACTIVE_RESEARCH = (
 
 
 def research_entry(cat, st):
-    """The research page's paragraph about the board, from the board's state. Before activation: unchanged."""
+    """The research page's paragraph about the board, from the shared decision. Before activation: unchanged."""
     if cat.get("activated") is not True:
         return INACTIVE_RESEARCH
-    n = len(opened_ids(cat, st))
+    short, sentence = board_summary(cat, st)
     return (
-        f'  <p class="small sans" id="task-board-link">Separately: the <a href="tasks.html">research-task board ({n} cards open '
-        "by manual reservation)</a>\n"
-        f"    lists archive claims and questions catalogued as possible future tasks. Only {n} of its cards are open, each by\n"
-        "    a manual reservation; every other card is not open, and the board is outside every count.</p>\n")
+        f'  <p class="small sans" id="task-board-link">Separately: the <a href="tasks.html">research-task board ({_e(short)})</a>\n'
+        f"    lists archive claims and questions catalogued as possible future tasks. {_e(sentence)}\n"
+        "    The board is outside every count.</p>\n")
 
 
 def render_research(cat, st, page):
@@ -1164,10 +1666,40 @@ def render_research(cat, st, page):
 
 
 def render_agents(cat, st, page):
-    """docs/agents.html with its board entry replaced (the only part of that page this script writes)."""
-    if len(AGENTS_ENTRY.findall(page)) != 1:
-        raise ValueError("docs/agents.html must hold exactly one not-open-board entry")
+    """docs/agents.html with its board entry and the heading above it replaced (the only parts this script writes)."""
+    if len(AGENTS_ENTRY.findall(page)) != 1 or len(AGENTS_HEAD.findall(page)) != 1:
+        raise ValueError("docs/agents.html must hold exactly one not-open heading and one not-open-board entry")
+    page = AGENTS_HEAD.sub(lambda _: agents_head(cat, st), page, count=1)
     return AGENTS_ENTRY.sub(lambda _: agents_entry(cat, st), page, count=1)
+
+
+README_HEAD = re.compile(r"\A# Research tasks \([^\n]*\)\n")
+README_STATUS = re.compile(r"^\*\*Status of the cards\.\*\* [^\n]*$", re.M)
+INACTIVE_README_HEAD = "# Research tasks (draft package; nothing activated)\n"
+INACTIVE_README_STATUS = (
+    "**Status of the cards.** No card is open. No task issue exists, and `/claim` does not apply to these cards. "
+    "A reviewed change that completes `activation.json`, `issues.json` and the adoption text only prepares a batch; a card "
+    "can be requested only once the maintainer's dated opening authority is recorded in `activation.json` and in effect. "
+    "`scripts/task_board.py check` refuses any other way of opening a card, including flipping `activated` alone.")
+
+
+def readme_parts(cat, st):
+    """The README's title and its status paragraph, generated from the shared decision."""
+    if cat.get("activated") is not True:
+        return INACTIVE_README_HEAD, INACTIVE_README_STATUS
+    short, sentence = board_summary(cat, st)
+    return (f"# Research tasks ({short})\n",
+            f"**Status of the cards.** {sentence} Each card's state and its reason are on the board page; "
+            "`/claim` does not apply to these cards. `scripts/task_board.py check` refuses any state the shared "
+            "availability decision does not give.")
+
+
+def render_readme(cat, st, text):
+    if not README_HEAD.match(text) or len(README_STATUS.findall(text)) != 1:
+        raise ValueError("tasks/README.md must open with its generated title and hold one status paragraph")
+    head, status = readme_parts(cat, st)
+    text = README_HEAD.sub(lambda _: head, text, count=1)
+    return README_STATUS.sub(lambda _: status, text, count=1)
 
 
 SITE = "https://qpcpconjecture.github.io/qpcp-proofs/"
@@ -1180,18 +1712,27 @@ def issue_title(c):
 NOT_OPEN_HEAD = "**NOT OPEN: pending activation.**"
 
 
+def issue_head(c, cat, st):
+    """The issue text's heading, from the shared decision: open, or not open with its reason."""
+    rev = c["revision"]
+    state, why = availability(cat, st, c["id"])
+    if state == "not open":
+        return (f"{NOT_OPEN_HEAD} This issue is not open for work. It opens only when the maintainer's dated "
+                f"opening authority is recorded and in effect and `tasks/issues.json` on main maps this issue to {c['id']} "
+                f"revision {rev}. Until then, do not ask for a reservation here and do not start work.")
+    if state == "available":
+        return (f"**Open by manual reservation** under the opening authority of {st['activation']['adopted']}: "
+                f"`tasks/issues.json` on main maps this issue to {c['id']} revision {rev}. Ask before starting work.")
+    return (f"**NOT OPEN NOW: {state}.** {why[:1].upper() + why[1:]}. Do not ask for a reservation here and do not "
+            "start work; the board page shows the card's current state.")
+
+
 def issue_text(c, cat, st=None):
     """The task issue's text. Before activation (or for a card not opened) it is headed NOT open pending activation;
     the maintainer creates the issue with that text, and replaces the heading with the opened one at activation."""
     st = st if st is not None else load_state()
     src, rev = c["source"], c["revision"]
-    if c["id"] in opened_ids(cat, st):
-        head = (f"**Open by manual reservation** under the adoption of {st['activation']['adopted']}: "
-                f"`tasks/issues.json` on main maps this issue to {c['id']} revision {rev}. Ask before starting work.")
-    else:
-        head = (f"{NOT_OPEN_HEAD} This issue is not open for work. It opens only when the maintainer's dated "
-                f"activation decision is published and `tasks/issues.json` on main maps this issue to {c['id']} revision {rev}. "
-                "Until then, do not ask for a reservation here and do not start work.")
+    head = issue_head(c, cat, st)
     return "\n".join([
         f"# {issue_title(c)}",
         "",
@@ -1201,7 +1742,7 @@ def issue_text(c, cat, st=None):
         f"- **Source:** `{src['file']}` ({src['volume']}), {src['locator']}; {_pages(src)}.",
         f"- **Source SHA-256:** `{src['sha256']}`",
         f"- **Policy:** `{POLICY}`, {REPO_URL}/blob/main/tasks/policy/qpcp-tasks-1-archival.md, "
-        f"adopted by {REPO_URL}/blob/main/tasks/policy/qpcp-tasks-1-adoption.md (in force only from its dated decision).",
+        f"adopted by {REPO_URL}/blob/main/tasks/policy/qpcp-tasks-1-adoption.md (in force only once its dated opening authority is recorded and in effect).",
         f"- **Report template:** {REPO_URL}/blob/main/tasks/templates/c-report.json "
         f"(cross-check: {REPO_URL}/blob/main/tasks/templates/c-crosscheck.json).",
         f"- **Time stop:** {c['stop']['minutes']} minutes. {c['stop']['rule']}",
@@ -1236,12 +1777,18 @@ def main(argv):
         print("VALID" if not p else f"INVALID: {len(p)} problem(s)")
         return 0 if not p else 1
     if args in (["render"], ["render", "--write"]):
-        cat = load()
-        p = problems(cat)
+        cat, st = load(), load_state()
+        if args[-1] == "--write":
+            # The generated texts come first: they are part of the state the check reads.
+            act = st["activation"]
+            for f in (ADOPTION_FILE, REQUEST_FILE):
+                f.write_text(with_operating_text(f.read_text(encoding="utf-8"), act), encoding="utf-8")
+            README_FILE.write_text(render_readme(cat, st, README_FILE.read_text(encoding="utf-8")), encoding="utf-8")
+            st = load_state()
+        p = problems(cat, st)
         if p:
             print(f"refusing to render: {len(p)} problem(s); run `check`", file=sys.stderr)
             return 1
-        st = load_state()
         out = render(cat, st)
         if args[-1] == "--write":
             PAGE.write_text(out, encoding="utf-8")
@@ -1261,16 +1808,11 @@ def main(argv):
                 print(f"===== {name}\n{t}")
         return 0
     if len(args) == 3 and args[0] == "check-grant":
-        # check-grant <proposed assignment record.json> <lane-A step claimants.json: a complete list of accounts>
-        claimants = _read_json_arg(args[2])
-        p = grant_problems(_read_json_arg(args[1]), load(), load_state(), claimants if isinstance(claimants, list) else None)
-    elif len(args) in (2, 4) and args[0] == "check-record":
-        # check-record <record.json> [--first <first report path in tasks/records/...>]
-        first = None
-        if len(args) == 4 and args[2] == "--first":
-            raw = (ROOT / args[3]).read_bytes()
-            first = {"path": args[3], "sha256": _sha(raw), "record": json.loads(raw.decode("utf-8"))}
-        p = record_problems(_read_json_arg(args[1]), load(), load_state(), first)
+        # check-grant <proposed ledger row.json> <lane-A claims snapshot.json>
+        p = grant_problems(_read_json_arg(args[1]), load(), load_state(), _read_json_arg(args[2]))
+    elif len(args) == 2 and args[0] == "check-record":
+        # check-record <record.json>: a cross-check's first report is resolved from the card's own listing
+        p = record_problems(_read_json_arg(args[1]), load(), load_state(), "submitted")
     elif len(args) == 2 and args[0] == "check-batch":
         p, elig = batch_problems(_read_json_arg(args[1]), load(), load_state())
         for path, ok in sorted(elig.items()):
