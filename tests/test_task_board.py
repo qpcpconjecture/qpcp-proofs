@@ -724,7 +724,7 @@ check("8. refused: a reservation longer than 72 hours",
 check("8. refused: a card the activation does not open",
       has(gp(dict(grant(RANKED[1], "bob", st=st3), task=RANKED[5], issue=None), cat3, st3), "not open"))
 check("8. refused: no grant at all before activation",
-      has(tb.grant_problems(grant(RANKED[0], "bob", st=st3), BASE_CAT, BASE_ST, lane_a("2027-01-05T10:00:00Z")), "not open"))
+      has(tb.grant_problems(grant(RANKED[0], "bob", st=st3), BASE_CAT, BASE_ST, lane_a("2027-01-05T10:00:00Z")), "does not show the batch open"))
 check("8. refused: a first-report grant on a card whose first report is already published (the next is its cross-check)",
       has(gp(grant(RANKED[0], "bob", at="2027-01-11T10:00:00Z", until="2027-01-12T10:00:00Z", st=stD), catD, stD), "already published"))
 # R5: chronology, lifecycle and timeliness.
@@ -1034,10 +1034,65 @@ stO2["operators"]["sharedControl"] = [{"accounts": ["bob", "carol"], "recordedAt
 catO2, stO2 = sync(cat3, stO2)
 check("8. refused: a lane-A claim by an account recorded as sharing control",
       has(gp(grant(RANKED[1], "bob", "op-bob", st=stO2), catO2, stO2, ["carol"]), "lane-A claim"))
-stO3 = copy.deepcopy(stO)
-stO3["operators"]["accounts"]["alice"]["operator"] = "team-Y"
-catO3, stO3 = with_records(cat3, stO3, [grant(RANKED[0], "alice", "team-X", st=stO3)])
-check("8. caught: conflicting declared operators for one account across the file and the ledger", has(tb.problems(catO3, stO3), "conflicting declared operators"))
+catO3, stO3 = with_records(cat3, st3, [dict(grant(RANKED[0], "alice", "team-X", st=st3), disposition="withdrawn", dispositionAt="2027-01-05T12:00:00Z"),
+                                       grant(RANKED[1], "alice", "team-Y", at="2027-01-05T13:00:00Z", st=st3)])
+check("8. caught: two ledger rows declaring different operators for one account, with no maintained entry to settle it",
+      has(tb.problems(catO3, stO3), "conflicting declared operators"))
+
+# Before activation the maintainer may create the issues (NOT OPEN) and record their ids: nothing opens.
+pre = copy.deepcopy(BASE_ST)
+for i, e in enumerate(pre["issues"]["tasks"]):
+    e["issue"] = 90001 + i
+check("8. before activation, created issue ids may be recorded; every card stays not open and every issue text NOT OPEN",
+      tb.problems(BASE_CAT, pre) == [] and "Nothing on this page is open yet" in tb.render(BASE_CAT, pre)
+      and all(t.split("\n")[2].startswith(tb.NOT_OPEN_HEAD) for t in tb.issue_texts(BASE_CAT, pre).values()), tb.problems(BASE_CAT, pre)[:3])
+# Held: the maintainer's hold on one card, with its reason, everywhere.
+stHd = copy.deepcopy(st3)
+stHd["activation"]["holds"] = {RANKED[1]: "a source question is under review"}
+catHd, stHd = sync(cat3, stHd)
+pageHd = tb.render(catHd, stHd)
+check("8. a held card: valid; shown held with its reason on the board, the agents entry and its issue text; not offered; no grant",
+      tb.problems(catHd, stHd) == [] and card_of(catHd, RANKED[1])["activity"]["activation"] == "held"
+      and state_cells(pageHd)[RANKED[1]].startswith("held (held by the maintainer: a source question is under review)")
+      and "held (held by the maintainer: a source question is under review)" in tb.agents_entry(catHd, stHd)
+      and tb.issue_text(card_of(catHd, RANKED[1]), catHd, stHd).split("\n")[2].startswith("**NOT OPEN NOW: held.**")
+      and RANKED[1] not in [c["id"] for c, _ in tb.open_cards(catHd, stHd)]
+      and has(gp(grant(RANKED[1], "bob", st=stHd), catHd, stHd), "is held"), tb.problems(catHd, stHd)[:3])
+neg("a hold on a card outside the batch", lambda cat, st: st["activation"].update(holds={RANKED[5]: "x"}), "holds map an opened card")
+neg("a hold without its reason", lambda cat, st: st["activation"].update(holds={RANKED[0]: ""}), "holds map an opened card")
+# A grant needs a committed snapshot that already shows the batch open.
+check("8. refused: a grant after the effective instant while the committed snapshot still shows the batch pending",
+      has(gp(grant(RANKED[0], "bob", at="2027-01-05T10:00:00Z", st=stPe), catPe, stPe), "does not show the batch open"))
+# Lane-A claimants' operators: known from the snapshot or the relation, else the grant is held.
+check("8. held: a lane-A claimant whose operator is not known", has(gp(grant(RANKED[1], "bob", st=st3), cat3, st3, ["zed"]),
+                                                                     "operator of lane-A claimant zed is not known"))
+check("8. a lane-A claimant whose operator the snapshot records, and who shares nothing with the request, does not block",
+      gp(grant(RANKED[1], "bob", st=st3), cat3, st3, [{"account": "zed", "operator": "op-zed"}]) == [])
+check("8. refused: a lane-A claimant recorded in the snapshot with the request's operator",
+      has(gp(grant(RANKED[1], "bob", st=st3), cat3, st3, [{"account": "zed", "operator": "op-bob"}]), "lane-A claim"))
+stO4 = copy.deepcopy(stO3)
+stO4["operators"]["accounts"]["alice"] = {"operator": "team-Y", "recordedAt": "2027-01-05T13:30:00Z", "source": C.format(90002, 4)}
+catO4, stO4 = sync(catO3, stO4)
+check("8. an operator conflict is settled by the maintained entry in tasks/operators.json (the ledger keeps its rows)",
+      tb.problems(catO4, stO4) == [], tb.problems(catO4, stO4)[:3])
+catO5, stO5 = with_records(cat3, st3, [dict(grant(RANKED[0], "alice", "team-X", st=st3), disposition="withdrawn",
+                                            dispositionAt="2027-01-05T12:00:00Z")])
+check("8. held: a request whose operator differs from the one its earlier ledger row declared",
+      has(gp(grant(RANKED[1], "alice", "team-Y", at="2027-01-05T13:00:00Z", st=stO5), catO5, stO5), "hold:"))
+# The same record bytes under two paths are one record.
+raw_ = json.dumps(XREC, ensure_ascii=False, indent=1).encode()
+XPATH2 = f"tasks/records/{CARD0['id']}/crosscheck-copy.json"
+man, catB_, stB_ = batch_of(XREC)
+fs_ = dict(FILES, **{XPATH: raw_, XPATH2: raw_})
+stB_["read"] = lambda path: fs_[path]
+man["records"].append(dict(man["records"][0], path=XPATH2, grant="G-0003"))
+check("8. batch refused: the same record bytes under a second path", has(tb.batch_problems(man, catB_, stB_)[0], "appears twice"))
+catL2, stL2, cardL2 = listed_state(XREC, n=2)
+fs2 = dict(FILES, **{XPATH: raw_, XPATH2: raw_})
+stL2["read"] = lambda path: fs2[path]
+cardL2["activity"]["crossChecks"][1]["path"] = XPATH2
+check("8. caught: the same record bytes listed under two paths, counted once",
+      has(tb.problems(catL2, stL2), "same record bytes") and tb.facts(cardL2, catL2, stL2)["crossChecksReceived"] == 1)
 
 # ---------------------------------------------------------------------------------------------------------------
 # The reviewer's probes (review 207), one test each. Every one failed at a548fac; full_queue_new_grant already
@@ -1045,7 +1100,7 @@ check("8. caught: conflicting declared operators for one account across the file
 print("8. the reviewer's probes")
 c_, s_ = activated(3, opening=False)
 check("8. probe no_opening_decision: a prepared batch with no opening authority grants nothing and renders nothing open",
-      tb.problems(c_, s_) == [] and has(gp(grant(RANKED[0], "bob", st=s_), c_, s_), "pending authority")
+      tb.problems(c_, s_) == [] and has(gp(grant(RANKED[0], "bob", st=s_), c_, s_), "does not show the batch open")
       and "Open by manual reservation" not in tb.render(c_, s_) and tb.open_cards(c_, s_) == [])
 c_, s_ = activated(3)
 s_["policyBytes"] += b"changed"

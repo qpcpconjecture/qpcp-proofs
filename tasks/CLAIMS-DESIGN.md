@@ -51,7 +51,7 @@ Until then the maintainer may record assignments by hand on the task issue and r
 The hand record is `tasks/assignments.json`, one row per grant with a stable id. `python3 -I scripts/task_board.py check-grant` checks a proposed grant. It first validates the whole activation, catalogue, ledger, operator and policy state, and refuses on any existing problem. It then checks:
 - the one availability decision the pages also use: the card must be available, not pending its opening authority, stopped, held, claimed or spent;
 - a dated, complete read of the lane-A claims, made within the hour before the grant;
-- the account-to-operator relation in `tasks/operators.json` and the ledger: a claim by the account, its declared operator or an account sharing control refuses the grant, and a missing or conflicting operator holds it;
+- the account-to-operator relation in `tasks/operators.json` and the ledger: a claim by the account, its declared operator or an account sharing control refuses the grant; a missing or conflicting operator, the requester's or a lane-A claimant's, holds it;
 - room in the queue for every outstanding reservation and the new grant;
 - the whole state again, as it would be after the grant: at most one assignment per account or known operator, at most 10 reserved and 20 queued, the per-card budget and the chronology.
 

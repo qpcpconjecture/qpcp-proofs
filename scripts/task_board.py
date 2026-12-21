@@ -550,6 +550,16 @@ def operator_relation(st):
     return rel, groups
 
 
+def current_operators(st, account):
+    """The operator(s) on record for an account now: its maintained entry in tasks/operators.json, which settles any
+    earlier disagreement, or else every operator its ledger rows declared (more than one is an unresolved conflict)."""
+    entry = ((st.get("operators") or {}).get("accounts") or {})
+    for acc, e in entry.items():
+        if _who(acc) == _who(account) and isinstance(e, dict):
+            return {_who(e.get("operator"))}
+    return {_who(r.get("declaredOperator")) for r in records(st) if _who(r.get("holder")) == _who(account)}
+
+
 def control_group(st, account, operator):
     """The accounts known to share control with (account, operator): the account, every account declaring the same
     operator, and any recorded shared-control group containing one of them."""
@@ -575,9 +585,11 @@ def _operators_problems(st):
                 and _time(g.get("recordedAt")) and _text(g.get("note"))):
             p.append("operators: a shared-control group lists two or more accounts, when it was recorded and a note")
     rel, _ = operator_relation(st)
-    for acc, ops in sorted(rel.items(), key=lambda kv: str(kv[0])):
+    for acc, _ops in sorted(rel.items(), key=lambda kv: str(kv[0])):
+        ops = current_operators(st, acc)
         if len(ops) > 1:
-            p.append(f"operators: conflicting declared operators for account {acc}: {sorted(map(str, ops))} (hold until resolved)")
+            p.append(f"operators: conflicting declared operators for account {acc}: {sorted(map(str, ops))} (hold until the "
+                     "maintainer records the account's operator in tasks/operators.json)")
     return p
 
 
@@ -936,8 +948,13 @@ def grant_problems(new, cat, st, claims):
     if before:
         return [f"the current state is invalid, so nothing is granted: {x}" for x in before[:5]]
     if not (isinstance(claims, dict) and claims.get("complete") is True and _time(claims.get("readAt"))
-            and isinstance(claims.get("claimants"), list)):
+            and isinstance(claims.get("claimants"), list)
+            and all(isinstance(c, str) or (isinstance(c, dict) and set(c) <= {"account", "operator"} and _text(c.get("account")))
+                    for c in claims["claimants"])):
         return ["the lane-A step claims were not read completely (a dated, complete snapshot is required): no grant"]
+    if phase(cat, st) != "open":
+        return ["the committed snapshot does not show the batch open (prepared, or its opening authority not yet in effect "
+                "at the snapshot): publish the open state first, then grant"]
     if not (isinstance(new, dict) and set(new) == LEDGER_KEYS):
         return [f"a grant has exactly {sorted(LEDGER_KEYS)}"]
     p = []
@@ -957,20 +974,23 @@ def grant_problems(new, cat, st, claims):
     state, why = availability(cat, st, new["task"], g)
     if state != "available":
         p.append(f"{new['task']} is {state}: {why}" if why else f"{new['task']} is {state}")
-    rel, _ = operator_relation(st)
-    known = rel.get(_who(new["holder"]))
+    known = current_operators(st, new["holder"])
+    mine = _who(new["declaredOperator"])
     if not _text(new["declaredOperator"]):
         p.append("hold: the request does not declare its operator")
-    elif known and _who(new["declaredOperator"]) not in known:
-        p.append(f"hold: account {_who(new['holder'])} is recorded with operator {sorted(map(str, known))}, not "
-                 f"{_who(new['declaredOperator'])}; resolve before granting")
+    elif known and known != {mine}:
+        p.append(f"hold: account {_who(new['holder'])} is recorded with operator {sorted(map(str, known))}, not {mine}; "
+                 "resolve it in tasks/operators.json before granting")
     group = control_group(st, new["holder"], new["declaredOperator"])
     for c in claims["claimants"]:
-        cw = _who(c)
-        if cw in group or cw == _who(new["declaredOperator"]) or _who(new["declaredOperator"]) in (rel.get(cw) or set()) \
-                or _who(new["holder"]) in (rel.get(cw) or set()):
+        cw = _who(c if isinstance(c, str) else c["account"])
+        ops = {_who(c["operator"])} if isinstance(c, dict) and _text(c.get("operator")) else current_operators(st, cw)
+        if cw in group or cw == mine or mine in ops or _who(new["holder"]) in ops or any(control_group(st, cw, o) & group for o in ops):
             p.append(f"lane-A claim: {cw} holds a lane-A step claim and shares control with this request "
-                     "(the account itself or its known operator); holding both at once is not allowed")
+                     "(the account itself, its operator or a recorded shared control); holding both at once is not allowed")
+        elif not ops:
+            p.append(f"hold: the operator of lane-A claimant {cw} is not known (record it in the claims snapshot or "
+                     "tasks/operators.json): no grant until it is")
     held = [r for r in records(st) if r.get("disposition") in HOLDING]
     queued = sum(1 for r in held if r.get("disposition") == "awaiting publication")
     reserved = len(held) - queued
@@ -1229,12 +1249,16 @@ def listed(cat, st, card):
 
 
 def _listing_problems(cat, st, card, a):
-    p, seen_paths, seen_grants = [], set(), set()
+    p, seen_paths, seen_grants, seen_bytes = [], set(), set(), set()
     for kind, e, rec, pr in listed(cat, st, card):
         key = e.get("path") if isinstance(e, dict) else None
         if key in seen_paths:
             p.append(f"{card['id']}: {key} is listed twice")
         seen_paths.add(key)
+        sha = e.get("sha256") if isinstance(e, dict) else None
+        if sha in seen_bytes:
+            p.append(f"{card['id']}: the same record bytes ({str(sha)[:12]}…) are listed twice")
+        seen_bytes.add(sha)
         gid = e.get("grant") if isinstance(e, dict) else None
         if gid in seen_grants:
             p.append(f"{card['id']}: grant {gid} has more than one listed record")
@@ -1246,9 +1270,9 @@ def _listing_problems(cat, st, card, a):
 def _unique_valid(cat, st, card):
     seen, out = set(), []
     for kind, e, rec, pr in listed(cat, st, card):
-        if pr or e.get("path") in seen:
+        if pr or e.get("path") in seen or e.get("sha256") in seen or e.get("grant") in seen:
             continue
-        seen.add(e["path"])
+        seen |= {e["path"], e["sha256"], e["grant"]}
         out.append((kind, e, rec))
     return out
 
@@ -1284,10 +1308,10 @@ def batch_problems(manifest, cat, st, read=None):
         if not (isinstance(e, dict) and set(e) == keys):
             p.append(f"batch: entry {i} has exactly {sorted(keys)}")
             continue
-        if e["path"] in paths or e["grant"] in grants:
-            p.append(f"batch: entry {i}: a record or grant appears twice")
+        if e["path"] in paths or e["grant"] in grants or e["sha256"] in paths:
+            p.append(f"batch: entry {i}: a record (by path or bytes) or grant appears twice")
             continue
-        paths.add(e["path"])
+        paths |= {e["path"], e["sha256"]}
         grants.add(e["grant"])
         cid = (e["task"] or {}).get("id")
         if not _rel_record_path(e["path"], cid):

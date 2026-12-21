@@ -1,6 +1,6 @@
 {
  "schema": "qpcp-tasks/activation/2",
- "status": "prepared, nothing activated: a card can be requested only once the catalogue is activated in a reviewed change AND the maintainer's opening authority (its comment URL, author id, UTC instant, exact text digest and effective instant) is recorded in `opening` and in effect",
+ "status": "inactive draft, nothing activated. A reviewed change that activates the catalogue and fills in the batch only prepares it; a card can be requested only once the maintainer's opening authority (comment URL, author id, UTC instant, exact text digest and effective instant) is recorded in `opening` and in effect at the snapshot",
  "policy": "qpcp-tasks/1-archival",
  "policySha256": "b180aab80c8cc97af1f137bacfd63c84df6f83abe8cda125c50954153118b4a1",
  "adoptionText": "tasks/policy/qpcp-tasks-1-adoption.md",

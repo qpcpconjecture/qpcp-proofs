@@ -55,13 +55,15 @@ The adoption date is the date of that comment. The record is checked for form on
 ## 5. Before each grant
 
 The maintainer grants a reservation only after a complete, dated read, made within the hour before the grant, of:
-- the existing lane-A step claims;
+- the existing lane-A step claims, with each claimant's operator (from the claim, the claims snapshot or `tasks/operators.json`; a claimant whose operator is not known holds every grant until it is recorded);
 - the task assignments in `tasks/assignments.json`;
 - any known shared control;
 - the reservation and queue limits;
 - the budget, and whether intake is stopped.
 
 An incomplete or stale read means no grant. `python3 -I scripts/task_board.py check-grant` makes the mechanical part of this check. It first validates the whole activation, catalogue, ledger and policy state and refuses on any existing problem; it then applies the one availability decision the pages use (not open, pending authority, stopped, held, claimed, spent or available).
+
+**One grant at a time, in order:** read the claims and the ledger, run `check-grant` on that read, record the grant in `tasks/assignments.json` and reply on the issue; then read again before the next grant. Grants are made only from a committed snapshot that already shows the batch open.
 
 **These are manual checks of a snapshot.** Nothing watches the repository between checks. The claims bot does not stop a task holder from claiming a lane-A step later, so the request template asks the holder to release the reservation first, and the maintainer reads the claims again before each grant.
 
