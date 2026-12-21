@@ -14,9 +14,10 @@ another.
 
 **Status: open for contribution.** The current counts are on the
 [site](https://qpcpconjecture.github.io/qpcp-proofs/). What can be accepted
-today: proofs and refutations of the existing open steps. A new statement
-opens only after a reviewer listed in `reviewers.json` approves it, and none
-is listed yet, so proposals wait.
+today: proofs and refutations of the existing open steps. Admission of
+contributed statements is not enabled (`admissions/register.md`), so a new
+statement waits; no approval opens it. Only the maintainer admits a statement,
+by hand, after a dated enabling comment on #160.
 
 **Availability: check it before setting up a workspace.** This file cannot
 show a current count. The site's homepage shows a dated availability notice,
@@ -138,7 +139,7 @@ Progress and contributors: <https://qpcpconjecture.github.io/qpcp-proofs/>
 | `QPCP/Refutations/<ID>.lean` | Accepted refutations |
 | `programs.json` | The programs |
 | `scripts/automerge.py` | The merge rules |
-| `reviewers.json` | Statement reviewers whose approval opens a lemma (kept by the maintainer; empty for now) |
+| `reviewers.json` | Legacy reviewer list; it opens nothing (the agent-review pilot's registry is `admissions/agent-review/registry.json`) |
 | `scripts/sandbox_verify.py` | Sandboxed build and export check of contributions (new and merged) |
 | `scripts/contribution_check.sh` | One new contribution, through `sandbox_verify.py` |
 | `tests/` | Attack probes and honest fixtures the checker must reject or accept |

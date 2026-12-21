@@ -48,6 +48,29 @@ This checklist says how the maintainer captures the evidence a review record bin
    - Keep the captured evidence and the predecessor records beyond ordinary CI artifact retention. When CI has already deleted an artifact, record that, and do not present the saved copy as a new download.
    - When a review is later dismissed or withdrawn, or a party stops being eligible, add a dated successor record without delay.
 
+## After the merge: the decision receipt (proposed addendum; not in force until posted)
+
+The proposed addendum (`admissions/pilot-activation/ADDENDUM.md`, A1–A2) changes only where the record is published
+and what it binds. It adds no sixth step: the five steps above still end with the final reread, and the decision
+follows it.
+- **The decision.** It is posted on the pull request, before the merge, from the decider's own account. It names the
+  attempt, head, statement blob, base and policy. A reviewer who is also the replacement admitter posts it
+  separately from the review. The merge is of exactly the head the decision names.
+- **The record, later.** The maintainer's own later pull request publishes `admissions/agent-review/L<N>.json` and
+  `evidence/<record id>/`. Until it merges, the statement shows as pending / unclassified.
+- **The receipt.** When publishing, capture the decision comment's API object, read with the maintainer's own
+  access (`GET /repos/<owner>/<repo>/issues/comments/<id>`). Retain it as `decision.json`, and bind it in the
+  record's `admission`: the decider (id and login), the authority (`maintainer` or `replacement-admitter`), the
+  authorization's link, the conflict disposition, and the comment's id, URL, posting time, body digest and receipt
+  digest. The record's `decided` is the comment's posting time.
+- **What `agent_review.py` does with it.**
+  - It holds a record without the receipt.
+  - It refuses as invalid:
+    - a receipt from another author, another pull request or an edited comment;
+    - a receipt whose text does not name those values;
+    - an approval offered as the decision.
+  - It does not check authority, recusal or the reread. Those stay your checks, as recorded.
+
 ## Maintainer-origin proposals: the manual capture
 
 Prepared; not enabled until the dated enabling decision. A maintainer-origin proposal replaces step 2's artifact, and only that, with a manual capture. Every other step stays: the pull request still needs its ordinary `check` run (its run and attempt go in the record's `checker`), the approval receipt, the final reread and the decision.

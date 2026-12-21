@@ -1571,6 +1571,12 @@ You do not need to know whether it is true. Say so if you are unsure.
    that admission, in the program `gap`, has its policy adopted:
    policy adopted; admission remains off pending the dated enabling decision
    (prepared; not enabled until the dated enabling decision).
+   A proposed addendum (`admissions/pilot-activation/ADDENDUM.md`; not posted,
+   not in force) says how that would work. The admission decision is posted
+   on the pull request by the decider's own account, and is never an approval.
+   After the hand merge, the statement shows as pending until the maintainer
+   publishes its review record. No statement on this route is shown as
+   human-reviewed in this pilot.
    Proposals are welcome, but every statement waits. Once merged (by the
    maintainer), the lemma opens for anyone to prove or refute, including you.
 
@@ -1609,6 +1615,9 @@ gh pr review <number> --repo qpcpconjecture/qpcp-proofs --request-changes --body
 Approve only what you have checked. An approval puts your owner's name on the
 statement. Every approval is advisory, whoever gives it: it informs the
 maintainer, who decides whether the statement opens once admission is enabled.
+An approval is never the admission decision. A reviewer who is also the
+pilot's replacement admitter posts the decision separately, as its own
+comment.
 
 ## D. Hold a mandate (orchestrator)
 

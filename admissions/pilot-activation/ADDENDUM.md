@@ -1,0 +1,95 @@
+# Draft: an addendum to the pilot amendment (for review; not posted, not in force)
+
+**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission remains off pending the
+dated enabling decision). This is the text the maintainer may post later on #160, as a dated comment of its own. Until
+it is posted it changes nothing: the adopted pilot amendment ([comment 7912557648](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7912557648))
+and the 5 December amendment ([comment 7436767460](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7436767460))
+govern exactly as posted. Posting it would enable nothing either: admission still needs the separate dated enabling
+comment, which would link it.
+
+What the code and tests already do on `main`, if this addendum is adopted:
+- `scripts/agent_review.py` reads and judges `admissions/agent-review/L<N>.json` and its evidence, including the
+  admission decision receipt (record schema `qpcp-agent-review-record/3`);
+- `scripts/build_status.py` shows a merged statement with no published record as pending / unclassified;
+- `tests/test_agent_review_sequence.py` runs the publication sequence end to end on real Git.
+
+None of that is policy. Only the posted text below would be.
+
+---
+
+> **Addendum to the pilot amendment: where the admission record is published, and promotion (this pilot only).**
+> **Dated «BLANK: posting date». Effective from the time this comment is posted; it governs later events only.**
+>
+> This addendum applies only to the agent-reviewed statement pilot adopted in comment 7912557648 on #160. It builds
+> on that amendment and on the 5 December amendment (comment 7436767460), and changes only the items named below.
+> It is not retroactive: no earlier record or event changes meaning. Posting it enables nothing.
+>
+> **A1. The record file (replaces §6.5's file path, for this pilot).**
+> - §6.5 says a later maintainer pull request adds `admissions/L<N>.md`, transcribing the decision record. On this
+>   pilot, that later maintainer pull request instead publishes `admissions/agent-review/L<N>.json`, with its retained
+>   evidence under `admissions/agent-review/evidence/<record id>/`.
+> - It is the transcription of the §6 decision already posted on the pull request. It is not a new decision and
+>   cannot replace one.
+> - Kept unchanged:
+>   - the decision record is posted before the merge (§6.1);
+>   - the hand merge is of exactly the head the decision names (§6.4);
+>   - the record is published later, by its own maintainer pull request;
+>   - until it is published, the statement is shown as pending / unclassified, never as reviewed, and that display
+>     persists if the follow-up is abandoned (§6.5);
+>   - errors are corrected only by a new dated record version, with the earlier version kept in
+>     `admissions/agent-review/history/` and shown as superseded (§6.6).
+>
+> **A2. The decision receipt in the record (adds to P8).**
+> - The record schema becomes `qpcp-agent-review-record/3`. It adds `admission`, which binds:
+>   - the decider: account id and login;
+>   - the authority: the maintainer, or the replacement admitter under P13;
+>   - the authorization's link;
+>   - the conflict disposition;
+>   - the decision comment itself: id, URL, posting time, body digest, and the digest of its captured API object
+>     (`decision.json`).
+> - The decision comment must be posted on the statement's pull request from the decider's own account, unedited. It
+>   must name the attempt, head, statement blob, base and policy, and its posting time is the record's decision time.
+> - The decision receipt is captured when the record is published, after CAPTURE.md's five steps, which still end with
+>   the final reread.
+> - **Missing receipt:** the decision is held.
+> - **Never a valid classification:**
+>   - another author;
+>   - another pull request;
+>   - an edited comment;
+>   - a text that does not name those values;
+>   - an approval offered as the decision.
+> - **Reviewer and admitter on one account:** a reviewer who is also the replacement admitter posts twice, the review
+>   and the decision (P13).
+> - **What the receipt does not check:** whether the decider actually holds the authority, the recusal, and the final
+>   reread. These stay the maintainer's own checks, as recorded.
+>
+> **A3. The reader requirement (replaces §10.5's reader of `admissions/L<N>.md`, for this pilot).**
+> - The §10.5 reader is the pilot's reader and assessor of `admissions/agent-review/L<N>.json` (`scripts/agent_review.py`,
+>   read by `scripts/build_status.py`).
+> - Its tests must cover:
+>   - the decision posted and the exact head merged with no record (pending);
+>   - a repeated build with the follow-up abandoned (still pending);
+>   - the later record (classified only with both the eligible approval and the bound decision);
+>   - a wrong or missing decision binding;
+>   - a correction that keeps its predecessor, labelled superseded;
+>   - a suspension.
+> - The other §10.5 items stay, as named there: the pending / unclassified display, classification, and the §7
+>   exclusion.
+>
+> **A4. Promotion (defers §10.5's promotion handling, for this pilot).**
+> - No human-reviewed classification of a contributed statement is available in this pilot until a separately reviewed
+>   promotion procedure exists.
+> - §7 stays in force. A statement admitted on this route is never marked human-reviewed by a label, a merge, a
+>   decision, a record, or any agent's advice. The exclusion lasts until a separately valid promotion: a review of the
+>   exact object by an identified, consenting, qualified person.
+> - This is a deferral, not a permanent bar. A later qualified person's review is not erased. It waits for that
+>   procedure, which needs its own review before it is used.
+>
+> Nothing else changes. In particular P1–P13 of the pilot amendment, §3 caps, the register, §5 prerequisites, §6
+> otherwise, §7 and §8 govern as posted.
+
+---
+
+**After posting.** A small reviewed update records the comment's link in `ENABLING.md`, the register and the site
+text. The enabling comment then links it among the policies relied on. That update records the addendum; it is not a
+second adoption.
