@@ -426,6 +426,14 @@ jobs:
           BASE_SHA: ${{ github.event_name == 'merge_group' && needs.route.outputs.queue_base_sha || github.event.pull_request.base.sha }}
         run: scripts/ci_contribution.sh gate "$BASE_SHA"
 
+      # #160 §8 and §10.7: maintainer-added research and definition decision records are validated by the form
+      # checker on the records themselves. The whole proposed tree under research/ is enumerated (not the diff), so a
+      # multi-file pull request cannot route a record around it; every file is a supported record or a named legacy
+      # file, or this step fails, and with it this job and the required `check`. Form only: it admits nothing.
+      - name: Maintainer-added research and §8 decision records in the proposed tree (form check of their bytes)
+        if: needs.route.outputs.maintainer == 'true'
+        run: python3 -I scripts/research_records.py check
+
       - name: Install elan (pinned release, checksum verified)
         run: scripts/install_elan.sh
 
@@ -570,6 +578,9 @@ jobs:
       - name: Agent-review pilot (policy adopted, admission off) - registry, eligibility, bound review records, separate origin / review class / verdict
         run: python3 -I tests/test_agent_review.py
 
+      - name: Agent-review pilot - the publication sequence end to end (real Git, reader, assessor and feed; decision receipt; pending, correction, suspension; no promotion)
+        run: python3 -I tests/test_agent_review_sequence.py
+
       - name: Agent-review pilot - manual-capture boundary cases (default work root, execution details, staged bytes, regular-file mode)
         run: python3 -I tests/test_capture_boundaries.py
 
@@ -682,6 +693,9 @@ jobs:
 
       - name: The research-only route of check (#176, PR B)
         run: python3 -I tests/test_research_route.py
+
+      - name: Maintainer-added research and §8 decision records - schema, tree check, workflow wiring (#160 §10.7)
+        run: python3 -I tests/test_research_records.py
 
       - name: check on merge_group (one pull request per group on main's tip; numeric id from the base; the gate on base_sha..head_sha; nothing enabled)
         run: python3 -I tests/test_merge_group.py
