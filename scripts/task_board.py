@@ -422,12 +422,14 @@ def operating_text(act):
         f"{g('weeklyBatches')} weekly publication batches of at most {g('recordsPerBatch')} records each.",
         f"- **Curator time:** {OWNER} budgets {g('curatorMinutesPerWeek')} minutes a week for reading records and answers "
         f"a request within {g('responseDays')} days; a batch holds no more records than that time allows, whatever the "
-        "count cap.",
+        "count cap, and no new grant is made while that time or the response target cannot be met.",
         "- **What stops intake:** a stop the maintainer records; the last weekly batch above being published (the stop "
         "is then latched); or every opened card being spent. After a stop no grant is made.",
-        f"- **Reports still owed after the stop** (reserved or awaiting publication) are cleared by {OWNER}: published "
-        f"in at most one cleanup batch within {g('cleanupWeeks')} weeks of the stop, or recorded as lapsed or "
-        "withdrawn. Nothing owed is stranded, and the cleanup batch grants nothing new.",
+        f"- **Reports still owed after the stop** are settled by {OWNER} within {g('cleanupWeeks')} weeks of the stop, "
+        "in at most one cleanup batch that grants nothing new. A report submitted on time is either published, rejected "
+        "with its reason, or kept on a dated hold that names its owner and its next action; it is never recorded as "
+        "lapsed or withdrawn to clear the queue. A grant is recorded as lapsed only when its reservation ends with no "
+        "timely submission, and as withdrawn only when its holder withdraws it.",
     ])
 
 
@@ -558,6 +560,25 @@ def current_operators(st, account):
         if _who(acc) == _who(account) and isinstance(e, dict):
             return {_who(e.get("operator"))}
     return {_who(r.get("declaredOperator")) for r in records(st) if _who(r.get("holder")) == _who(account)}
+
+
+def _occupancy(st, row, at):
+    """The operators a grant occupies at instant `at`: the operator its row declared (its provenance, never rewritten),
+    and the account's operator in tasks/operators.json if that entry was recorded by `at`. A correction therefore never
+    releases capacity an outstanding grant holds; it adds the corrected operator to it."""
+    ops = {_who(row.get("declaredOperator"))}
+    for acc, e in ((st.get("operators") or {}).get("accounts") or {}).items():
+        if _who(acc) == _who(row.get("holder")) and isinstance(e, dict) and _time(e.get("recordedAt")) and e["recordedAt"] <= at:
+            ops.add(_who(e.get("operator")))
+    return ops
+
+
+def _shared_control(st, x, r, at):
+    """Whether the holders of two grants are recorded, by `at`, as sharing control."""
+    a, b = _who(x.get("holder")), _who(r.get("holder"))
+    return a != b and any(isinstance(g, dict) and _time(g.get("recordedAt")) and g["recordedAt"] <= at
+                          and {a, b} <= {_who(m) for m in g.get("accounts") or []}
+                          for g in (st.get("operators") or {}).get("sharedControl") or [])
 
 
 def control_group(st, account, operator):
@@ -918,8 +939,17 @@ def assignment_problems(cat, st):
                 p.append(f"{tag}: overlaps {x['id']} on the same card (one holder at a time)")
             if _who(x.get("holder")) == _who(r["holder"]):
                 p.append(f"assignments: a second assignment for account {_who(r['holder'])} while {x['id']} still holds it")
-            if _who(x.get("declaredOperator")) == _who(r["declaredOperator"]):
-                p.append(f"assignments: a second assignment for known operator {_who(r['declaredOperator'])} while {x['id']} still holds it")
+            shared = _occupancy(st, x, r["grantedAt"]) & _occupancy(st, r, r["grantedAt"])
+            if shared:
+                p.append(f"assignments: a second assignment for known operator {sorted(map(str, shared))[0]} while {x['id']} still holds it")
+            elif _end(x) is None and _end(r) is None and _time(snap):
+                late = (_occupancy(st, x, snap) & _occupancy(st, r, snap)) or _shared_control(st, x, r, snap)
+                if late:
+                    p.append(f"assignments: an operator correction or shared control recorded after {r['id']} was granted makes it "
+                             f"share control with live grant {x['id']}: hold both until the maintainer reconciles them")
+            if not shared and _shared_control(st, x, r, r["grantedAt"]):
+                p.append(f"assignments: {r['id']} was granted to an account recorded as sharing control with the holder of "
+                         f"live grant {x['id']}")
     held = [r for r in good if r["disposition"] in HOLDING]
     reserved = sum(1 for r in held if r["disposition"] == "reserved")
     queued = len(held) - reserved
@@ -1283,11 +1313,32 @@ def listed_eligible(cat, st, card, rec):
     return bool(frec) and not record_problems(rec, cat, st, "published") and crosscheck_eligible(rec, frec)
 
 
+def prerequisite_problems(cat, st):
+    """The common state any admission to the publication path needs, checked once before the command's own checks: the
+    whole catalogue, activation, ledger, operator and policy state valid (which includes a recorded opening authority
+    and the policy file's exact bytes), and the batch open at the snapshot. A pending batch (records awaiting
+    publication) is a valid state, so it passes. Not called from problems(): no recursion."""
+    p = [f"prerequisite: {x}" for x in problems(cat, st)]
+    if not p and phase(cat, st) != "open":
+        p.append("prerequisite: the committed snapshot does not show the batch open (no opening authority in effect)")
+    return p
+
+
+def admission_problems(rec, cat, st):
+    """A submitted record's admission to the publication path: the common prerequisites, then the record itself."""
+    pre = prerequisite_problems(cat, st)
+    return pre if pre else record_problems(rec, cat, st, "submitted")
+
+
 def batch_problems(manifest, cat, st, read=None):
-    """A weekly batch manifest before publication. Returns (problems, eligibility of each cross-check, computed)."""
+    """A weekly batch manifest before publication. Returns (problems, eligibility of each cross-check, computed). The
+    common prerequisites come first: on an invalid state no entry is admitted and nothing is eligible."""
     st = copy_state(st)
     if read is not None:
         st["read"] = read
+    pre = prerequisite_problems(cat, st)
+    if pre:
+        return pre, {}
     read = _reader(st)
     p, elig = [], {}
     if not isinstance(manifest, dict) or manifest.get("schema") != BATCH_SCHEMA or not isinstance(manifest.get("records"), list):
@@ -1836,7 +1887,7 @@ def main(argv):
         p = grant_problems(_read_json_arg(args[1]), load(), load_state(), _read_json_arg(args[2]))
     elif len(args) == 2 and args[0] == "check-record":
         # check-record <record.json>: a cross-check's first report is resolved from the card's own listing
-        p = record_problems(_read_json_arg(args[1]), load(), load_state(), "submitted")
+        p = admission_problems(_read_json_arg(args[1]), load(), load_state())
     elif len(args) == 2 and args[0] == "check-batch":
         p, elig = batch_problems(_read_json_arg(args[1]), load(), load_state())
         for path, ok in sorted(elig.items()):

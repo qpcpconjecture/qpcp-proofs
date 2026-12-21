@@ -32,9 +32,9 @@ These values are generated from `tasks/activation.json` by `python3 -I scripts/t
 - **No lane-A step claim at the same time** as a task assignment, for the account or its known operator.
 - **A reservation lasts up to 72 hours** from its grant, unless a record is submitted before it ends; the card's own time stop limits the work itself. Timeliness is judged by the submission's own time, not by when it is processed.
 - **Budget:** at most 2 grants for each opened card in this pilot, every grant counted (a lapsed or withdrawn grant too); a card whose grants are used is shown as spent. At most 4 weekly publication batches of at most 20 records each.
-- **Curator time:** the maintainer budgets 240 minutes a week for reading records and answers a request within 7 days; a batch holds no more records than that time allows, whatever the count cap.
+- **Curator time:** the maintainer budgets 240 minutes a week for reading records and answers a request within 7 days; a batch holds no more records than that time allows, whatever the count cap, and no new grant is made while that time or the response target cannot be met.
 - **What stops intake:** a stop the maintainer records; the last weekly batch above being published (the stop is then latched); or every opened card being spent. After a stop no grant is made.
-- **Reports still owed after the stop** (reserved or awaiting publication) are cleared by the maintainer: published in at most one cleanup batch within 2 weeks of the stop, or recorded as lapsed or withdrawn. Nothing owed is stranded, and the cleanup batch grants nothing new.
+- **Reports still owed after the stop** are settled by the maintainer within 2 weeks of the stop, in at most one cleanup batch that grants nothing new. A report submitted on time is either published, rejected with its reason, or kept on a dated hold that names its owner and its next action; it is never recorded as lapsed or withdrawn to clear the queue. A grant is recorded as lapsed only when its reservation ends with no timely submission, and as withdrawn only when its holder withdraws it.
 <!-- end of generated operating values -->
 
 A known operator is matched from `tasks/operators.json` and the declarations recorded in the ledger. The match is declared, not verified. A request whose operator conflicts with a recorded one, or that declares none, is held until the conflict is resolved.
@@ -51,6 +51,8 @@ A card can be requested only when `tasks/activation.json` also records the maint
 - the **effective** UTC instant, no earlier than the comment.
 
 The adoption date is the date of that comment. The record is checked for form only: the maintainer keeps the comment itself, and a check of this file is not an authenticated receipt.
+
+**After the merge.** The merged change still carries a snapshot taken before the authority took effect, so every page still says *prepared*. Publishing the open snapshot (`snapshotAt` at or after the effective instant, with the pages and issue texts regenerated) is a small, separately reviewed follow-up change. It is never a direct write to main, and a future time is never recorded as an observed snapshot. No grant is made before that follow-up is on main.
 
 ## 5. Before each grant
 

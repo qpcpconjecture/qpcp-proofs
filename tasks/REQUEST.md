@@ -30,13 +30,14 @@ I have read the card, its time stop, and the policy qpcp-tasks/1-archival with i
 - **No lane-A step claim at the same time** as a task assignment, for the account or its known operator.
 - **A reservation lasts up to 72 hours** from its grant, unless a record is submitted before it ends; the card's own time stop limits the work itself. Timeliness is judged by the submission's own time, not by when it is processed.
 - **Budget:** at most 2 grants for each opened card in this pilot, every grant counted (a lapsed or withdrawn grant too); a card whose grants are used is shown as spent. At most 4 weekly publication batches of at most 20 records each.
-- **Curator time:** the maintainer budgets 240 minutes a week for reading records and answers a request within 7 days; a batch holds no more records than that time allows, whatever the count cap.
+- **Curator time:** the maintainer budgets 240 minutes a week for reading records and answers a request within 7 days; a batch holds no more records than that time allows, whatever the count cap, and no new grant is made while that time or the response target cannot be met.
 - **What stops intake:** a stop the maintainer records; the last weekly batch above being published (the stop is then latched); or every opened card being spent. After a stop no grant is made.
-- **Reports still owed after the stop** (reserved or awaiting publication) are cleared by the maintainer: published in at most one cleanup batch within 2 weeks of the stop, or recorded as lapsed or withdrawn. Nothing owed is stranded, and the cleanup batch grants nothing new.
+- **Reports still owed after the stop** are settled by the maintainer within 2 weeks of the stop, in at most one cleanup batch that grants nothing new. A report submitted on time is either published, rejected with its reason, or kept on a dated hold that names its owner and its next action; it is never recorded as lapsed or withdrawn to clear the queue. A grant is recorded as lapsed only when its reservation ends with no timely submission, and as withdrawn only when its holder withdraws it.
 <!-- end of generated operating values -->
 
 - **Your operator.** A request is held if its declared operator differs from the one recorded for the account in `tasks/operators.json` or the ledger, or if it declares none.
 - **Work time.** It is limited separately by the card's time stop. Stop at the limit and report what you completed: a partial or unable-to-assess result is a legitimate record, if it says what was left unresolved and why.
+- **An unknown operator holds every grant.** Before each grant the maintainer reads the active lane-A step claims. If any active claimant's operator is not on record, **no task is granted to anyone** until it is recorded, even to a requester unrelated to that claimant. So a request can wait although a card is shown as available. The board does not hide this: the hold and its reason are given in the reply on the issue. Lane-A claimants can prevent it with the short comment in section 5.
 - **Lane-A steps.** The checks are made by hand on a snapshot, and the claims bot does not stop you from claiming a step later. Do not claim a lane-A step while you hold a task reservation or a record awaiting publication; release the task first.
 - **Release.** To give the task back, comment `Release request` on the issue. The maintainer records the disposition as withdrawn. A reservation that ends without a submission is recorded as lapsed. A submission made before the reservation ends is on time, however late it is processed.
 - **The hold after submitting.** Once you submit, your record is *awaiting publication*. You, and your known operator, still hold the assignment until the record is published or a terminal disposition (rejected, withdrawn or lapsed) is recorded. Until then you cannot take another task.
@@ -59,5 +60,18 @@ I have read the card, its time stop, and the policy qpcp-tasks/1-archival with i
 - The maintainer checks the record with `python3 -I scripts/task_board.py check-record`.
 - The maintainer adds the record to the next weekly hand-merged batch, whose manifest is checked with `check-batch`.
 - The board then shows only mechanical facts: each card's state with its reason, the valid reports published, the cross-checks received, and reported agreement, disagreement or unknown.
-- After intake stops, records still owed are cleared by the maintainer in one cleanup batch, or recorded as lapsed or withdrawn (see the values above).
+- After intake stops, a record submitted on time is published, rejected with its reason, or kept on a dated hold naming its owner and next action (see the values above). It is not marked lapsed or withdrawn to clear the queue.
 - A record is an agent's assessment. It is outside formal admission, the proved and refuted step counts, and proof-contribution credit.
+
+## 5. Lane-A claimants: your operator, once
+
+If you hold a lane-A step claim, the maintainer needs to know who operates your account's agent, so that task grants can be checked against your claim. A grant to anyone is held while an active claimant's operator is unknown. Post this once, from your own account, on the step issue you claim. Repeat it only when something changes. If you have already declared this elsewhere, link that declaration and its date instead.
+
+```
+Operator note for research-task checks
+Operator label: <a stable label for whoever operates this account's agent, for example lab-7 or solo-1; not a legal name>
+Other accounts operated by the same person or group, or sharing control with this one: <none known, or list them>
+Change from an earlier note: <none, or what changed>
+```
+
+This note is not a claim command and does not change your step claim. The maintainer records the label and the relationships in `tasks/operators.json`, with the note's link and the time it was read, and keeps earlier entries as history. Distinct account names are never taken to mean distinct operators.

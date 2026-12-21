@@ -478,7 +478,7 @@ check("8. the adoption text and REQUEST.md carry the operating values generated 
       and "At most 4 weekly publication batches" in gen and "up to 72 hours" in gen)
 check("8. the operating text says what stops intake and who clears reports still owed after the last batch",
       "What stops intake" in gen and "the last weekly batch above being published (the stop is then latched)" in gen
-      and "cleared by the maintainer" in gen and "one cleanup batch" in gen and "curatorMinutesPerWeek" not in gen
+      and "settled by the maintainer" in gen and "one cleanup batch" in gen and "curatorMinutesPerWeek" not in gen
       and "minutes a week" in gen)
 
 
@@ -1094,6 +1094,66 @@ cardL2["activity"]["crossChecks"][1]["path"] = XPATH2
 check("8. caught: the same record bytes listed under two paths, counted once",
       has(tb.problems(catL2, stL2), "same record bytes") and tb.facts(cardL2, catL2, stL2)["crossChecksReceived"] == 1)
 
+# Review 211: an operator correction never releases capacity an outstanding grant holds.
+catR, stR = with_records(*activated(3), [g1])
+stR["operators"]["accounts"]["alice"] = {"operator": "team-Y", "recordedAt": "2027-01-05T10:01:00Z", "source": C.format(90001, 9)}
+catR, stR = sync(catR, stR, "2027-01-05T10:02:00Z")
+gB = grant(RANKED[1], "bob", "team-Y", st=stR, at="2027-01-05T10:03:00Z", until="2027-01-08T10:03:00Z")
+check("8. probe 211 active_operator_rebinding: after alice's operator is corrected to team-Y while her grant is live, a grant "
+      "to bob under team-Y is refused, and the same ledger written by hand is invalid",
+      tb.problems(catR, stR) == [] and has(gp(gB, catR, stR), "second assignment for known operator team-y")
+      and has(tb.problems(*with_records(catR, stR, [g1, gB])), "second assignment for known operator team-y")
+      and tb.records(stR)[0]["declaredOperator"] == "op-alice", (tb.problems(catR, stR)[:2], gp(gB, catR, stR)[:2]))
+catR2, stR2 = with_records(*activated(3), [g1, grant(RANKED[1], "bob", "team-Y", st=st3, at="2027-01-05T10:03:00Z")])
+stR2["operators"]["accounts"]["alice"] = {"operator": "team-Y", "recordedAt": "2027-01-05T10:05:00Z", "source": C.format(90001, 9)}
+catR2, stR2 = sync(catR2, stR2, "2027-01-05T10:06:00Z")
+check("8. a correction recorded while two grants are live, putting them under one operator, holds the state until reconciled",
+      has(tb.problems(catR2, stR2), "hold both until the maintainer reconciles them"))
+rows_ = tb.records(stR2)
+rows_[1] = dict(rows_[1], disposition="withdrawn", dispositionAt="2027-01-05T10:07:00Z")
+stR3 = copy.deepcopy(stR2)
+stR3["assignments"]["records"] = rows_
+catR3, stR3 = sync(catR2, stR3, "2027-01-05T10:08:00Z")
+check("8. once one of the two grants ends (a withdrawal the holder made), the history is valid again; provenance is unchanged",
+      tb.problems(catR3, stR3) == [] and tb.records(stR3)[0]["declaredOperator"] == "op-alice", tb.problems(catR3, stR3)[:3])
+stR4 = copy.deepcopy(stA)
+stR4["operators"]["sharedControl"] = [{"accounts": ["alice", "bob"], "recordedAt": "2027-01-05T10:01:00Z", "note": "one lab"}]
+catR4, stR4 = sync(catA, stR4, "2027-01-05T10:02:00Z")
+check("8. refused: a grant to an account recorded as sharing control with a live holder",
+      has(gp(grant(RANKED[1], "bob", "op-bob", st=stR4, at="2027-01-05T10:03:00Z"), catR4, stR4), "sharing control"))
+
+# Review 211: the publication path (check-batch, check-record) requires valid common state first.
+def _no_authority(c, s):
+    s["activation"]["opening"] = None
+
+
+def _policy_changed(c, s):
+    s["policyBytes"] = s["policyBytes"] + b" "
+
+
+def _bad_ledger(c, s):
+    s["assignments"]["records"][0]["dispositionAt"] = "2027-01-04T00:00:00Z"
+
+
+man0, catV, stV = batch_of(XREC)
+check("8. a legitimate pending batch (records awaiting publication) still passes the prerequisites",
+      tb.prerequisite_problems(catV, stV) == [] and tb.batch_problems(man0, catV, stV)[0] == []
+      and tb.admission_problems(XREC, catV, stV) == [])
+for desc, mut, words in (("no opening authority", _no_authority, "prerequisite: "),
+                         ("a policy file that differs from the adopted bytes", _policy_changed, "exact bytes"),
+                         ("an invalid ledger", _bad_ledger, "prerequisite: assignments")):
+    m_, c_, s_ = batch_of(XREC)
+    mut(c_, s_)
+    bp_, el_ = tb.batch_problems(m_, c_, s_)
+    check(f"8. check-batch refused at its boundary: {desc}; nothing is eligible", has(bp_, words) and el_ == {}, (bp_[:2], el_))
+    ap_ = tb.admission_problems(XREC, c_, s_)
+    check(f"8. check-record refused at its boundary: {desc}", has(ap_, words), ap_[:2])
+m_, c_, s_ = batch_of(XREC)
+_no_authority(c_, s_)
+c_, s_ = sync(c_, s_)
+check("8. probe 211 batch_without_authority: even with every stored state recomputed, a batch without opening authority is refused",
+      has(tb.batch_problems(m_, c_, s_)[0], "prerequisite") and tb.batch_problems(m_, c_, s_)[1] == {})
+
 # ---------------------------------------------------------------------------------------------------------------
 # The reviewer's probes (review 207), one test each. Every one failed at a548fac; full_queue_new_grant already
 # passed there and stays as a regression guard.
@@ -1163,7 +1223,8 @@ check("8. probe duplicate_crosscheck: a cross-check listed twice is refused and 
 man, c_, s_ = batch_of(XREC)
 man["records"] *= 2
 check("8. probe duplicate_batch: a batch listing one record twice is refused", has(tb.batch_problems(man, c_, s_)[0], "appears twice"))
-man, c_, s_ = batch_of(XREC, files={REPORT_PATH: REPORT_BYTES})
+x_ = dict(XREC, artifacts=[{"path": f"tasks/records/{CARD0['id']}/crosscheck-notes.txt", "sha256": "a" * 64}])
+man, c_, s_ = batch_of(x_)
 bp_, el_ = tb.batch_problems(man, c_, s_)
 check("8. probe unretained_artifact: a claimed artifact whose bytes are not retained is refused, and not eligible",
       has(bp_, "not retained") and el_ == {XPATH: False}, (bp_[:2], el_))
@@ -1223,6 +1284,21 @@ check("8. the request template: how to ask, who grants, up to 72 hours, release,
       and "expires 72 hours" not in req)
 check("8. the request block is not read as a claim command by the claims bot", tri.command({"body": block}) == ""
       and not block.lstrip().startswith(tri.COMMANDS))
+note = req.split("```\n", 4)[3]
+check("8. the lane-A operator note: own-account, a stable label and account relationships, no legal name, inert for the claims bot",
+      note.startswith("Operator note for research-task checks") and "Operator label:" in note and "not a legal name" in note
+      and "sharing control" in note and tri.command({"body": note}) == "" and not note.lstrip().startswith(tri.COMMANDS)
+      and "from your own account" in req)
+check("8. the request text states the availability cost of an unknown lane-A operator plainly",
+      "If any active claimant's operator is not on record, **no task is granted to anyone**" in req
+      and "even to a requester unrelated to that claimant" in req)
+check("8. cleanup wording: a timely report is published, rejected with its reason, or held with a dated owner and next action; "
+      "never marked lapsed or withdrawn to clear the queue",
+      "rejected with its reason, or kept on a dated hold that names its owner and its next action" in gen
+      and "never recorded as lapsed or withdrawn to clear the queue" in gen
+      and "or recorded as lapsed or withdrawn. Nothing owed" not in gen + req and "cleared by the maintainer in one cleanup batch, or" not in req)
+check("8. the adoption text: publishing the open snapshot after the merge is a small reviewed follow-up, never a direct write to main",
+      "separately reviewed follow-up change. It is never a direct write to main" in ST["adoptionText"])
 check("8. CLAIMS-DESIGN: the hold until publication or a terminal disposition; manual snapshot checks; the sequential cross-check",
       "lasts until the report is published or a terminal disposition is recorded" in claims
       and "manual checks of a snapshot" in claims and "does not stop a task holder from later claiming" in claims
