@@ -1164,6 +1164,23 @@ check("8. the adoption text states the complete-group rule and the declared-only
       "**Operators and shared control are declared, not verified.**" in ST["adoptionText"]
       and "whatever order the records are in" in ST["adoptionText"] and "never rewritten" in ST["adoptionText"])
 
+# The opening-comment draft (not posted): it names what the validator requires of the authority's text.
+DRAFT = (ROOT / "tasks" / "policy" / "opening-comment-DRAFT.txt").read_text(encoding="utf-8")
+comment = DRAFT.split("----- comment text begins -----\n", 1)[1].split("----- comment text ends -----", 1)[0]
+m_ = tb.mapping(ST)
+opened3 = [r["task"] for r in ST["activation"]["ranked"][:tb.MIN_BATCH]]
+check("8. the opening-comment draft is marked as a draft, and names the policy, its bytes and every ranked card with its issue",
+      DRAFT.startswith("DRAFT, NOT POSTED.") and tb.POLICY in comment and tb._sha(ST["policyBytes"]) in comment
+      and all(f"{t} r{m_[t][0]} issue #{m_[t][1]}" in comment.replace(", issue", " issue") for t in m_)
+      and all(f"{t} r{m_[t][0]} (#{m_[t][1]})" in comment for t in opened3))
+filled = comment.replace("[BLANK: the 40-character head commit the reviewer clears]", "0" * 40).replace(
+    "[BLANK: the effective UTC instant, at or after this comment]", "2027-01-05T09:00:00Z")
+need = [tb.POLICY] + [f"{t} r{m_[t][0]}" for t in opened3] + [f"#{m_[t][1]}" for t in opened3]
+check("8. once its two blanks are filled, the draft's text meets the validator's requirement for the opened batch",
+      "[BLANK" not in filled and all(w in filled for w in need)
+      and "#348" in comment and "never a direct" in comment and "240 curator minutes" in comment
+      and "declared, not verified" in comment)
+
 # Review 211: the publication path (check-batch, check-record) requires valid common state first.
 def _no_authority(c, s):
     s["activation"]["opening"] = None

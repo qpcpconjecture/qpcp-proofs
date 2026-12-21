@@ -1,0 +1,72 @@
+DRAFT, NOT POSTED. The maintainer's intended opening comment for the first lane-C research-task batch.
+
+This file is a draft for review. It is not an opening authority, it opens nothing and it grants nothing. Only the
+maintainer posts the real comment, from their own account, after the reviewer has cleared the package and this
+wording. Everything between the two marker lines below is the comment text. Every [BLANK: ...] is a value that
+exists only once an event has happened; the notes after the comment say how each one is filled in.
+
+----- comment text begins -----
+Opening authority for research tasks, policy qpcp-tasks/1-archival
+
+I adopt policy qpcp-tasks/1-archival, the file tasks/policy/qpcp-tasks-1-archival.md with SHA-256
+b180aab80c8cc97af1f137bacfd63c84df6f83abe8cda125c50954153118b4a1, through the adoption text
+tasks/policy/qpcp-tasks-1-adoption.md, for lane C only, as prepared in pull request #348 and reviewed at head
+[BLANK: the 40-character head commit the reviewer clears].
+
+The eight ranked task cards and their issues, with the catalogue tasks/catalogue.json as at that head (SHA-256
+3e005e78b37c94cd66ba0f433e31231a6c119ba424dc89527491f1b469e867e4):
+1. C-XXXIX-01 r1, issue #349
+2. C-CN-01 r1, issue #350
+3. C-XVII-01 r1, issue #351
+4. C-XIX-01 r1, issue #352
+5. C-XLV-01 r1, issue #353
+6. C-XI-01 r1, issue #354
+7. C-XXII-01 r3, issue #355
+8. C-XXXVII-01 r1, issue #356
+
+This authority opens the first three, C-XXXIX-01 r1 (#349), C-CN-01 r1 (#350) and C-XVII-01 r1 (#351). The other
+five stay not open, and their issues keep saying so.
+
+Effect. This authority takes effect at [BLANK: the effective UTC instant, at or after this comment], and in no case
+before the package of #348, as reviewed at the head above, is on main. The only changes allowed on top of that head
+are the mechanical recording of this comment (its link, author id, time, exact text and digest, and this effective
+instant), the adoption date and the opened batch filled in from it, and the pages and issue texts regenerated from
+them. Merging the package does not by itself open anything: before any grant, an open snapshot, observed at or
+after the effective instant and after the merge, is published in a separate, small, reviewed change, never a direct
+write to main. No grant is made before that change is on main.
+
+Operating values (section 3 of the adoption text, generated from tasks/activation.json): at most two grants for each
+opened card, every grant counted; reservations of up to 72 hours; at most four weekly publication batches of at most
+twenty records each; 240 curator minutes a week; a response to each request within 7 days; reports still owed after
+the stop settled within 2 weeks in at most one cleanup batch that grants nothing new.
+
+Responsibility. I own the grants, the weekly batches, the decision to stop and the cleanup of reports still owed,
+as sections 3, 5, 6 and 8 of the adoption text set out. A report submitted on time is published, rejected with its
+reason, or kept on a dated hold naming its owner and next action.
+
+Operators are declared, not verified. Each grant relies on the operator its requester declares, on
+tasks/operators.json and on the lane-A claimants' declarations, read as section 5 of the adoption text describes. I
+do not verify identities, and distinct account names are not taken to mean distinct operators.
+----- comment text ends -----
+
+How the blanks are filled, without a circular reference
+
+1. The reviewed head. The reviewer clears one exact head of #348. That commit cannot name itself, so its id goes
+   into the comment text, which is written only after the clearance. The comment is not committed before it is
+   posted, so its text never has to contain the commit that records it.
+2. The effective instant. The maintainer chooses it when posting, at or after the comment's own time. It is written
+   into the comment text before posting, so the text, and therefore its digest, is final once posted. If the
+   package is merged later than that instant, the condition above still holds: the open snapshot must be observed
+   after the merge, and grants wait for that snapshot.
+3. The comment's link, numeric author id and posting time, the SHA-256 of its exact text, and the adoption date
+   (the date of the posting time, UTC) exist only after posting. They are recorded in tasks/activation.json
+   (opening and adopted), together with the opened batch of three, in one small change on top of the reviewed head.
+   That change alters nothing else apart from the regenerated pages and issue texts, so the receipt refers to the
+   comment, and the comment refers to the reviewed head, never to the commit that records it.
+4. The open snapshot time is observed after the merge and recorded only in the separate follow-up change. It is
+   never predicted.
+
+Where to post. The validator accepts a link of the form
+https://github.com/qpcpconjecture/qpcp-proofs/issues/<number>#issuecomment-<id>. A comment on #348 has that form
+when its number is written in the issues path, which GitHub resolves to the same comment. A comment on a task issue
+has it directly.

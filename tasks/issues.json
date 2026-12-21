@@ -1,16 +1,16 @@
 {
  "schema": "qpcp-tasks/issues/1",
- "about": "The trusted mapping from a task (id and revision) to its numeric issue. Only this file, on main, decides which issue is which task; an issue title or body is display only, and an issue missing from this file is not a task issue. The ids are blank until the maintainer creates the issues; only the cards the dated decision opens get one.",
+ "about": "The trusted mapping from a task (id and revision) to its numeric issue. Only this file, on main, decides which issue is which task; an issue title or body is display only, and an issue missing from this file is not a task issue. The eight issues were created on 2026-12-21 (UTC) with the generated NOT OPEN texts and the label research-task, never step. Recording an id here opens nothing, grants nothing and authorizes no work: a card opens only under a dated opening authority in effect at a committed snapshot.",
  "repository": "qpcpconjecture/qpcp-proofs",
  "label": "research-task",
  "tasks": [
-  {"task": "C-XXXIX-01", "revision": 1, "issue": null},
-  {"task": "C-CN-01", "revision": 1, "issue": null},
-  {"task": "C-XVII-01", "revision": 1, "issue": null},
-  {"task": "C-XIX-01", "revision": 1, "issue": null},
-  {"task": "C-XLV-01", "revision": 1, "issue": null},
-  {"task": "C-XI-01", "revision": 1, "issue": null},
-  {"task": "C-XXII-01", "revision": 3, "issue": null},
-  {"task": "C-XXXVII-01", "revision": 1, "issue": null}
+  {"task": "C-XXXIX-01", "revision": 1, "issue": 349},
+  {"task": "C-CN-01", "revision": 1, "issue": 350},
+  {"task": "C-XVII-01", "revision": 1, "issue": 351},
+  {"task": "C-XIX-01", "revision": 1, "issue": 352},
+  {"task": "C-XLV-01", "revision": 1, "issue": 353},
+  {"task": "C-XI-01", "revision": 1, "issue": 354},
+  {"task": "C-XXII-01", "revision": 3, "issue": 355},
+  {"task": "C-XXXVII-01", "revision": 1, "issue": 356}
  ]
 }
