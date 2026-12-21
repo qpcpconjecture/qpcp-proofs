@@ -811,10 +811,9 @@ def activation_problems(cat, st):
                 p.append(f"issues: {e.get('task')}: issue #{num} is a step issue; a task issue is never a step issue")
     if len(numbers) != len(set(numbers)):
         p.append("issues: two tasks map to one issue")
+    # Every ranked card may have its issue recorded (the eight were created NOT OPEN before any opening). An id opens
+    # nothing: a ranked card outside the opened batch keeps the not-open state and text below, whatever its mapping.
     m = mapping(st)
-    for e in entries:
-        if e.get("issue") is not None and e.get("task") not in ids and active:
-            p.append(f"issues: {e['task']}: an issue id for a card this activation does not open")
     # Each card's stored state is the shared availability decision at the snapshot.
     for c in cat.get("cards") or []:
         if not isinstance(c, dict):

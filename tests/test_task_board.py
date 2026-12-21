@@ -597,7 +597,15 @@ neg("an open card whose activity names another issue than the mapping",
 neg("a card outside the opened prefix marked available with an issue",
     lambda cat, st: card_of(cat, RANKED[3]).update(activity={"activation": "available", "issue": 90004, "reports": [], "crossChecks": []}),
     "does not open stays not open")
-neg("an issue id for a card this activation does not open", lambda cat, st: st["issues"]["tasks"][3].update(issue=90004), "does not open")
+cat3m, st3m = copy.deepcopy(cat3), copy.deepcopy(st3)
+for i_, e_ in enumerate(st3m["issues"]["tasks"]):
+    e_["issue"] = e_["issue"] or 90001 + i_
+cat3m, st3m = sync(cat3m, st3m)
+check("8. an activation may keep the issue ids of ranked cards it does not open; those cards and their texts stay not open",
+      tb.problems(cat3m, st3m) == [] and all(card_of(cat3m, t)["activity"] == tb.DRAFT_ACTIVITY for t in RANKED[3:])
+      and all(tb.availability(cat3m, st3m, t)[0] == "not open" for t in RANKED[3:])
+      and all(tb.issue_text(card_of(cat3m, t), cat3m, st3m).split("\n")[2].startswith(tb.NOT_OPEN_HEAD) for t in RANKED[3:]),
+      tb.problems(cat3m, st3m)[:3])
 neg("a mapping at another revision than the card",
     lambda cat, st: st["issues"]["tasks"][0].update(revision=BY[RANKED[0]]["revision"] + 1), "mapped at revision")
 neg("a ranked entry at another revision than the card", lambda cat, st: st["activation"]["ranked"][0].update(revision=9), "ranked at revision")
