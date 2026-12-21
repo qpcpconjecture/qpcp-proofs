@@ -214,8 +214,21 @@ jobs = re.split(r"\n  (?=[a-z-]+:\n)", WORKFLOW)
 pr_job = next((j for j in jobs if j.startswith("pull-request:")), "")
 check("3. the step is in the `pull request` job", step is not None and step.group(0) in pr_job)
 body = step.group(2) if step else ""
-check("3. the step runs on the maintainer route and only there (its condition)",
-      "if: needs.route.outputs.maintainer == 'true'" in body, body)
+route_job = next((j for j in jobs if j.startswith("route:")), "")
+declared = re.search(r"\n    outputs:\n((?:      [^\n]*\n)+)", route_job)
+check("3. `maintainer` is a declared output of the route job, and the pull request job needs that job",
+      declared is not None and re.search(r"^      maintainer: \$\{\{ steps\.who\.outputs\.maintainer \}\}$", declared.group(1), re.M)
+      and "\n    needs: route\n" in pr_job, declared and declared.group(1))
+attack = next((j for j in jobs if j.startswith("attack-tests:")), "")
+m_cond = re.search(r"\n    if: (needs\.route\.outputs\.maintainer == 'true')\n", attack)
+step_if = re.search(r"^        if: (.+)$", body, re.M)
+check("3. the step's condition is the maintainer route's own: character-identical to the attack-tests job's, which the "
+      "required check expects to succeed on that route",
+      m_cond is not None and step_if is not None and step_if.group(1) == m_cond.group(1), (step_if and step_if.group(1)))
+check("3. the contributor gate in the same job is the complementary condition",
+      "if: needs.route.outputs.maintainer != 'true'\n" in pr_job)
+check("3. the step uses the job's checkout (the merge tree at the repository root): no working-directory or other checkout",
+      "working-directory" not in pr_job and pr_job.count("actions/checkout@") == 1)
 check("3. no skip or masking: no continue-on-error, no `|| true`, no other condition",
       "continue-on-error" not in body and "|| true" not in body and body.count("if:") == 1, body)
 check("3. the required `check` needs the `pull request` job to succeed on the maintainer route",

@@ -57,7 +57,10 @@ None of that is policy. Only the posted text below would be.
 >   - another pull request;
 >   - an edited comment;
 >   - a text that does not name those values;
->   - an approval offered as the decision.
+>   - an approval offered as the decision;
+>   - the proposer's account as decider;
+>   - the reviewer's account deciding as the maintainer;
+>   - a maintainer-origin attempt decided under the maintainer's authority (P13: recusal).
 > - **Reviewer and admitter on one account:** a reviewer who is also the replacement admitter posts twice, the review
 >   and the decision (P13).
 > - **What the receipt does not check:** whether the decider actually holds the authority, the recusal, and the final

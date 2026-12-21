@@ -36,16 +36,22 @@ draft cannot be used.
 > - §10.1 the 5 December amendment, posted: «BLANK: link»
 > - §10.2 the register, merged and current, H1–H4 resolved: «BLANK: link»
 > - §10.3 the selected program: «BLANK: link»
-> - §10.4 truthful public text, including the guide: `README.md`, `CONTRIBUTING.md`, `JOIN.md`, `CAPTURE.md` and
->   the site, at the commit above
+> - §10.4 truthful public text, including the guide: [`README.md`](../../README.md),
+>   [`CONTRIBUTING.md`](../../CONTRIBUTING.md), [`JOIN.md`](../../JOIN.md), [`CAPTURE.md`](../../CAPTURE.md) and the
+>   site. «BLANK: the same links at the enabling commit»
 > - §10.5 L admission handling, with tests, as the addendum (A1–A4) states it: the record at
->   `admissions/agent-review/L<N>.json` with its evidence and decision receipt, read by `scripts/agent_review.py`
->   and `scripts/build_status.py`; tested by `tests/test_agent_review.py` and, end to end on real Git, by
->   `tests/test_agent_review_sequence.py`; no human-reviewed classification in this pilot (A4)
+>   `admissions/agent-review/L<N>.json` with its evidence and decision receipt, read by
+>   [`scripts/agent_review.py`](../../scripts/agent_review.py) and [`scripts/build_status.py`](../../scripts/build_status.py);
+>   tested by [`tests/test_agent_review.py`](../../tests/test_agent_review.py) and, end to end on real Git, by
+>   [`tests/test_agent_review_sequence.py`](../../tests/test_agent_review_sequence.py); no human-reviewed
+>   classification in this pilot (A4). «BLANK: the same links at the enabling commit»
 > - §10.6 the complete-rendering procedure: «BLANK: link»
-> - §10.7 the form checker on maintainer-added records: `scripts/research_records.py check`, a step of the required
->   `check` on the maintainer route that checks the bytes of every record under `research/` (the four legacy
->   Markdown files are named, not converted); tested by `tests/test_research_records.py`
+> - §10.7 the form checker on maintainer-added records: [`scripts/research_records.py`](../../scripts/research_records.py)
+>   `check`, a step of the required `check` on the maintainer route
+>   ([`.github/workflows/check.yml`](../../.github/workflows/check.yml)) that checks the bytes of every record under
+>   `research/` (the four legacy Markdown files are named, not converted); tested by
+>   [`tests/test_research_records.py`](../../tests/test_research_records.py). «BLANK: the same links at the enabling
+>   commit»
 > - §10.8 resource limits: V is built (the witness check of P4). Its limits are the sandboxed verifier's per-step
 >   limits (`LIMITS` in [`scripts/sandbox_verify.py`](../../scripts/sandbox_verify.py), applied by
 >   [`scripts/limit_exec.py`](../../scripts/limit_exec.py)), described in

@@ -68,7 +68,9 @@ follows it.
   - It refuses as invalid:
     - a receipt from another author, another pull request or an edited comment;
     - a receipt whose text does not name those values;
-    - an approval offered as the decision.
+    - an approval offered as the decision;
+    - the proposer's account as decider, or the reviewer's account deciding as the maintainer;
+    - a maintainer-origin attempt decided under the maintainer's authority (P13).
   - It does not check authority, recusal or the reread. Those stay your checks, as recorded.
 
 ## Maintainer-origin proposals: the manual capture

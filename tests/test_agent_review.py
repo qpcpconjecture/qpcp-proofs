@@ -42,7 +42,8 @@ fixture world in which the good record is `valid`; every case changes one thing.
  12. The admission decision receipt (record schema /3; the proposed addendum, ADDENDUM.md): a record binds the
      decider's own separate post on the pull request. Without the receipt it is held. Another author, pull request,
      comment or posting instant, an edited comment, a text that does not name the attempt, head, blob, base and
-     policy, the proposer as decider, or an approval offered as the decision, is invalid. A reviewer who is also the
+     policy, the proposer as decider, the reviewer deciding as the maintainer, or an approval offered as the
+     decision, is invalid. A reviewer who is also the
      replacement admitter is valid with two posts.
 """
 import copy
@@ -1363,6 +1364,9 @@ for desc, kw, needle in (
     check(f"12. probe: {desc}: invalid", st == "invalid" and needle in " ".join(pb), (st, pb))
 st, pb = assess(*redecide(GOOD, EV, decider=9000101, login="example-proposer-9000101"), ACT)
 check("12. the proposer's own account as decider: invalid", st == "invalid" and "proposer" in " ".join(pb), (st, pb))
+st, pb = assess(*redecide(GOOD, EV, decider=GOOD["reviewer"]["githubId"], login="example-reviewer"), ACT)
+check("12. the reviewer's own account deciding under the maintainer's authority: invalid (a contradictory binding)",
+      st == "invalid" and "cannot decide as the maintainer" in " ".join(pb), (st, pb))
 st, pb = mc_assess(*redecide(*mc_world()[:2], authority="maintainer"))
 check("12. a maintainer-origin attempt decided under the maintainer's authority: invalid (recusal, P13)",
       st == "invalid" and "replacement admitter" in " ".join(pb), (st, pb))

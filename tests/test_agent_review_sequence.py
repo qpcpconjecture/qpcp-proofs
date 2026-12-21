@@ -12,7 +12,8 @@ The sequence (the proposed addendum, admissions/pilot-activation/ADDENDUM.md; no
   2. Another build, much later, with the follow-up never published (abandoned): still pending.
   3. The later maintainer commit publishes the record and its retained evidence: agent-reviewed, only with both the
      eligible approval and the decider's separate, bound decision. Without the decision receipt: held.
-  4. A wrong or missing decision binding, or the approval offered as the decision: never a valid classification.
+  4. A wrong or missing decision binding, or the approval offered as the decision, and a bound decision without an
+     eligible retained approval: never a valid classification.
   5. A correction keeps its predecessor in the history folder; the current classification is the successor's and
      links the earlier record, labelled superseded. A suspension then stops the display and links its predecessor.
   6. A `human-reviewed` label, the merge itself and an unsupported promotion input grant no human-review status.
@@ -30,6 +31,10 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tests"))
+import hermetic_git  # noqa: E402
+
+hermetic_git.isolate("qpcp-ar-sequence-")
 spec = importlib.util.spec_from_file_location("build_status", ROOT / "scripts" / "build_status.py")
 bs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bs)
@@ -274,6 +279,21 @@ try:
         row, count = build(rw)
         check(f"4. {desc}: invalid, no valid classification, no credit",
               row and row["reviewState"] == "invalid" and no_credit(row, count), row and (row["reviewState"], row["reviewProblems"]))
+
+    # 4. The decision is present and bound, but the approval is not eligible, or not retained.
+    for desc, change in (("an approval from an account not in the registry",
+                          lambda rec, ev: ({**rec, "reviewer": {"githubId": 9000444, "login": "example-unregistered"},
+                                            "review": {**rec["review"], "receiptSha256": sha(json.dumps({**json.loads(ev["approval.json"]), "user": {"id": 9000444, "login": "example-unregistered"}}).encode())}},
+                                           dict(ev, **{"approval.json": json.dumps({**json.loads(ev["approval.json"]), "user": {"id": 9000444, "login": "example-unregistered"}}).encode()}))),
+                         ("no retained approval", lambda rec, ev: (rec, dict(ev, **{"approval.json": None})))):
+        rw, bw, hw = base_repo()
+        repos.append(rw)
+        recw, evw = change(*record_and_evidence(rw, bw, hw))
+        publish(rw, recw, evw)
+        row, count = build(rw)
+        check(f"4. the bound decision with {desc}: no valid classification, no credit",
+              row and row["reviewState"] in ("invalid", "held") and no_credit(row, count),
+              row and (row["reviewState"], row["reviewProblems"]))
 
     # 5. A correction keeps its predecessor; then a suspension.
     print("5. correction and suspension")

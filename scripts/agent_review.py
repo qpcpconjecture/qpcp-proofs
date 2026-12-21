@@ -762,7 +762,9 @@ def decision_problems(rec, ev):
             (body is not None and all(x in body for x in (rec["attempt"], rec["head"], rec["statement"]["blob"],
                                                             rec["base"], rec["policyVersion"])),
              "the decision text does not name the record's attempt, head, statement blob, base and policy"),
-            (ad["decider"]["githubId"] != rec["proposer"]["githubId"], "the proposer's account cannot decide its own attempt")):
+            (ad["decider"]["githubId"] != rec["proposer"]["githubId"], "the proposer's account cannot decide its own attempt"),
+            (ad["authority"] != "maintainer" or ad["decider"]["githubId"] != rec["reviewer"]["githubId"],
+             "the reviewer's account cannot decide as the maintainer: a reviewer decides only as the replacement admitter")):
         if not ok:
             bad.append(why)
     return [], bad
