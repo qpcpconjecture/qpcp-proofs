@@ -42,8 +42,8 @@ manifest docs/volumes/batch-xvii-xlix-manifest.json, the tracked PDFs and the pa
      and no local home path; the project's public organization and repository may be linked.
  11. Continuation 50: the tracked file is the source bytes (SHA-256, size, 405 pages), bound by its own file record in
      the supplement scheme (digest, pages, bytes) that names the first manifest's and the XLII record's SHA-256, its
-     decision and the policy, and the base commit; both earlier records are unchanged. Its block comes first, above the
-     table, with its exact label, the standing words (unreviewed, no specialist review, no Lean proof status, no
+     decision and the policy, and the base commit; both earlier records are unchanged. Its block comes directly beneath
+     Continuation 51's, above the table, with its exact label, the standing words (unreviewed, no specialist review, no Lean proof status, no
      credit), its own sentence that the conjecture remains unresolved with the PDF page, the Part F wording
      (presented as internally reviewed; outside scrutiny invited) and no endorsement or replacement wording; its
      decision is recorded: a full UTC instant, the maintainer (no name), the exact-file decision, its provenance,
@@ -54,7 +54,9 @@ manifest docs/volumes/batch-xvii-xlix-manifest.json, the tracked PDFs and the pa
      after the page heading and before the Continuation 50 block, which follows directly beneath it, with its exact
      label from its title page, the standing words, the internal-review wording quoted with its PDF page, its own
      sentence that ordinary Quantum PCP remains unresolved with the PDF page, page 10 mentioned only by the agreed
-     sentence, and no endorsement, replacement or resolution wording; its decision follows the third decision: a full
+     sentence, the overlap disclosure for S116 (PDF pages 57-58: the equal-weight case of its bound, with what is not
+     established) and none of "no near-proof" for all five open steps, and no endorsement, replacement or resolution
+     wording; its decision follows the third decision: a full
      UTC instant, the maintainer (no name), the exact-file decision, its provenance, the screening baseline and what
      screening cannot establish, the new inventory; it shows the file's and the record's SHA-256.
  12. The single table: one table, after the Continuation 51 and 50 blocks and before the Volumes I–VII part; rows I to XLIX
@@ -115,6 +117,11 @@ C51_LABEL = ("Continuation 51, 21 December 2026: Shared verification and the lim
 C51_OWN = "The manuscript’s own words (PDF page 3): “Ordinary Quantum PCP remains unresolved.”"
 C51_INTERNAL = "Internal agent review is reported: the manuscript says “All verification here is internal.” (PDF page 4)."
 C51_FORMULATION = "The manuscript reports an equivalent formulation (PDF page 10); it is unreviewed."
+C51_S116 = ("For S116, the positive-operator walk estimate, PDF page 58 states, with a short argument, the case of S116’s "
+            "bound in which every step has the same weight b: the bound (1 − b)(1 − (1 − ρ)b)<sup>r−1</sup> for walks on the "
+            "graph of PDF page 57. S116 as stated, with a separate weight for each step and any symmetric regular "
+            "transition matrix, is not printed there, and the screen did not establish whether that argument extends to "
+            "it. S116’s own source, Volumes VII, Theorem 13.1, already prints a proof.")
 EXCLUDED_NOTE = ("says, on its PDF page 16: “Continuations 10 and 14 are excluded as evidence.” This note records that "
                  "statement; it changes nothing about this row.")
 XLII_RECORD_DIGEST = "80fdcb954b9ffa3e5b807104322471c4884f5cafa40b6701f5223eeddc6b4e79"
@@ -650,13 +657,19 @@ def c51_problems(page, record_bytes):
         out.append("Continuation 51: the label is not exactly the agreed label")
     for needle in (*C50_STANDING, C51_OWN, C51_INTERNAL, f'<a href="volumes/{C51[0]}">',
                    f'<span class="mono" id="continuation-51-sha256">{C51[4]}</span>', "remain published as they are",
-                   "against the five steps open at main c1ff9dc (S116–S120)", 'href="#continuation-51-decision"'):
+                   "against the five steps open at main c1ff9dc (S116–S120), found no complete proof of any of them.",
+                   f'<span id="continuation-51-s116">{C51_S116}</span>',
+                   "For S117–S120 it located no complete proof and no near-proof.",
+                   "The manuscript is unreviewed and is not a verified Lean contribution.",
+                   'href="#continuation-51-decision"'):
         if norm(needle) not in flat:
             out.append(f"Continuation 51 block lacks: {needle[:60]}")
     text = norm(re.sub(r"<[^>]+>", " ", block))
     if text.count(C51_FORMULATION) > 1 or re.search(r"formulation|reformulat|Theorem 4|equivalen|page 10\b",
                                                      text.replace(C51_FORMULATION, ""), re.I):
         out.append("Continuation 51: page 10 is mentioned other than once by the agreed sentence")
+    if re.search(r"found no complete proof and no near-proof of any", flat):
+        out.append("Continuation 51: the overlap bullet says no near-proof of any open step, despite the S116 finding")
     for bad in (r"\breplaces?\b", r"supersede[sd]?\b", r"\bendorse[sd]?\b", r"\bQMA-(?:complete|hard)",
                 r"\bis (?:a )?(?:correct|valid|complete)\b", r"(?:proves|establishes|settles|resolves) (?:ordinary )?Quantum PCP",
                 r"\bequivalence (?:is|was|has been) (?:proved|shown|established)", r"\bnew result|\bbreakthrough"):
@@ -809,6 +822,13 @@ for label, mutated in (
                                                           "Theorem 4 shows the conjecture is equivalent to a scoring problem.", 1)),
         ("page 10 mentioned again", page.replace('<li id="continuation-51-ledger">',
                                                  '<li>See PDF page 10 for its main theorem.</li><li id="continuation-51-ledger">', 1)),
+        ("the S116 disclosure dropped", re.sub(r'<span id="continuation-51-s116">.*?</span>', "", page, count=1, flags=re.S)),
+        ("the S116 disclosure shortened", page.replace(C51_S116, C51_S116.split(" S116 as stated")[0], 1)),
+        ("the S116 limit dropped", page.replace("and the screen did not establish whether that argument extends to it. ", "", 1)),
+        ("the unscoped no-near-proof wording", page.replace("found no complete proof of any of them.",
+                                                           "found no complete proof and no near-proof of any of them.", 1)),
+        ("the unreviewed label dropped from the overlap", page.replace(
+            "The manuscript is unreviewed and is not a verified Lean contribution. ", "", 1)),
         ("an endorsement added", page.replace('<li id="continuation-51-ledger">',
                                               '<li>This site endorses its Part B.</li><li id="continuation-51-ledger">', 1)),
         ("a resolution claim added", page.replace('<li id="continuation-51-ledger">',
