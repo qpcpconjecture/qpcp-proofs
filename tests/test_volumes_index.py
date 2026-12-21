@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """The single table of Volumes I–XLIX at the top of the Research volumes page (docs/volumes.html), which replaced the
-index list and the separate batch page, and the consolidated report after Continuation 49 above it.
+index list and the separate batch page, and above it Continuation 51 with the consolidated report after Continuation 49
+directly beneath it.
 
-  1. There is exactly one table (<table id="volumes-table">), after the page heading and the Continuation 50 block
+  1. There is exactly one table (<table id="volumes-table">), after the page heading and the Continuation 51 and 50 blocks
      and before the Volumes I–VII part and every older volume section. There is no separate index list.
   2. It lists exactly the published PDFs: the set of docs/volumes/*.pdf that Git tracks equals the files the table
-     links plus Continuation 50, which is linked above it; each table file has one row, in the order I, VIII, IX, XI,
+     links plus Continuations 51 and 50, which are linked above it; each table file has one row, in the order I, VIII, IX, XI,
      XII, XIII, XV, XVI for the older files, followed by the archive batch's files (tests/test_volumes_batch.py
      checks those rows, their hashes and the numeric order I to XLIX).
   3. Every link resolves: each PDF link to a tracked file; each older row's section link to an id on this page (the
@@ -45,6 +46,8 @@ VOLUMES = (
 BATCH_FILES = [f["file"] for name in ("batch-xvii-xlix-manifest.json", "batch-xvii-xlix-supplement-xlii.json")
                for f in json.loads((ROOT / "docs" / "volumes" / name).read_text())["files"]]
 C50 = "qpcp_continuation_50-consolidated.pdf"
+C51 = "qpcp_continuation_51.pdf"
+ABOVE = {C50, C51}
 MARKER = ", working draft"
 MARKED = {"quantum_pcp_continuation_XV_recovered_working.pdf"}
 CLAIM_WORDS = re.compile(r"prov|verif|review|overlap|credit|step|lean|check|endors|unresolved|refut|near|partial|"
@@ -86,8 +89,9 @@ def table_checks(page, tracked):
     table = tables[0]
     at = page.index(table)
     first_section = min((page.index(f'<h2 id="{v[3]}"') for v in VOLUMES if f'<h2 id="{v[3]}"' in page), default=len(page))
-    out.append(("1. it comes after the heading and the Continuation 50 block, before the I–VII download and every section",
-                page.index("<h1>") < page.find('<h2 id="continuation-50">') < at
+    out.append(("1. it comes after the heading and the Continuation 51 and 50 blocks, in that order, before the I–VII "
+                "download and every section",
+                page.index("<h1>") < page.find('<h2 id="continuation-51">') < page.find('<h2 id="continuation-50">') < at
                 < page.index('<p><a href="volumes/quantum_pcp_research_volumes_I_VII') and at < first_section, at))
     rows = ROW.findall(table)
     n_older = len(re.findall(r'<tr id="vol-\d+" data-file=', table))
@@ -95,9 +99,10 @@ def table_checks(page, tracked):
                 len(rows) == n_older == len(VOLUMES), (len(rows), n_older)))
     batch_linked = re.findall(r'<tr id="batch-[^"]+" data-file="[^"]+">.*?<a href="volumes/([^"]+)">PDF</a>', table, re.S)
     linked = [r[3] for r in rows] + batch_linked
-    out.append(("2. the table links exactly the tracked PDFs except Continuation 50, which is linked above it, one row each",
-                set(linked) == tracked - {C50} and len(linked) == len(set(linked)) and C50 in tracked
-                and f'<a href="volumes/{C50}">' in page[:at], (sorted(set(tracked) ^ set(linked)), len(linked))))
+    out.append(("2. the table links exactly the tracked PDFs except Continuations 51 and 50, which are linked above it, "
+                "one row each",
+                set(linked) == tracked - ABOVE and len(linked) == len(set(linked)) and ABOVE <= tracked
+                and all(f'<a href="volumes/{f}">' in page[:at] for f in ABOVE), (sorted(set(tracked) ^ set(linked)), len(linked))))
     out.append(("2. older rows in the order I, VIII, IX, XI, XII, XIII, XV, XVI, with those titles, before the batch's files",
                 [(r[1], r[0]) for r in rows] == [(v[0], v[1]) for v in VOLUMES] and sorted(batch_linked) == sorted(BATCH_FILES)
                 and table.rfind('<tr id="vol-') < table.find('<tr id="batch-'), [(r[1], r[0]) for r in rows]))
@@ -132,8 +137,8 @@ def table_checks(page, tracked):
 
 page = (ROOT / "docs" / "volumes.html").read_text()
 tracked = tracked_pdfs()
-check("0. the tracked PDFs are the eight older files, the 35 batch files and Continuation 50",
-      tracked == {v[1] for v in VOLUMES} | set(BATCH_FILES) | {C50} and len(BATCH_FILES) == 35, sorted(tracked))
+check("0. the tracked PDFs are the eight older files, the 35 batch files and Continuations 50 and 51",
+      tracked == {v[1] for v in VOLUMES} | set(BATCH_FILES) | ABOVE and len(BATCH_FILES) == 35, sorted(tracked))
 for desc, okay, detail in table_checks(page, tracked):
     check(desc, okay, detail)
 
@@ -162,6 +167,11 @@ if table and len(items) == len(VOLUMES):
     negative("the working-draft marker dropped", page.replace(items[6], items[6].replace(MARKER, "", 1), 1))
     negative("the working-draft marker on another volume", page.replace(items[5], items[5].replace("Volume XIII</td>", "Volume XIII, working draft</td>", 1), 1))
     negative("the index list restored", page.replace("<table", '<nav id="volumes-index"></nav>\n  <table', 1))
+    c51 = page[page.find('<h2 id="continuation-51">'):page.find('<h2 id="continuation-50">')]
+    negative("Continuation 51 moved below Continuation 50",
+             page.replace(c51, "", 1).replace('<h2 id="volumes-list">', c51 + '<h2 id="volumes-list">', 1))
+    negative("Continuation 51's link dropped from above the table", page.replace(f'<a href="volumes/{C51}">', "<a>", 1))
+    negative("Continuation 51 untracked", page, tracked - {C51})
 else:
     check("negative cases could run (the table has one row per older file)", False, len(items))
 print(f"{'FAILED' if fails else 'passed'}: {fails} failure(s)")
