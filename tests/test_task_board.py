@@ -1066,6 +1066,13 @@ check("8. probe stopped_still_available: after a stop, a stored 'available' is r
       and issue0.startswith("**NOT OPEN NOW: stopped.**") and "Intake stopped" in tb.render(c_, s_)
       and has(gp(grant(RANKED[0], "bob", st=s_), c_, s_), "stopped"), tb.problems(c_, s_)[:3])
 c_, s_ = activated(3)
+s_["activation"]["stop"] = {"stopped": "2027-01-05T08:00:00Z", "reason": "budget review; curator away"}
+c_, s_ = sync(c_, s_)
+pP = activated(3, opening=False)
+check("8. every state cell, with any reason (one containing a semicolon too), is a mechanical-facts line",
+      all(FACT.match(v) for pg in (tb.render(c_, s_), tb.render(*pP)) for v in state_cells(pg).values()),
+      [v for v in state_cells(tb.render(c_, s_)).values() if not FACT.match(v)][:2])
+c_, s_ = activated(3)
 spent = [dict(grant(RANKED[0], f"u{i}", st=s_, at=f"2027-01-{5 + 4 * i:02d}T10:00:00Z", until=f"2027-01-{8 + 4 * i:02d}T10:00:00Z"),
               disposition="lapsed", dispositionAt=f"2027-01-{8 + 4 * i:02d}T10:00:00Z") for i in range(2)]
 c_, s_ = with_records(c_, s_, spent)

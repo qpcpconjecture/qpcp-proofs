@@ -490,7 +490,7 @@ def availability(cat, st, cid, at=None):
         return "not open", "not in the opened batch"
     ph = phase(cat, st, at)
     if ph == "prepared":
-        return "pending authority", "prepared; the maintainer's dated opening authority is not recorded"
+        return "pending authority", "prepared, but the maintainer's dated opening authority is not recorded"
     if ph == "pending":
         return "pending authority", f"opens at {act['opening']['effectiveAt']}"
     stopped, why = stop_state(st, at)
@@ -1439,7 +1439,7 @@ def _fact_text(f, active=False):
     if s == "not open" and not active:
         s = "not open (draft; nothing activated)"
     elif f.get("reason") and s != "available":
-        s += f" ({f['reason']})"
+        s += f" ({f['reason'].replace(';', ',')})"  # the semicolon separates the facts
     parts = [s, f"reports published: {f['reportsPublished']}", f"cross-checks received: {f['crossChecksReceived']}"]
     if f["crossChecksReceived"]:
         parts[-1] += f" (eligible: {f['eligibleCrossChecks']})"
