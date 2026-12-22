@@ -643,6 +643,10 @@ jobs:
           node --version
           python3 -I tests/test_agents_page.py
 
+      # The test runs the frontier page's own box and task functions with docs/assets/site.js under the runner's preinstalled node.
+      - name: The frontier page (the home page's own words, plain bibliographic links with SHA-256 and page, no manuscript quotation, links, the availability box from the status data and the task board's data under node)
+        run: python3 -I tests/test_frontier_page.py
+
       - name: The API request meter (adds no requests; its exceptions are caught; the step summary is written only to a regular file, without blocking; endpoints allowlisted)
         run: python3 -I tests/test_api_meter.py
 
