@@ -1318,6 +1318,21 @@ check("11. no enabling decision exists: the register says admission is not enabl
       "and the enabling comment is still a draft with blanks",
       "Admission is not enabled." in reg_text and "None has been posted." in reg_text
       and "«BLANK" in (ROOT / "admissions" / "pilot-activation" / "ENABLING.md").read_text())
+# Texts that say admission is off also say what decides it, so they stay true after a dated enabling or hold comment.
+DECIDES = "latest dated enabling or hold comment on #160"
+for f in ("README.md", "CONTRIBUTING.md", "JOIN.md", "CAPTURE.md", "MAINTAINERS.md", "admissions/register.md",
+          "docs/how.html", "docs/live.html", "docs/assets/site.js", ".github/ISSUE_TEMPLATE/propose-lemma.yml",
+          ".github/pull_request_template.md", ".github/workflows/proposal.yml"):
+    t_ = re.sub(r"\s+", " ", (ROOT / f).read_text())
+    check(f"11. {f} says admission is decided by the {DECIDES}", DECIDES in t_, f)
+cap = re.sub(r"\s+", " ", (ROOT / "CAPTURE.md").read_text())
+check("11. CAPTURE.md fixes the decision's Policy value to the registry's policy (the pilot amendment), addendum included",
+      f"Write exactly `{POSTED_POLICY['amendment']}`, the pilot amendment" in cap
+      and main_reg["policy"]["amendment"] == POSTED_POLICY["amendment"]
+      and "Write it also when the decision relies on the addendum" in cap)
+check("11. CAPTURE.md captures the decision receipt before the merge and validates a scratch trial merge before merging",
+      "As soon as the decision is posted, before the merge, capture" in cap
+      and "agent_review.py validate L<N> --root <scratch folder>" in cap and "Merge by hand only if it prints `STATE: valid`" in cap)
 m_manual = re.search(r'var REVIEW_BASIS_MANUAL = REVIEW_BASIS \+ "([^"]*)";', site_js)
 check("11. the site's manual-capture basis is the feed's, and the class line uses it",
       m_manual is not None and ar.BASIS + m_manual.group(1) == ar.BASIS_MANUAL

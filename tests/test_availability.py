@@ -65,8 +65,11 @@ MAX_AGE_HOURS = js_int("AVAILABILITY_MAX_AGE_HOURS")
 SKEW_MINUTES = js_int("AVAILABILITY_SKEW_MINUTES")
 UNKNOWN_TAIL = (" This is not a count of zero. Check the open steps on the map, or the repository's issues, before "
                 "setting up a workspace for contribution work.")
+ADMISSION_DECIDED_BY = ("Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on "
+                        "#160; this notice does not change when one is posted.")
 NONE = ("there are currently no open proof or refutation targets and no proposed statements awaiting review. "
         "Contributed statement admission is not enabled, so a new proposal will remain unadmitted. "
+        + ADMISSION_DECIDED_BY + " "
         "You may read the public material or report a specific problem through the existing route (Reports). "
         "Text-only checks require a separate assignment under an adopted policy. "
         "The practice exercises are optional and are not new credited contributions. "
@@ -142,7 +145,7 @@ def availability(d, now_ms):
         return {"state": "open", "text": as_of + ": " + "; ".join(parts) + "."
                 + (" Open steps are the plain squares on the map." if o else "")
                 + (" Contributed statement admission is enabled." if acc["statements"]
-                   else " Contributed statement admission is not enabled.")}
+                   else " Contributed statement admission is not enabled. " + ADMISSION_DECIDED_BY)}
     if acc["statements"] is not False:
         return unknown("contributed statement admission is enabled, and this notice does not yet describe that state.")
     return {"state": "none", "text": as_of + ": " + NONE}
@@ -329,6 +332,9 @@ check("0. the freshness limit and clock-skew allowance are declared once, as nam
 check("0. the mirror's words are the script's words (the nothing-open text and the unknown tail)",
       js_concat("AVAILABILITY_NONE") == NONE and js_concat("AVAILABILITY_UNKNOWN_TAIL") == UNKNOWN_TAIL,
       (js_concat("AVAILABILITY_NONE"), js_concat("AVAILABILITY_UNKNOWN_TAIL")))
+check("0. the admission sentence is the mirror's, is in the nothing-open text, and follows 'not enabled' in the open notice",
+      js_concat("ADMISSION_DECIDED_BY") == ADMISSION_DECIDED_BY and ADMISSION_DECIDED_BY in NONE
+      and '" Contributed statement admission is not enabled. " + ADMISSION_DECIDED_BY' in SITE, js_concat("ADMISSION_DECIDED_BY"))
 check("0. the case descriptions are distinct", len({c[0] for c in CASES}) == len(CASES))
 body_m = re.search(r"\n  function availability\(d, nowMs\) \{\n(.*?)\n  \}\n", SITE, re.S)
 BODY = body_m.group(1) if body_m else ""

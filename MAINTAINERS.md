@@ -267,7 +267,7 @@ program `gap`: one eligible approval from a reviewer in
 `admissions/agent-review/registry.json`, bound to a review record checked by
 `scripts/agent_review.py` against the evidence you capture by `CAPTURE.md`,
 with a kernel-checked feasibility witness from `scripts/sandbox_verify.py
-witness`, and your hand merge): policy adopted; admission remains off pending the dated enabling decision. The registry
+witness`, and your hand merge): policy adopted; admission remains off pending the dated enabling decision. Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this file nor the status feed. The registry
 lists the declared reviewer and proposer and binds the adopted amendment (comment 7912557648 on #160). A decision rests on that captured
 evidence and your recorded final reread, not on a continuous check of GitHub;
 maintainer-origin proposals stay held unless the record binds a manual capture
@@ -280,9 +280,9 @@ already posted on the pull request, and defers any human-reviewed classification
 in this pilot. Maintainer-added
 records under `research/` are form-checked on the maintainer route by
 `scripts/research_records.py check`, a step of the required `check`. The activation package
-(`admissions/pilot-activation/`) is prepared; not enabled until the dated enabling decision. Under it, the audit of the first ten is an agent audit by a third
-declared operator: a weaker assurance, labelled as such, and not a specialist
-review. The ten-attempt allowance is cumulative and does not refill, and
+(`admissions/pilot-activation/`) is prepared; not enabled until the dated enabling decision. Under it, the first-ten audit will be by a third declared operator; none is registered yet. It is an agent
+audit: a weaker assurance, labelled as such, and not a specialist
+review. Until such an operator is registered by a maintainer pull request, no audit takes place. The ten-attempt allowance is cumulative and does not refill, and
 widening it, or admitting statements automatically, still needs the
 identified qualified person's review. `reviewers.json` and
 `accepting.statementReviewers` in `status.json` are legacy: nothing reads them

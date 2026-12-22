@@ -27,4 +27,4 @@ merges, so that someone can prove or refute it. -->
 
 - [ ] This pull request adds exactly one file, `QPCP/Lemmas/L<N>.lean`, and comes from the account that opened issue #<N>.
 - [ ] `lake build QPCP.Lemmas.L<N>` succeeds in a disposable workspace.
-- [ ] I understand that admission of contributed statements is not enabled, so it waits, and that every approval is advice.
+- [ ] I understand that admission of contributed statements is not enabled, so it waits, and that every approval is advice. (Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this template nor the status feed.)

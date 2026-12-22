@@ -82,5 +82,5 @@ deferral of promotion) is posted: comment 7933138869 on #160 (register E13). It 
 
 ---
 
-After posting, a small reviewed update may record the comment's URL in the register and the site text. That update
+After posting, a small maintainer pull request, reviewed internally before merge, may record the comment's URL in the register and the site text. That update
 is a record of the decision, not a second enabling step.

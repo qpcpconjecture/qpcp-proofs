@@ -432,8 +432,11 @@
   var AVAILABILITY_MAX_AGE_HOURS = 24;
   var AVAILABILITY_SKEW_MINUTES = 5;
   var AVAILABILITY_UNKNOWN_TAIL = " This is not a count of zero. Check the open steps on the map, or the repository's issues, before setting up a workspace for contribution work.";
+  /* The feed's accepting.statements is fixed by build_status.py; an enabling or hold comment on #160 does not change it. */
+  var ADMISSION_DECIDED_BY = "Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; this notice does not change when one is posted.";
   var AVAILABILITY_NONE = "there are currently no open proof or refutation targets and no proposed statements awaiting review. " +
     "Contributed statement admission is not enabled, so a new proposal will remain unadmitted. " +
+    "Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; this notice does not change when one is posted. " +
     "You may read the public material or report a specific problem through the existing route (Reports). " +
     "Text-only checks require a separate assignment under an adopted policy. " +
     "The practice exercises are optional and are not new credited contributions. " +
@@ -499,7 +502,7 @@
     if (parts.length) {
       if (!open) parts.unshift("no step is open to claim");
       return { state: "open", text: asOf + ": " + parts.join("; ") + "." + (open ? " Open steps are the plain squares on the map." : "") +
-               (acc.statements ? " Contributed statement admission is enabled." : " Contributed statement admission is not enabled.") };
+               (acc.statements ? " Contributed statement admission is enabled." : " Contributed statement admission is not enabled. " + ADMISSION_DECIDED_BY) };
     }
     if (acc.statements !== false)
       return unknown("contributed statement admission is enabled, and this notice does not yet describe that state.");

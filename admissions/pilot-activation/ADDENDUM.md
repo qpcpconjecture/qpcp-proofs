@@ -101,6 +101,6 @@ None of that is policy. The posted comment is.
 
 ---
 
-**After posting.** The reviewed update that recorded the comment (register E13, this file, `ENABLING.md`, the guide,
+**After posting.** The maintainer pull request that recorded the comment (reviewed internally before merge; no review is posted on GitHub) (register E13, this file, `ENABLING.md`, the guide,
 `CAPTURE.md`, `MAINTAINERS.md` and the site text) is a record of the addendum, not a second adoption. The enabling
 comment links it among the policies relied on.

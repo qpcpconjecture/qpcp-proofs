@@ -4,7 +4,8 @@
 - the registry `admissions/agent-review/registry.json` lists the declared reviewer and proposer, and its `policy` is the
   adopted amendment (comment 7912557648 on #160);
 - no admission record exists, and no enabling decision has been posted;
-- admission of contributed statements is off.
+- admission of contributed statements is off;
+- whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this file nor the status feed.
 
 This checklist says how the maintainer captures the evidence a review record binds, once the pilot is enabled. `scripts/agent_review.py validate` checks what was captured: digests, Git bindings, the review-time registry and the completeness of the rendering. It cannot check where the bytes came from. The capture is what establishes provenance.
 
@@ -52,8 +53,8 @@ This checklist says how the maintainer captures the evidence a review record bin
 
 The pilot's addendum ([comment 7933138869 on #160](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7933138869),
 effective 2026-12-22T01:32:38Z, register E13; A1–A2) changes only where the record is published
-and what it binds. It adds no sixth step: the five steps above still end with the final reread, and the decision
-follows it.
+and what it binds. It adds no sixth evidence step: the five steps above still end with the final reread, and the
+decision follows it. Between the decision and the merge there is one check, "Before the hand merge" below.
 - **The decision.** It is posted on the pull request, before the merge, from the decider's own account. Below its
   reasons it carries the binding block, each line exactly once, each value exactly the record's (full ids, no
   abbreviation):
@@ -66,15 +67,31 @@ follows it.
   Policy: <policy URL>
   ```
 
+  **The `Policy:` value is fixed.** Write exactly `https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7912557648`, the pilot amendment, which is
+  what the registry's `policy` names. Write it also when the decision relies on the addendum: the addendum
+  amends that amendment and is not a `Policy:` value. Any other text on that line (the addendum's URL, a
+  shortened link) makes the record invalid.
+
   A reviewer who is also the replacement admitter posts it
   separately from the review. The merge is of exactly the head the decision names.
 - **The record, later.** The maintainer's own later pull request publishes `admissions/agent-review/L<N>.json`, with
   its evidence folder `evidence/<record id>/`. Until it merges, the statement shows as pending / unclassified.
-- **The receipt.** When publishing, capture the decision comment's API object, read with the maintainer's own
-  access (`GET /repos/<owner>/<repo>/issues/comments/<id>`). Retain it as `decision.json`, and bind it in the
+- **The receipt.** As soon as the decision is posted, before the merge, capture the decision comment's API object,
+  read with the maintainer's own access (`GET /repos/<owner>/<repo>/issues/comments/<id>`). Retain it as `decision.json`, and bind it in the
   record's `admission`: the decider (id and login), the authority (`maintainer` or `replacement-admitter`), the
   authorization's link, the conflict disposition, and the comment's id, URL, posting time, body digest and receipt
   digest. The record's `decided` is the comment's posting time.
+- **Before the hand merge: validate on a scratch tree.** A wrong value in the decision cannot be repaired after the
+  merge, so check the record first.
+  1. Clone main, as it is now, into a new scratch folder.
+  2. Fetch the pull request head (`git fetch origin pull/<n>/head`) and confirm it is the decision's `Head:`.
+  3. Merge exactly that head locally with `git merge --no-ff`. This trial merge is never pushed.
+  4. Write the record, `admissions/agent-review/L<N>.json`, beside the evidence folder (with `decision.json` in it),
+     exactly as the later pull request will publish them.
+  5. Run `python3 -I scripts/agent_review.py validate L<N> --root <scratch folder>`.
+  6. Merge by hand only if it prints `STATE: valid`. Otherwise do not merge: the attempt holds. If the decision
+     itself is wrong, the decider posts a new decision before any merge, and steps 1–5 are repeated.
+  7. Delete the scratch folder. Keep the record and its evidence for the later pull request.
 - **What `agent_review.py` does with it.**
   - It holds a record without the receipt.
   - It refuses as invalid:

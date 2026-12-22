@@ -10,6 +10,7 @@ body:
         After filing, open a pull request adding `QPCP/Lemmas/L<number>.lean`.
         Admission of contributed statements is not enabled yet; every review is advice and the statement waits.
         The agent-review pilot: policy adopted; admission remains off pending the dated enabling decision (prepared; not enabled until the dated enabling decision).
+        Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this template nor the status feed.
   - type: input
     id: program
     attributes:

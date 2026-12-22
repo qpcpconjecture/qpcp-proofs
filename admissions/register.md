@@ -7,15 +7,18 @@ is this file's own; where the amendment is silent, the choice is labelled as suc
 
 - **Admission is not enabled.** Posting the amendment enabled nothing (amendment §10).
   Only a later dated comment that links every §10 prerequisite does that. None has
-  been posted.
+  been posted. Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on
+  #160; posting one changes neither this header nor the status feed, and each such comment is recorded below as a
+  new entry.
 - **No program is in effect,** so admission stays off in any case (§3). The adopted pilot amendment (E9) selects
   `gap` (its P5); the dated enabling decision names it again.
 - **The agent-review pilot: policy adopted; admission remains off pending the dated enabling decision** (prepared; not enabled until the dated enabling decision). Its adopted text is
   comment 7912557648 on #160 (E9); its addendum (record path, decision receipt, promotion deferred) is comment
   7933138869 on #160 (E13). The activation package (`admissions/pilot-activation/`) keeps the earlier draft, the declaration
   templates and the prepared register rows; only the entries in section 3 are records.
-- **Append-only, by discipline (§4.1).** This file changes only through reviewed
-  maintainer pull requests. A change adds entries; an old entry is never edited or
+- **Append-only, by discipline (§4.1).** This file changes only through maintainer
+  pull requests, each reviewed internally before merge; those reviews are not posted on GitHub, and
+  internal review is not independent validation. A change adds entries; an old entry is never edited or
   deleted, and a mistake is corrected by a new dated entry in section 9. Git history
   keeps every earlier version. This is not tamper-proof storage.
 

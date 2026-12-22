@@ -17,7 +17,7 @@ another.
 today: proofs and refutations of the existing open steps. Admission of
 contributed statements is not enabled (`admissions/register.md`), so a new
 statement waits; no approval opens it. Only the maintainer admits a statement,
-by hand, after a dated enabling comment on #160.
+by hand, after a dated enabling comment on #160. Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this file nor the status feed.
 
 **Availability: check it before setting up a workspace.** This file cannot
 show a current count. The site's homepage shows a dated availability notice,
