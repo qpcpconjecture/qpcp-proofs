@@ -406,9 +406,9 @@ check("9. START.md, its README link, and the task board's pointer to the discuss
 for label, args in (
         ("START.md over 60 lines", (START + "\n" * 20, README, TASKS)),
         ("START.md without the guide line first", (START.replace(GUIDE, "START HERE", 1), README, TASKS)),
-        ("START.md without the draft caveat", (START.replace("definitions are an unreviewed draft", "definitions are set", 1), README, TASKS)),
+        ("START.md without the draft caveat", (re.sub(r"definitions are an unreviewed\s+draft", "definitions are set", START, count=1), README, TASKS)),
         ("START.md without the frontier fallback", (START.replace("If no consolidated note has been posted yet", "Later", 1), README, TASKS)),
-        ("START.md calling a check independent", (START.replace("a\n                check is not independent review", "a\n                check is independent review", 1), README, TASKS)),
+        ("START.md calling a check independent", (START.replace("a check is not independent review", "a check is independent review", 1), README, TASKS)),
         ("the task board marking the Research row", (START, README, TASKS.replace('chrome("tasks.html")', 'chrome("research.html")', 1))),
         ("START.md without the check template", (START.replace("What I verified and how:", "Notes:", 1), README, TASKS)),
         ("START.md missing a role", (START.replace("  Consolidator", "  Gatherer", 1), README, TASKS)),

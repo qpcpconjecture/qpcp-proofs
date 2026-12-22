@@ -282,6 +282,17 @@ watched = [ROOT / "steps.json", ROOT / "step-issues.json", *sorted((ROOT / "scri
            *sorted((ROOT / "admissions").glob("*.md")), ROOT / "QPCP" / "Statements.lean",
            *sorted((ROOT / "docs" / "volumes").glob("ledger*")), *sorted((ROOT / "docs" / "volumes").glob("*.json"))]
 watched = sorted({p for p in watched if p.is_file()})
+# The one exception: docs/volumes/index.json, the public machine-readable copy of the volumes page, which names every
+# published volume and its hash by design. It is excepted only while it is exactly what scripts/volumes_index.py
+# renders from the page (tests/test_volumes_json.py also checks that nothing building the feed or a record reads it).
+_index = ROOT / "docs" / "volumes" / "index.json"
+if _index in watched:
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("volumes_index", ROOT / "scripts" / "volumes_index.py")
+    _vi = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_vi)
+    if _index.read_text() == _vi.render():
+        watched.remove(_index)
 
 
 def names_viii(p):

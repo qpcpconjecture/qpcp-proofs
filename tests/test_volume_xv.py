@@ -381,6 +381,17 @@ watched = [ROOT / "steps.json", ROOT / "step-issues.json", *sorted((ROOT / "scri
                                          "volumes-ix-decision.html", "volumes-xi-decision.html", "volumes-xii-decision.html",
                                          "volumes-xiii-decision.html")]]
 watched = sorted({p for p in watched if p.is_file()})
+# The one exception: docs/volumes/index.json, the public machine-readable copy of the volumes page, which names every
+# published volume and its hash by design. It is excepted only while it is exactly what scripts/volumes_index.py
+# renders from the page (tests/test_volumes_json.py also checks that nothing building the feed or a record reads it).
+_index = ROOT / "docs" / "volumes" / "index.json"
+if _index in watched:
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("volumes_index", ROOT / "scripts" / "volumes_index.py")
+    _vi = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_vi)
+    if _index.read_text() == _vi.render():
+        watched.remove(_index)
 hits = [str(p.relative_to(ROOT)) for p in watched
         if NAME in p.read_bytes().decode("utf-8", "replace") or SHA in p.read_bytes().decode("utf-8", "replace")]
 check("4. no feed builder, step or admission record, statement file, ledger, data file or older decision names the Volume XV file or hash",

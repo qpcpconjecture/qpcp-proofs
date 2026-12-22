@@ -6,7 +6,7 @@
     owner: "qpcpconjecture",
     repo: "qpcp-proofs",
     // Set this to your GitHub Sponsors (or other) page once it exists, for example
-    // "https://github.com/sponsors/nareshgoud274". Leave empty while payments are closed.
+    // "https://github.com/sponsors/OWNER". Leave empty while payments are closed.
     sponsorUrl: "",
     // Plain statements of what support pays for. Shown on the Support page.
     sponsorUses: []

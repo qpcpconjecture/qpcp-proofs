@@ -210,7 +210,7 @@ UNCHANGED = {
     "docs/volumes-xiii-decision.html": "87403fd844747e666e90e9b84735853332792666f2c5701691641d587b7529a5",
     "docs/volumes-xv-decision.html": "8daad9d463a4d541bf58c517dbcdddd88fcf7fcf768770edfd4602fac38c169b",
     "docs/volumes-xvi-decision.html": "ea43361e67f9dceb30ebaf7a5c70a7e6934ed52cfc6ccc16fd6ea0060c930222",
-    "docs/assets/site.js": "39a2ced4ac71dac91820c7a47a3ee9fe240221f768e2c5d9d3481ebd246ffccc",
+    "docs/assets/site.js": "2b1b4a0a810bdba30b1ca04607fa691097dd44ee15602b8cc9a76ce5cc99311e",
     "admissions/S061.md": "5dc74487a7ddc4aa38bcf76604f3969049de8299715a6f18a5e4b6d3c9c4c62b",
     "admissions/S062.md": "d5d8e6a2c61549e03e27042131c55423c15a83c9a3e8e83b31c1c78c4dfce086",
     "admissions/S063.md": "ef672d37bf18b8012b3ff246f3145b5af3e4b65fb08c2aa1e78ceecc25b9a450",

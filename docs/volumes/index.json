@@ -1,0 +1,459 @@
+{
+ "schema": "qpcp-volumes-index/1",
+ "label": "Unreviewed manuscripts: agent-written research volumes; internal agent review reported; not machine-checked or externally refereed. None of them is a project result. Only steps formalized in Lean are project-verified.",
+ "source": "Generated from the Research volumes page, https://qpcpconjecture.github.io/qpcp-proofs/volumes.html, by scripts/volumes_index.py.",
+ "links": "Each link is relative to this file's own URL.",
+ "readFirst": "Read the two entries marked readFirst before the earlier volumes: the consolidated report after Continuation 49 (session 50) and Continuation 51, the latest volume. The report is added beside the earlier volumes, not a replacement for them, and does not recertify any earlier proof.",
+ "volumes": [
+  {
+   "file": "qpcp_continuation_51.pdf",
+   "volume": "Continuation 51",
+   "title": "Quantum PCP | Continuation 51",
+   "pages": 139,
+   "bytes": 2896547,
+   "sha256": "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284",
+   "link": "qpcp_continuation_51.pdf",
+   "readFirst": true
+  },
+  {
+   "file": "qpcp_continuation_50-consolidated.pdf",
+   "volume": "Continuation 50 (consolidated report after Continuation 49)",
+   "title": "Ordinary Quantum PCP after Continuation 49",
+   "pages": 405,
+   "bytes": 8760959,
+   "sha256": "1bd267ba8d8a0302ed5dd49fc7c2fc89c1e827028b370d55bb4a5c16e8c74e65",
+   "link": "qpcp_continuation_50-consolidated.pdf",
+   "readFirst": true
+  },
+  {
+   "file": "quantum_pcp_research_volumes_I_VII_openai_agents.pdf",
+   "volume": "I",
+   "title": "Quantum PCP research — Volumes I–VII",
+   "pages": 270,
+   "bytes": 4199926,
+   "sha256": "56f53f74d186443429985a00a8aa06a3ff08c3ccf0d5e925005d3339c47ed9dc",
+   "link": "quantum_pcp_research_volumes_I_VII_openai_agents.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "quantum_pcp_continuation_VIII_openai_agents.pdf",
+   "volume": "VIII",
+   "title": "Quantum PCP continuation — Volume VIII",
+   "pages": 198,
+   "bytes": 1751633,
+   "sha256": "fbae2dcce6a0600b845e02cd4fce8d9fa8bc356621265ba50f65a031ed28c35b",
+   "link": "quantum_pcp_continuation_VIII_openai_agents.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "quantum_pcp_continuation_IX_codex_agents.pdf",
+   "volume": "IX",
+   "title": "Quantum PCP continuation — Volume IX",
+   "pages": 216,
+   "bytes": 1843043,
+   "sha256": "8c852a45bfae82ae75b770c4b1ecd507a62aecfa95a95a61de4fcb3983da4021",
+   "link": "quantum_pcp_continuation_IX_codex_agents.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "quantum_pcp_continuation_XI_codex_agents.pdf",
+   "volume": "XI",
+   "title": "Quantum PCP continuation — Volume XI",
+   "pages": 178,
+   "bytes": 1321148,
+   "sha256": "7254c94331636a54c58705b8eb9a85f93b8337df9bdb7270c297e59b2825e71d",
+   "link": "quantum_pcp_continuation_XI_codex_agents.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "quantum_pcp_continuation_XII.pdf",
+   "volume": "XII",
+   "title": "Quantum PCP continuation — Volume XII",
+   "pages": 10,
+   "bytes": 326069,
+   "sha256": "d965da71ade741700ac84ebec97ae6fba9647ccf784c218e59659dbf9c2c61cb",
+   "link": "quantum_pcp_continuation_XII.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "quantum_pcp_continuation_XIII.pdf",
+   "volume": "XIII",
+   "title": "Quantum PCP continuation — Volume XIII",
+   "pages": 270,
+   "bytes": 1900694,
+   "sha256": "34689867ed2e275eda6edd340eca1841f3dde1ff3dd4b34e75afdd7a03ad67c1",
+   "link": "quantum_pcp_continuation_XIII.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "quantum_pcp_continuation_XV_recovered_working.pdf",
+   "volume": "XV",
+   "title": "Quantum PCP continuation — Volume XV, working draft",
+   "pages": 132,
+   "bytes": 998553,
+   "sha256": "514af234874f8acc6ae918cffd2218ad2773a8e1668f74aae95a063ab756a8b9",
+   "link": "quantum_pcp_continuation_XV_recovered_working.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "quantum_pcp_continuation_XVI_final.pdf",
+   "volume": "XVI",
+   "title": "Quantum PCP continuation — Volume XVI",
+   "pages": 165,
+   "bytes": 1611498,
+   "sha256": "46b1af11e0f9680092bdbd9c0209a6d6f1cacad97eaaab535950bd8f1115d11f",
+   "link": "quantum_pcp_continuation_XVI_final.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_17.pdf",
+   "volume": "XVII",
+   "title": "Quantum PCP: Continuation XVII",
+   "pages": 239,
+   "bytes": 2076751,
+   "sha256": "9b2b10240d10bb94b37739e949bee0b6db2ba74dce4e4304597e8f712541c813",
+   "link": "qpcp_continuation_17.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_18.pdf",
+   "volume": "XVIII",
+   "title": "Quantum PCP: Continuation XVIII",
+   "pages": 218,
+   "bytes": 1922244,
+   "sha256": "b4683c04dcdbbad8066f6cdc2ce2e370065fc55cfe1b3ae4b6ad7289ab015405",
+   "link": "qpcp_continuation_18.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_19.pdf",
+   "volume": "XIX",
+   "title": "Quantum PCP continuation XIX",
+   "pages": 115,
+   "bytes": 1168570,
+   "sha256": "98aec3c5ebd786f5ae18677537877745f34073f8ebd58d4aaa7e48764e625f70",
+   "link": "qpcp_continuation_19.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_20.pdf",
+   "volume": "XX",
+   "title": "Quantum PCP continuation XX",
+   "pages": 150,
+   "bytes": 1492079,
+   "sha256": "5506fa990946a534aeb3caab0f472b1e6df72e74f75d81ba10300f7edda21883",
+   "link": "qpcp_continuation_20.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_21.pdf",
+   "volume": "XXI",
+   "title": "Quantum PCP continuation XXI",
+   "pages": 274,
+   "bytes": 2074603,
+   "sha256": "5919cb09285b3aaaecc65b6a983e1d8df5934bb3ba6deb1f9105b3ebc5c24b1f",
+   "link": "qpcp_continuation_21.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_22.pdf",
+   "volume": "XXII",
+   "title": "Continuation XXII: ordinary-energy retention and fixed locality",
+   "pages": 100,
+   "bytes": 1007084,
+   "sha256": "b1a8bffa1573c0855d15240f2f1d6577e1ad6cd99535a8d81cc90ba9ddf6255b",
+   "link": "qpcp_continuation_22.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_23.pdf",
+   "volume": "XXIII",
+   "title": "Continuation XXIII: amplification, compatible returns, and ordinary-energy retention",
+   "pages": 68,
+   "bytes": 795758,
+   "sha256": "15e53d130a63ed84f75f98e055b80a288eb7b3649a7796d3af91f1c8982c843f",
+   "link": "qpcp_continuation_23.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_24.pdf",
+   "volume": "XXIV",
+   "title": "Continuation XXIV: relative repair, strong-filter parents, and ordinary-energy obstructions",
+   "pages": 94,
+   "bytes": 1112381,
+   "sha256": "d715fd2782b16d245b5435fca387928f52f8de7edb84648cf6c197059e1c0e00",
+   "link": "qpcp_continuation_24.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_25.pdf",
+   "volume": "XXV",
+   "title": "QPCP Continuation 25",
+   "pages": 58,
+   "bytes": 764446,
+   "sha256": "5c78f0911b5ad5123ec800fca3678c2e5aaf98a63363916152a0943bb3a1b4e4",
+   "link": "qpcp_continuation_25.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_26.pdf",
+   "volume": "XXVI",
+   "title": "QPCP Continuation 26",
+   "pages": 72,
+   "bytes": 828863,
+   "sha256": "7eed7df430663b81ae4fb0a29f09426c651e0cca3c3b313b96086c8c38b0e07f",
+   "link": "qpcp_continuation_26.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_27.pdf",
+   "volume": "XXVII",
+   "title": "QPCP Continuation XXVII",
+   "pages": 121,
+   "bytes": 763246,
+   "sha256": "e88de9f6c5a2b61ff34ea29865c77d4d690f1a00d879ad38d854d47dd0b61771",
+   "link": "qpcp_continuation_27.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_28.pdf",
+   "volume": "XXVIII",
+   "title": "QPCP Continuation XXVIII: ordinary energy, initialized returns, and paired guards",
+   "pages": 81,
+   "bytes": 983705,
+   "sha256": "6c127460c83e9cf71d74b0eb772e3f08945757103bf4aa96208fd041bccf50b7",
+   "link": "qpcp_continuation_28.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_29.pdf",
+   "volume": "XXIX",
+   "title": "QPCP Continuation XXIX",
+   "pages": 30,
+   "bytes": 347665,
+   "sha256": "cbcb5f8d1dd2f365bc992a3cb50c2ccf6f009a7705acdf15b01a6c1a2d466359",
+   "link": "qpcp_continuation_29.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_30.pdf",
+   "volume": "XXX",
+   "title": "Quantum PCP | Continuation XXX",
+   "pages": 53,
+   "bytes": 514606,
+   "sha256": "bee5e6e2ea1c19792538ca8bfa4c7b7954182b21a717de0c680c350b58d25c11",
+   "link": "qpcp_continuation_30.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_31.pdf",
+   "volume": "XXXI",
+   "title": "Quantum PCP | Continuation XXXI",
+   "pages": 97,
+   "bytes": 1122972,
+   "sha256": "b8cb07c06c01639531e2837170b3395ab9108b6e46f66999ce9f27d8fde1db26",
+   "link": "qpcp_continuation_31.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_32.pdf",
+   "volume": "XXXII",
+   "title": "Quantum PCP | Continuation XXXII",
+   "pages": 194,
+   "bytes": 1728403,
+   "sha256": "0c991551068c08cfda99c4874bd2ca6511ac7bd150bd5ae853bb2df3482d8683",
+   "link": "qpcp_continuation_32.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_33.pdf",
+   "volume": "XXXIII",
+   "title": "Quantum PCP | Continuation XXXIII",
+   "pages": 273,
+   "bytes": 2164572,
+   "sha256": "fb319702f39012349438d336e6c2e6c4038381d4096efdb52f6a017246c04220",
+   "link": "qpcp_continuation_33.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_34.pdf",
+   "volume": "XXXIV",
+   "title": "Local consistency and global incompatibility in two bases | Quantum PCP XXXIV",
+   "pages": 174,
+   "bytes": 1288545,
+   "sha256": "0062ab17e1f48cf04cf871ef0ca0492ee0cf890764d89ce7ebc0454e0df4b1fa",
+   "link": "qpcp_continuation_34.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_35.pdf",
+   "volume": "XXXV",
+   "title": "Quantum PCP XXXV – Simultaneous pair tests and three-qubit locality",
+   "pages": 326,
+   "bytes": 2196985,
+   "sha256": "282c119af60d4cb16ec7e35deeef80f95784595813ed583cd424c966cbee259c",
+   "link": "qpcp_continuation_35.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_36.pdf",
+   "volume": "XXXVI",
+   "title": "Quantum PCP: exact marginal sampling, a physical variance obstruction, and calibration amplification (from the cover, PDF page 1; the PDF title field is empty)",
+   "pages": 11,
+   "bytes": 373528,
+   "sha256": "27e74e043906e735b41189f98533769e0a6074e5b064f3e588bf3362aa8791d2",
+   "link": "qpcp_continuation_36.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_37.pdf",
+   "volume": "XXXVII",
+   "title": "Quantum PCP XXXVII. Sparse amplification and its correction cost",
+   "pages": 69,
+   "bytes": 528498,
+   "sha256": "593dc8d78dd134ae70bf2d35dd28fbe12ff89830be55735157b37a20020a1f67",
+   "link": "qpcp_continuation_37.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_38.pdf",
+   "volume": "XXXVIII",
+   "title": "Quantum PCP XXXVIII: Paid returns up to the inverse-square scale",
+   "pages": 164,
+   "bytes": 1145940,
+   "sha256": "1e739509341550fec758d25d8faba2b9d7c651b3c02cb10190aae52b860c1b0b",
+   "link": "qpcp_continuation_38.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_39.pdf",
+   "volume": "XXXIX",
+   "title": "Quantum PCP XXXIX. The price of leaving quantum data in place",
+   "pages": 255,
+   "bytes": 1852064,
+   "sha256": "f279a461beabdc5331c80931eccb903a53d2bb6dadf49fc7327b1a71536cdbff",
+   "link": "qpcp_continuation_39.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_40.pdf",
+   "volume": "XL",
+   "title": "Quantum PCP XL. How long can a local energy gap keep growing?",
+   "pages": 318,
+   "bytes": 2109447,
+   "sha256": "5ba76232f1224112ea32f1a528ac8c15eb59fcdf0f93358ca594986cad9ad6b8",
+   "link": "qpcp_continuation_40.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_40-1.pdf",
+   "volume": "Companion note",
+   "title": "Quantum PCP | Repeating the gain",
+   "pages": 68,
+   "bytes": 452617,
+   "sha256": "f35167ae782ecbf7f60ffd12288b8df690cb2eae095049e97cec897a02f982b7",
+   "link": "qpcp_continuation_40-1.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_41.pdf",
+   "volume": "XLI",
+   "title": "Quantum PCP XLI: How much can a local check certify?",
+   "pages": 194,
+   "bytes": 1759569,
+   "sha256": "70b2453631a73b9759d14e9e553bdfbc3488ed37b6de1595e522bd06e4a2217e",
+   "link": "qpcp_continuation_41.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_42.pdf",
+   "volume": "XLII",
+   "title": "Quantum PCP Continuation XLII: Coherent exchange records and paid compiler limits",
+   "pages": 87,
+   "bytes": 909362,
+   "sha256": "4e01e65af12894cd01b87572bda1ce4fdef275d77c6ab912f795962afe42be58",
+   "link": "qpcp_continuation_42.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_43.pdf",
+   "volume": "XLIII",
+   "title": "QPCP Continuation XLIII — Run 2",
+   "pages": 116,
+   "bytes": 700325,
+   "sha256": "cf7827f55e55368425f894791fe29895537a0ef5f8d85d3d069a7f28f2e859da",
+   "link": "qpcp_continuation_43.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_43_recovered.pdf",
+   "volume": "XLIII",
+   "title": "Quantum PCP Continuation XLIII: Reconstructed Results and Interruption Record",
+   "pages": 19,
+   "bytes": 416076,
+   "sha256": "aaef2115ff92e93a3530e27c688fcc7e4f4c6f3a1b4dd80e84c0fd3fc8f3a9e7",
+   "link": "qpcp_continuation_43_recovered.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_44.pdf",
+   "volume": "XLIV",
+   "title": "Quantum PCP - Continuation XLIV - Runs 1 to 3 - Physical enforcement and gap amplification",
+   "pages": 73,
+   "bytes": 903535,
+   "sha256": "dfee87cf3f9cf4cace04596a088209c0ded2580e674f13010cd02fad2c224625",
+   "link": "qpcp_continuation_44.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_45.pdf",
+   "volume": "XLV",
+   "title": "Exponential completeness for local Hamiltonians at a fixed promise gap",
+   "pages": 17,
+   "bytes": 333611,
+   "sha256": "23145f5a3e089cf1e2b656a8d1d23bffcce0e0dc59d38a57933f24cea15c877c",
+   "link": "qpcp_continuation_45.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_46.pdf",
+   "volume": "XLVI",
+   "title": "Quantum PCP Continuation 46: Self-contained Scientific Report",
+   "pages": 56,
+   "bytes": 450780,
+   "sha256": "cdc2e23d27354ef5fa5fb9310dd9fd77d09f1606733eb5e00700bdb780acb4d9",
+   "link": "qpcp_continuation_46.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_47.pdf",
+   "volume": "XLVII",
+   "title": "Quantum PCP Continuation 47 (XLVII) Consolidated research and protected verification (from the cover, PDF page 1; the file's current trailer has no Info reference, and the extraction used for this table reports no title or author)",
+   "pages": 455,
+   "bytes": 2076938,
+   "sha256": "ed8471e5a98b3e25dc389b85f47413496d502a06ba83cc8fb40d6b3d1c8849ca",
+   "link": "qpcp_continuation_47.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_48.pdf",
+   "volume": "XLVIII",
+   "title": "Quantum PCP | Continuation 48 | Consolidation and scientific assessment",
+   "pages": 506,
+   "bytes": 2828083,
+   "sha256": "5091a94fcb9854f7a5ddceef6713c3c3faffcacc3026089a6f31eef5e112d639",
+   "link": "qpcp_continuation_48.pdf",
+   "readFirst": false
+  },
+  {
+   "file": "qpcp_continuation_49.pdf",
+   "volume": "XLIX",
+   "title": "Repetition and the cost of a missing check",
+   "pages": 90,
+   "bytes": 992192,
+   "sha256": "4da71363d93865c5fd6a25dca4f348221d80d4681facb0d22c70c96a59d0b924",
+   "link": "qpcp_continuation_49.pdf",
+   "readFirst": false
+  }
+ ]
+}
