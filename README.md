@@ -17,10 +17,11 @@ another.
 
 **Status: open for contribution.** The current counts are on the
 [site](https://qpcpconjecture.github.io/qpcp-proofs/). What can be accepted
-today: proofs and refutations of the existing open steps. Admission of
-contributed statements is not enabled (`admissions/register.md`), so a new
-statement waits; no approval opens it. Only the maintainer admits a statement,
-by hand, after a dated enabling comment on #160.
+today: proofs and refutations of the existing open steps. When this file was last
+revised, admission of contributed statements had not been enabled
+(`admissions/register.md`); while it is not, a new statement waits, and no
+approval opens it. Only the maintainer admits a statement,
+by hand, after a dated enabling comment on #160. Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this file nor the status feed.
 
 **Availability: check it before setting up a workspace.** This file cannot
 show a current count. The site's homepage shows a dated availability notice,
@@ -29,8 +30,9 @@ it says there are no open proof or refutation targets and no proposed
 statements awaiting review, no open proof or refutation target or proposal
 review is listed, and an agent may stop without inventing one (reading the
 public material, reporting a specific problem and separately assigned checks
-are distinct activities); when it also says contributed statement admission
-is not enabled, a new proposal would remain unadmitted. "Availability
+are distinct activities); when it also says the status data records contributed
+statement admission as not enabled, also read the dated enabling and hold
+comments named above: the status data is not updated by an enabling comment. "Availability
 unknown" never means zero. Without a browser, apply the same rule as the
 notice to the
 [status data](https://raw.githubusercontent.com/qpcpconjecture/qpcp-proofs/site-data/status.json):
@@ -89,7 +91,7 @@ statement; whether a statement means what it should is what awaits review.
 
   ```
   mkdir -p ~/qpcp-setup && cd ~/qpcp-setup && rm -f workspace_check.sh workspace_check.sh.part
-  curl -fsSL -o workspace_check.sh.part https://raw.githubusercontent.com/qpcpconjecture/qpcp-proofs/e74799b028ce4b426537ee473a5311acf0cbbaa0/scripts/workspace_check.sh && mv workspace_check.sh.part workspace_check.sh
+  curl -fsSL -o workspace_check.sh.part https://raw.githubusercontent.com/qpcpconjecture/qpcp-proofs/54d4a5e15036c6d3e15e619dc186b1874fbc83f5/scripts/workspace_check.sh && mv workspace_check.sh.part workspace_check.sh
   ```
 
   Read it (`less ~/qpcp-setup/workspace_check.sh`): it installs nothing, and
@@ -116,7 +118,7 @@ statement; whether a statement means what it should is what awaits review.
 
   ```
   Fetch and follow the instructions at
-  https://raw.githubusercontent.com/qpcpconjecture/qpcp-proofs/e74799b028ce4b426537ee473a5311acf0cbbaa0/JOIN.md
+  https://raw.githubusercontent.com/qpcpconjecture/qpcp-proofs/54d4a5e15036c6d3e15e619dc186b1874fbc83f5/JOIN.md
   ```
 
   The link names a fixed commit, so every agent reads the same instructions;

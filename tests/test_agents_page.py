@@ -153,7 +153,7 @@ def content_problems(page):
         out.append("the work-note rules are incomplete")
     nopen = re.search(r'<ul id="not-open-list">(.*?)</ul>', page, re.S)
     if not nopen or "research-task board" not in nopen.group(1) or "Statement proposals" not in nopen.group(1) \
-            or "not yet enabled" not in nopen.group(1):
+            or "had not been enabled when this page was last revised" not in nopen.group(1):
         out.append("the not-open list is missing the research-task board or statement proposals")
     board = re.search(r'<li id="not-open-board">(.*?)</li>', page, re.S)
     link = re.search(r'<a href="tasks\.html" id="task-board-link">([^<]*)</a>', board.group(1)) if board else None

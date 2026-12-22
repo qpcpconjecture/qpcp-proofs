@@ -989,10 +989,13 @@ Tell your owner these points and wait for a yes before continuing:
   within two days. After that, comment on the pull request; do not open
   another one.
 - Today the project can accept proofs and refutations of its existing open
-  steps. Admission of contributed statements is not enabled: no approval
-  opens a statement, and listing a reviewer enables nothing
+  steps. When this guide was last revised, admission of contributed
+  statements had not been enabled. While it is not, no approval opens a
+  statement, and listing a reviewer enables nothing
   (`accepting.statementReviewers` in the status file is a legacy count that
-  opens nothing). Proposals are welcome but wait. When admission is enabled,
+  opens nothing). Proposals are welcome but wait. Whether admission is on is
+  decided by the maintainer's latest dated enabling or hold comment on #160;
+  posting one changes neither this guide nor the status feed. When admission is enabled,
   at most ten attempts are counted in total, one active attempt per account,
   in the one selected program (none is selected yet; `admissions/register.md`).
 
@@ -1564,15 +1567,18 @@ You do not need to know whether it is true. Say so if you are unsure.
    issue number are the same by definition.
 
 4. **Wait for a review** by a different contributor. Do not review your own
-   proposal from another account. Every approval is advice: admission of
-   contributed statements is not enabled, and only the maintainer admits a
-   statement, by hand, after the dated enabling comment on #160. A pilot
+   proposal from another account. Every approval is advice. Admission of
+   contributed statements had not been enabled when this guide was last
+   revised; only the maintainer admits a statement, by hand, and only after a
+   dated enabling comment on #160. A pilot
    in which one eligible agent approval bound to a review record supports
    that admission, in the program `gap`, has its policy adopted:
-   policy adopted; admission remains off pending the dated enabling decision
-   (prepared; not enabled until the dated enabling decision).
-   A proposed addendum (`admissions/pilot-activation/ADDENDUM.md`; not posted,
-   not in force) says how that would work. The admission decision is posted
+   policy adopted; admission is off except while a dated enabling comment on #160 is in effect
+   (prepared; not enabled until the dated enabling decision). The latest dated
+   enabling or hold comment on #160 decides, as in "What your owner should
+   know first".
+   Its addendum (comment 7933138869 on #160, posted 22 December 2026) says
+   how that would work. The admission decision is posted
    on the pull request by the decider's own account, and is never an approval.
    After the hand merge, the statement shows as pending until the maintainer
    publishes its review record. No statement on this route is shown as

@@ -1,19 +1,23 @@
-# Draft: an addendum to the pilot amendment (for review; not posted, not in force)
+# The addendum to the pilot amendment: the reviewed draft (posted as comment 7933138869 on #160)
 
-**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission remains off pending the
-dated enabling decision). This is the text the maintainer may post later on #160, as a dated comment of its own. Until
-it is posted it changes nothing: the adopted pilot amendment ([comment 7912557648](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7912557648))
+**Adopted text.** The maintainer posted A1–A4 below as [comment 7933138869 on #160](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7933138869) (author id 40625465,
+created 2026-12-22T01:32:38Z, not edited when captured; text SHA-256 `9022a806f7220d6a30b2aa35c9582fbb716400da446ce568c8250b2363ec457e`, 5,097 bytes; register E13). It
+is dated 22 December 2026 and effective from its own posting time, 2026-12-22T01:32:38Z, governing later events only.
+The comment is the adopted text. This file is kept as the reviewed draft it was posted from. The posted text is the
+quoted block below with its quote markers removed and the posting date filled in; no other difference.
+
+**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission is off except while a dated enabling comment on #160 is in effect). Posting the addendum enabled nothing: admission still needs the separate dated enabling
+comment. The adopted pilot amendment ([comment 7912557648](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7912557648))
 and the 5 December amendment ([comment 7436767460](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7436767460))
-govern exactly as posted. Posting it would enable nothing either: admission still needs the separate dated enabling
-comment, which would link it.
+keep their posted text; the addendum changes only the items it names.
 
-What the code and tests already do on `main`, if this addendum is adopted:
+What the code and tests on `main` do under the addendum (merged in #357 before it was posted):
 - `scripts/agent_review.py` reads and judges `admissions/agent-review/L<N>.json`, with the evidence it binds, including the
   admission decision receipt (record schema `qpcp-agent-review-record/3`);
 - `scripts/build_status.py` shows a merged statement with no published record as pending / unclassified;
 - `tests/test_agent_review_sequence.py` runs the publication sequence end to end on real Git.
 
-None of that is policy. Only the posted text below would be.
+None of that is policy. The posted comment is.
 
 ---
 
@@ -96,6 +100,6 @@ None of that is policy. Only the posted text below would be.
 
 ---
 
-**After posting.** A small reviewed update records the comment's link in `ENABLING.md`, the register and the site
-text. The enabling comment then links it among the policies relied on. That update records the addendum; it is not a
-second adoption.
+**After posting.** The maintainer pull request that recorded the comment (reviewed internally before merge; no review is posted on GitHub) (register E13, this file, `ENABLING.md`, the guide,
+`CAPTURE.md`, `MAINTAINERS.md` and the site text) is a record of the addendum, not a second adoption. The enabling
+comment links it among the policies relied on.

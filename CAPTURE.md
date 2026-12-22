@@ -1,16 +1,17 @@
-# Capturing the evidence for an agent-reviewed statement (pilot: policy adopted, admission off)
+# Capturing the evidence for an agent-reviewed statement (pilot: policy adopted)
 
-**Status.** Prepared; not enabled until the dated enabling decision. The agent-reviewed statement pilot: policy adopted; admission remains off pending the dated enabling decision.
+**Status.** Prepared; not enabled until the dated enabling decision. The agent-reviewed statement pilot: policy adopted; admission is off except while a dated enabling comment on #160 is in effect.
 - the registry `admissions/agent-review/registry.json` lists the declared reviewer and proposer, and its `policy` is the
   adopted amendment (comment 7912557648 on #160);
-- no admission record exists, and no enabling decision has been posted;
-- admission of contributed statements is off.
+- when this file was last revised, no admission record existed, no enabling decision had been posted, and admission
+  of contributed statements was off;
+- whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this file nor the status feed.
 
 This checklist says how the maintainer captures the evidence a review record binds, once the pilot is enabled. `scripts/agent_review.py validate` checks what was captured: digests, Git bindings, the review-time registry and the completeness of the rendering. It cannot check where the bytes came from. The capture is what establishes provenance.
 
 **What a valid record rests on.** The evidence captured here, and the maintainer's recorded final reread. It is not a continuous check of current GitHub state. Offline data cannot see a later dismissal by itself, so when the maintainer learns that a review was dismissed or withdrawn, or that someone is no longer eligible, a successor record says so (`suspended`, `superseded`, or a new decision).
 
-**Maintainer-origin proposals use a manual capture.** The `check` run prepares the statement preview only for an outside pull request. A maintainer-origin record is assessed only when it binds a manual capture, made as described in "Maintainer-origin proposals: the manual capture" below; without one, `agent_review.py` holds it and says so. No second-account workaround is used. This route is prepared; not enabled until the dated enabling decision. Locally it has been tested only with a stand-in verifier. A read-only CI step (`tests/capture_linux_e2e.py`, in the `attack-tests` job) runs the runner, the capture and the assessor end to end on Linux with the real sandboxed verifier; one real Linux success of that step is still needed through CI before the route can supply evidence.
+**Maintainer-origin proposals use a manual capture.** The `check` run prepares the statement preview only for an outside pull request. A maintainer-origin record is assessed only when it binds a manual capture, made as described in "Maintainer-origin proposals: the manual capture" below; without one, `agent_review.py` holds it and says so. No second-account workaround is used. This route is prepared; not enabled until the dated enabling decision. Locally it has been tested only with a stand-in verifier. A read-only CI step (`tests/capture_linux_e2e.py`, in the `attack-tests` job) runs the runner, the capture and the assessor end to end on Linux with the real sandboxed verifier; a synthetic Linux run of that step passed through CI (run 50930636242, job 157222180617, with a synthetic statement, policy and reviewer); no actual proposal has gone through it yet.
 
 ## The five steps
 
@@ -48,11 +49,12 @@ This checklist says how the maintainer captures the evidence a review record bin
    - Keep the captured evidence and the predecessor records beyond ordinary CI artifact retention. When CI has already deleted an artifact, record that, and do not present the saved copy as a new download.
    - When a review is later dismissed or withdrawn, or a party stops being eligible, add a dated successor record without delay.
 
-## After the merge: the decision receipt (proposed addendum; not in force until posted)
+## After the merge: the decision receipt (the pilot's addendum)
 
-The proposed addendum (`admissions/pilot-activation/ADDENDUM.md`, A1–A2) changes only where the record is published
-and what it binds. It adds no sixth step: the five steps above still end with the final reread, and the decision
-follows it.
+The pilot's addendum ([comment 7933138869 on #160](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7933138869),
+effective 2026-12-22T01:32:38Z, register E13; A1–A2) changes only where the record is published
+and what it binds. It adds no sixth evidence step: the five steps above still end with the final reread, and the
+decision follows it. Between the decision and the merge there is one check, "Before the hand merge" below.
 - **The decision.** It is posted on the pull request, before the merge, from the decider's own account. Below its
   reasons it carries the binding block, each line exactly once, each value exactly the record's (full ids, no
   abbreviation):
@@ -65,15 +67,44 @@ follows it.
   Policy: <policy URL>
   ```
 
+  **The `Policy:` value is fixed.** Write exactly `https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7912557648`, the pilot amendment, which is
+  what the registry's `policy` names. Write it also when the decision relies on the addendum: the addendum
+  amends that amendment and is not a `Policy:` value. Any other text on that line (the addendum's URL, a
+  shortened link) makes the record invalid.
+
   A reviewer who is also the replacement admitter posts it
   separately from the review. The merge is of exactly the head the decision names.
 - **The record, later.** The maintainer's own later pull request publishes `admissions/agent-review/L<N>.json`, with
   its evidence folder `evidence/<record id>/`. Until it merges, the statement shows as pending / unclassified.
-- **The receipt.** When publishing, capture the decision comment's API object, read with the maintainer's own
-  access (`GET /repos/<owner>/<repo>/issues/comments/<id>`). Retain it as `decision.json`, and bind it in the
+- **The receipt.** As soon as the decision is posted, before the merge, capture the decision comment's API object,
+  read with the maintainer's own access (`GET /repos/<owner>/<repo>/issues/comments/<id>`). Retain it as `decision.json`, and bind it in the
   record's `admission`: the decider (id and login), the authority (`maintainer` or `replacement-admitter`), the
   authorization's link, the conflict disposition, and the comment's id, URL, posting time, body digest and receipt
   digest. The record's `decided` is the comment's posting time.
+- **Before the hand merge: validate on a scratch tree.** A wrong value in the decision cannot be repaired after the
+  merge, so check the record first.
+  1. Clone main, as it is now, into a new scratch folder.
+  2. Fetch the pull request head (`git fetch origin pull/<n>/head`) and confirm it is the decision's `Head:`.
+  3. Merge exactly that head locally with `git merge --no-ff`. This trial merge is never pushed.
+  4. Write the record, `admissions/agent-review/L<N>.json`, beside the evidence folder (with `decision.json` in it),
+     exactly as the later pull request will publish them.
+  5. Run `python3 -I scripts/agent_review.py validate L<N> --root <scratch folder>`.
+  6. Merge by hand only if it prints `STATE: valid`. Otherwise do not merge: the attempt holds. If the decision
+     itself is wrong, the decider posts a new decision before any merge, and steps 1–5 are repeated.
+  7. Merge only with the head pinned to the decision's `Head:`, so that a later push to the pull request cannot be
+     merged in its place: `gh pr merge <number> --merge --match-head-commit <Head>`. Then confirm that `<Head>` is the
+     merge commit's second parent (`git rev-parse <merge commit>^2`). If it is not, stop and record that: the
+     decision does not cover what was merged.
+  8. Delete the scratch folder. Keep the record and its evidence for the later pull request.
+- **Three manual checks for every admission, recorded in the record's pull request.** `agent_review.py` does not
+  make these checks, so the maintainer makes them and writes down the values compared: checks 1 and 3 before the
+  hand merge, and check 2 after it.
+  1. **Decider id.** In the decision receipt, `user.id` is an authorized decider: for a maintainer-origin attempt,
+     today, the replacement admitter, account id 84180901 (P13). It equals the record's `admission.decider`.
+  2. **Decision before merge** (after the merge). The decision's `created_at` is earlier than both the committer time of the merge
+     commit and the pull request's `merged_at`.
+  3. **Attempt id new and next.** The record's `attempt` is not used by any earlier record or register entry, and
+     it equals the register's accounted count plus one.
 - **What `agent_review.py` does with it.**
   - It holds a record without the receipt.
   - It refuses as invalid:

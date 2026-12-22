@@ -27,8 +27,8 @@ the decision is supported by evidence the record binds, and only then can a stat
     approval.json          the GitHub API object of the approving review (GET .../pulls/<n>/reviews/<id>): its
                            id, author id, state APPROVED, submission instant, commit (the record's head) and
                            body digest must equal the record's. A typed `APPROVED` in the record is not evidence;
-    decision.json          the admission decision receipt (record schema /3; the proposed addendum, ADDENDUM.md, not
-                           in force until posted): the GitHub API object of the decider's own decision comment on
+    decision.json          the admission decision receipt (record schema /3; the pilot's addendum, comment
+                           7933138869 on #160, A2): the GitHub API object of the decider's own decision comment on
                            the statement pull request (GET .../issues/comments/<id>), posted before the merge
                            (§6.1). Its id, URL, author id (the record's decider), posting instant (the record's
                            `decided`), unedited state and body digest must equal the record's, and its text must

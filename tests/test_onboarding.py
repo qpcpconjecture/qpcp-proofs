@@ -481,8 +481,12 @@ esac
         return r, (d / "comment").read_text() if (d / "comment").exists() else ""
 
     r, body = run("[]")
-    check("5. the bot says admission is not enabled, so the statement waits",
-          r.returncode == 0 and "Admission of contributed statements is not enabled" in body and "cannot open today" in body,
+    check("5. the bot says it cannot see the enabling state, names what decides it, and makes no flat claim that "
+          "admission is off (true before and after an enabling comment)",
+          r.returncode == 0 and "This automatic reply has no view of the enabling state." in body
+          and "latest dated enabling or hold comment on #160 decides it" in body
+          and "While no such comment enables it, this statement cannot be admitted." in body
+          and "is not enabled" not in body and "cannot open today" not in body and "cannot be admitted today" not in body,
           (r.stderr, body))
     check("5. it says proofs and refutations of existing steps are accepted today",
           "Proofs and refutations of the existing open steps are accepted" in body, body)
@@ -499,7 +503,7 @@ esac
     check("5. reviewers.json unreadable: the same reply, and it still comments",
           r3.returncode == 0 and body3 == body, (r3.returncode, r3.stderr, body3))
     check("5. it says every approval is advice and the pilot's policy is adopted with admission off",
-          "Every approval is advice" in body and "policy adopted; admission remains off pending the dated enabling decision" in body, body)
+          "Every approval is advice" in body and "policy adopted; admission is off except while a dated enabling comment on #160 is in effect" in body, body)
 
 
 # ----------------------------------------------- 6. the manual route, option (b) (#169)

@@ -112,7 +112,7 @@ window.QPCP_FRONTIER = {
       }),
       statements: d.accepting.statements ?
         "the status data says contributed statement admission is enabled; this box does not yet describe that state." :
-        "not enabled, as observed at " + at + ". A proposal may be filed, but it stays unadmitted and opens no step."
+        "the status data (read at " + at + ") records admission as not enabled and is not updated by an enabling comment; what decides is the maintainer's latest dated enabling or hold comment on #160. A proposal may be filed; until an enabling comment covers it, it stays unadmitted and opens no step."
     };
   }
 };

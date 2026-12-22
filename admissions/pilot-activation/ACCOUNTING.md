@@ -1,6 +1,6 @@
 # Historical accounting through a fixed cutoff (agent-review pilot activation)
 
-**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission remains off pending the dated enabling decision). This is a read-only accounting, made for the
+**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission is off except while a dated enabling comment on #160 is in effect). This is a read-only accounting, made for the
 activation package. It changes no setting, enables nothing and declares no attempt on anyone's behalf.
 
 ## Cutoff and reads
