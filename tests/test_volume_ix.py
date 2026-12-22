@@ -362,7 +362,12 @@ check("4. the PDF is not under QPCP/ or research/", not REL.startswith(("QPCP/",
 
 owner = re.search(r'owner:\s*"([^"]+)"', (ROOT / "docs" / "assets" / "site.js").read_text()).group(1)
 stem = re.match(r"[A-Za-z]+", owner).group(0)
-for name, text in (("volumes.html", page), ("volumes-ix-decision.html", decision)):
+# The one exception on volumes.html: the project's own repository URL, which its How to cite block gives in every
+# citation (the owner is an organization; any other use of the owner name still fails).
+_site = (ROOT / "docs" / "assets" / "site.js").read_text()
+_repo_url = f"https://github.com/{owner}/" + re.search(r'repo:\s*"([^"]+)"', _site).group(1)
+page_checked = page.replace(_repo_url, "")
+for name, text in (("volumes.html", page_checked), ("volumes-ix-decision.html", decision)):
     visible = re.sub(r"<[^>]+>", " ", text)
     check(f"5. {name}: no maintainer account or name, no email address, no local home path",
           owner.lower() not in text.lower() and stem.lower() not in text.lower()

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use these volumes, please cite the project and the specific file with its SHA-256."
+title: "qpcp-proofs: machine-checked foundations for the quantum PCP conjecture"
+type: software
+authors:
+  - name: "qpcp-proofs project"
+repository-code: "https://github.com/qpcpconjecture/qpcp-proofs"
+url: "https://qpcpconjecture.github.io/qpcp-proofs/"
+abstract: >-
+  Lean proofs of single steps toward the quantum PCP conjecture, which remains open, and an archive of research
+  volumes. The research volumes in docs/volumes/ are AI-generated manuscripts, not peer reviewed and not
+  machine-checked. To cite one volume, cite the project and the specific file with its SHA-256, as the Research
+  volumes page shows: https://qpcpconjecture.github.io/qpcp-proofs/volumes.html#how-to-cite
+preferred-citation:
+  type: generic
+  title: "qpcp-proofs: machine-checked foundations for the quantum PCP conjecture"
+  authors:
+    - name: "qpcp-proofs project"
+  year: 2026
+  url: "https://github.com/qpcpconjecture/qpcp-proofs"
+  notes: >-
+    The research volumes in docs/volumes/ are AI-generated manuscripts, not peer reviewed and not machine-checked.
+    Cite a single volume by its file name and SHA-256.

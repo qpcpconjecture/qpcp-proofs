@@ -19,9 +19,21 @@
   9. Nothing that builds the feed or a record reads the index: no script other than its generator, no workflow, no
      admission or research record and no step file names docs/volumes/index.json or the generator. (The single-volume
      tests except the index from their "names no volume" rule only on this condition and while it is generated.)
+ 10. Citations: every entry's citation names the project ("qpcp-proofs project") as author, the year, the entry's own
+     title, file and SHA-256, the repository URL and the status "AI-generated manuscript, not peer reviewed and not
+     machine-checked", in its fields and in both its plain-text and BibTeX forms; the year is each file's first-commit
+     year when the history is available. The volumes page's "How to cite" block carries the request line and, as its
+     worked example, exactly the Continuation 50 citation from the index.
+ 11. CITATION.cff names only the entity "qpcp-proofs project" (no personal name fields), gives the request line as
+     its message, the repository URL, the year and the status of the volumes.
+ 12. Licence: beside the How to cite block the page states that no licence is stated for the volumes, that the
+     repository's MIT License does not name them and that no other licence is given; the block asserts no licence for
+     them, and CITATION.cff has no license field.
   Negative cases, on copies: a changed hash, a changed page count, a dropped entry, an extra entry, a hand edit to the
   index, a row dropped from the page, the label removed, a third readFirst entry, a missing "for agents" link, the
-  read-first line moved out of Start here, a wrong hash in it and its label dropped must each fail.
+  read-first line moved out of Start here, a wrong hash in it, its label dropped, a page citation example with another
+  hash, a citation without the status or with another file's hash, the request line dropped, a personal name in
+  CITATION.cff and CITATION.cff without the status must each fail.
 """
 import hashlib
 import json
@@ -200,6 +212,74 @@ check("negative: a script that reads the index fails",
       bool(readers(WATCH + [("scripts/build_feed_extra.py", "SRC = 'docs/volumes/index.json'\n")])), "accepted")
 check("negative: a workflow that runs the generator fails",
       bool(readers(WATCH + [(".github/workflows/x.yml", "run: python3 scripts/volumes_index.py render --write\n")])), "accepted")
+
+import html as _html
+
+
+def citation_problems(index_text, page, cff):
+    out = []
+    idx = json.loads(index_text)
+    for e in idx["volumes"]:
+        c = e.get("citation") or {}
+        want = {"author": vi.AUTHOR, "year": vi.YEAR, "title": e["title"], "file": e["file"], "sha256": e["sha256"],
+                "url": vi.REPO_URL, "status": vi.STATUS}
+        if any(c.get(k) != v for k, v in want.items()):
+            out.append(f"10. {e['file']}: citation fields differ from the entry")
+        for form in ("plain", "bibtex"):
+            t = c.get(form, "").replace("\\_", "_")
+            if not all(str(v) in t for v in (vi.AUTHOR, vi.YEAR, e["file"], e["sha256"], vi.REPO_URL, vi.STATUS)):
+                out.append(f"10. {e['file']}: the {form} form lacks a field")
+    c50 = next(e["citation"] for e in idx["volumes"] if e["file"] == "qpcp_continuation_50-consolidated.pdf")
+    block = page[page.find('id="how-to-cite"'):]
+    block = block[:block.find("<h2", 10)]
+    pre = {k: _html.unescape(m) for k, m in re.findall(r'<pre id="cite-(plain|bibtex)">(.*?)</pre>', block, re.S)}
+    if f'<p id="cite-request"><b>{vi.REQUEST}</b></p>' not in block or pre.get("plain") != c50["plain"] \
+            or pre.get("bibtex") != c50["bibtex"] or 'href="volumes/index.json"' not in block:
+        out.append("10. the page's How to cite block lacks the request line, or its example is not the index's Continuation 50 citation")
+    if re.search(r"^\s*-?\s*(given-names|family-names|name-particle|orcid|email)\s*:", cff, re.M) \
+            or re.findall(r'name:\s*"([^"]*)"', cff) != [vi.AUTHOR, vi.AUTHOR] \
+            or f'message: "{vi.REQUEST}"' not in cff or f'"{vi.REPO_URL}"' not in cff \
+            or f"year: {vi.YEAR}" not in cff \
+            or "AI-generated manuscripts, not peer reviewed and not machine-checked" not in re.sub(r"\s+", " ", cff):
+        out.append("11. CITATION.cff does not name only the project entity, or lacks the message, URL, year or status")
+    lic = re.search(r'<p id="cite-licence">(.*?)</p>', block, re.S)
+    lic = re.sub(r"\s+", " ", lic.group(1)) if lic else ""
+    if not ("No licence is stated for the research volumes." in lic and "does not name the files in docs/volumes/" in lic
+            and "no other licence is given for them" in lic):
+        out.append("12. the How to cite block does not state that no licence is given for the volumes")
+    if re.search(r"(?i)licensed under|released under|CC[- ]BY|creative commons|are (also )?(covered|licensed) by", block) \
+            or re.search(r"(?m)^license(-url)?\s*:", cff):
+        out.append("12. a licence is asserted for the volumes on the page or in CITATION.cff")
+    return out
+
+
+CFF = (ROOT / "CITATION.cff").read_text()
+cp = citation_problems(INDEX, PAGE, CFF)
+check("10-11. every citation, the page's How to cite block and CITATION.cff", not cp, cp)
+shallow = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"], capture_output=True,
+                         text=True).stdout.strip() == "true"
+if not shallow:
+    years = {n: subprocess.run(["git", "-C", str(ROOT), "log", "--diff-filter=A", "--format=%ad", "--date=format:%Y", "--",
+                                f"docs/volumes/{n}"], capture_output=True, text=True).stdout.split() for n in tracked}
+    wrong = [n for n, y in years.items() if y and int(y[-1]) != vi.YEAR]
+    check("10. the citation year is each file's first-commit year", not wrong, wrong)
+else:
+    print("  (shallow clone: the first-commit years are not compared here)")
+for desc, args in (
+        ("a page example with another hash", (INDEX, PAGE.replace("SHA-256 1bd267ba", "SHA-256 1bd267bb", 1), CFF)),
+        ("an index citation without the status", (edited(lambda d: d["volumes"][6]["citation"].update(status="")), PAGE, CFF)),
+        ("an index citation with another file's hash",
+         (edited(lambda d: d["volumes"][6]["citation"].update(sha256=d["volumes"][7]["sha256"])), PAGE, CFF)),
+        ("the request line dropped from the page", (INDEX, PAGE.replace('<p id="cite-request">', '<p id="x">', 1), CFF)),
+        ("a personal name in CITATION.cff", (INDEX, PAGE, CFF.replace('  - name: "qpcp-proofs project"\n',
+                                                                       '  - family-names: "Doe"\n    given-names: "A"\n', 1))),
+        ("the licence statement dropped", (INDEX, PAGE.replace('<p id="cite-licence">', '<p id="x">', 1), CFF)),
+        ("a licence asserted on the page", (INDEX, PAGE.replace("no other licence is given for them.",
+                                                                 "no other licence is given for them. They are licensed under CC BY 4.0.", 1), CFF)),
+        ("a license field in CITATION.cff", (INDEX, PAGE, CFF.replace("type: software\n", "type: software\nlicense: MIT\n", 1))),
+        ("CITATION.cff without the status", (INDEX, PAGE, re.sub(r"not\s+machine-checked", "checked", CFF))),
+):
+    check(f"negative: {desc} fails", bool(citation_problems(*args)), "accepted")
 
 print("ALL OK" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

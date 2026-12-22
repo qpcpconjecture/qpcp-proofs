@@ -22,6 +22,33 @@ SCHEMA = "qpcp-volumes-index/1"
 LABEL = ("Unreviewed manuscripts: agent-written research volumes; internal agent review reported; not machine-checked "
          "or externally refereed. None of them is a project result. Only steps formalized in Lean are project-verified.")
 READ_FIRST = ("qpcp_continuation_50-consolidated.pdf", "qpcp_continuation_51.pdf")
+# Citation fields. The year is the year the file was published on this site; every published file so far was added
+# in 2026 (tests/test_volumes_json.py compares it with each file's first commit when the history is available).
+AUTHOR = "qpcp-proofs project"
+YEAR = 2026
+REPO_URL = "https://github.com/qpcpconjecture/qpcp-proofs"
+STATUS = "AI-generated manuscript, not peer reviewed and not machine-checked"
+REQUEST = "If you use these volumes, please cite the project and the specific file with its SHA-256."
+_BIB = str.maketrans({c: "\\" + c for c in "&%$#_{}"})
+
+
+def citation(e):
+    """The citation of one volume: the fields, a plain-text form and a BibTeX form (the volumes page shows the
+    Continuation 50 one as its worked example)."""
+    key = "qpcp-proofs-" + re.sub(r"[^a-z0-9]+", "-", e["file"].lower().removesuffix(".pdf")).strip("-")
+    end = "" if e["title"][-1:] in ".?!" else "."
+    plain = (f"{AUTHOR} ({YEAR}). {e['title']}{end} File {e['file']}, SHA-256 {e['sha256']}. {REPO_URL}. {STATUS}.")
+    bibtex = "\n".join([
+        f"@misc{{{key},",
+        f"  author       = {{{{{AUTHOR}}}}},",
+        f"  year         = {{{YEAR}}},",
+        f"  title        = {{{e['title'].translate(_BIB)}}},",
+        f"  howpublished = {{File {e['file'].translate(_BIB)}, SHA-256 {e['sha256']}}},",
+        f"  url          = {{{REPO_URL}}},",
+        f"  note         = {{{STATUS}}}",
+        "}"])
+    return {"author": AUTHOR, "year": YEAR, "title": e["title"], "file": e["file"], "sha256": e["sha256"],
+            "url": REPO_URL, "status": STATUS, "plain": plain, "bibtex": bibtex}
 
 
 class Fault(Exception):
@@ -68,7 +95,8 @@ def build(page):
     if len(set(names)) != len(names):
         raise Fault("a file is listed twice")
     volumes = [{"file": e["file"], "volume": e["volume"], "title": e["title"], "pages": e["pages"], "bytes": e["bytes"],
-                "sha256": e["sha256"], "link": e["file"], "readFirst": e["file"] in READ_FIRST} for e in entries]
+                "sha256": e["sha256"], "link": e["file"], "readFirst": e["file"] in READ_FIRST, "citation": citation(e)}
+               for e in entries]
     return {
         "schema": SCHEMA,
         "label": LABEL,
@@ -77,6 +105,7 @@ def build(page):
         "readFirst": "Read the two entries marked readFirst before the earlier volumes: the consolidated report after "
                      "Continuation 49 (session 50) and Continuation 51, the latest volume. The report is added beside "
                      "the earlier volumes, not a replacement for them, and does not recertify any earlier proof.",
+        "citation": REQUEST + " Each entry's citation gives the fields, a plain-text form and a BibTeX form.",
         "volumes": volumes,
     }
 

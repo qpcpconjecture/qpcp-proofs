@@ -466,7 +466,12 @@ owner = re.search(r'owner:\s*"([^"]+)"', (ROOT / "docs" / "assets" / "site.js").
 stem = re.match(r"[A-Za-z]+", owner).group(0)
 LD = (ROOT / "docs" / "volumes-viii-ledger-decision.html").read_text()
 AD = (ROOT / "docs" / "volumes-viii-admissions-decision.html").read_text()
-for name, text in (("volumes.html", page), ("volumes-viii-decision.html", decision_page),
+# The one exception on volumes.html: the project's own repository URL, which its How to cite block gives in every
+# citation (the owner is an organization; any other use of the owner name still fails).
+_site = (ROOT / "docs" / "assets" / "site.js").read_text()
+_repo_url = f"https://github.com/{owner}/" + re.search(r'repo:\s*"([^"]+)"', _site).group(1)
+page_checked = page.replace(_repo_url, "")
+for name, text in (("volumes.html", page_checked), ("volumes-viii-decision.html", decision_page),
                    ("volumes-viii-ledger-decision.html", LD), ("volumes-viii-admissions-decision.html", AD)):
     visible = re.sub(r"<[^>]+>", " ", text)
     check(f"5. {name}: no maintainer account or name, no email address, no local home path",

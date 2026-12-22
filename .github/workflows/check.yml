@@ -635,7 +635,7 @@ jobs:
       - name: The volumes table (one table of Volumes I–XLIX listing exactly the tracked volume PDFs in order; every link resolves; page counts match the PDFs)
         run: python3 -I tests/test_volumes_index.py
 
-      - name: The machine-readable volumes index (generated from the volumes page; every hash and page count is the file's; the same volumes as the page; where to read first)
+      - name: The machine-readable volumes index and citations (generated from the volumes page; every hash and page count is the file's; the same volumes as the page; where to read first; How to cite and CITATION.cff)
         run: python3 -I tests/test_volumes_json.py
 
       - name: Draft archive batch rows, Continuation 50 and the single volumes table (files, rows, boundaries, the former batch page's addresses, totals)
