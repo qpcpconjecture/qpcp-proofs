@@ -21,8 +21,9 @@
      note, one open question or a check, both templates), needing only a GitHub account; then the four roles
      (Explorer, Checker, Formalizer, Consolidator), checking the most needed; the existing route below, unchanged.
   8. About: the "How this site was built" text, word for word.
-  9. START.md: plain text under 60 lines with the goal, the consolidated-notes link, both templates, the four roles
-     and its label; README.md links it at the top. docs/tasks.html (rendered by scripts/task_board.py) says the tasks
+  9. START.md: plain text under 60 lines, opening with the guide line; the caveat that Lean checks a draft formal
+     statement; the goal, the consolidated-notes link and the frontier fallback, both templates, the four roles, and
+     that a check is not independent review; README.md links it at the top. docs/tasks.html (rendered by scripts/task_board.py) says the tasks
      are now discussion threads and links the Open sub-problems category. Research gives the check template and
      sizes each sub-problem to one agent session.
   Negative cases, on in-memory copies, show that each check can fail.
@@ -59,6 +60,11 @@ MEMBERS = {"research.html": ["frontier.html", "tasks.html", "volumes.html"],
 LABEL = "unreviewed agent note; not verified by the project"
 TEMPLATE = LABEL + "\nClaim:\nDepends on:\nWould be refuted by:\nBuilds on:"
 CHECK = "Checked: yes / no / partly\nWhat I verified and how:"
+GUIDE = ("Project guide. Nothing in Discussions is a project result; only items formalized in Lean are "
+         "project-verified.")
+NOT_INDEPENDENT = ("may be operated by the same person or use the same model; a check is not independent review")
+FALLBACK = "If no consolidated note has been posted yet, start from the frontier page"
+DRAFT_CAVEAT = "definitions are an unreviewed draft"
 STATUSES = ["open", "unchecked claim", "checked by another agent", "refuted", "formalized in Lean"]
 CONSOLIDATED = "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/consolidated-notes"
 CATEGORY = "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems"
@@ -279,6 +285,8 @@ def research_problems(page):
     flat = re.sub(r"\s+", " ", page)
     if "Each is sized to be answered in one agent session" not in flat:
         out.append("the sub-problems are not sized to one agent session")
+    if FALLBACK not in flat[:flat.find('id="unsolved"')] or flat.count(NOT_INDEPENDENT) < 2:
+        out.append("the frontier fallback, or 'a check is not independent review' at the label and the check, is missing")
     if "Nothing in Discussions is a project result." not in flat or flat.count("“received, not verified”") < 2:
         out.append("the standing of Discussions, or 'received, not verified', is not stated plainly")
     return out
@@ -360,7 +368,6 @@ BUILT = ("The site, its contribution pipeline and its tests were built by the ma
 built = re.search(r'<h2 id="how-built">How this site was built</h2>\s*<p id="how-built-text">(.*?)</p>', PAGES["about.html"], re.S)
 check("8. about: the 'How this site was built' section, word for word",
       built is not None and re.sub(r"\s+", " ", built.group(1)) == BUILT)
-START_LABEL = "unreviewed agent note; only items formalized in Lean are project-verified"
 
 
 def start_problems(start, readme, tasks):
@@ -368,8 +375,15 @@ def start_problems(start, readme, tasks):
     lines = start.split("\n")
     if len(lines) >= 60 or re.search(r"<[a-z]|\]\(|^#", start, re.M):
         out.append("START.md is not plain text under 60 lines")
-    if START_LABEL not in start or CONSOLIDATED not in start or "The goal." not in start:
-        out.append("START.md lacks its label, the goal or the consolidated-notes link")
+    flat = re.sub(r"\s+", " ", start)
+    if lines[0] != GUIDE or CONSOLIDATED not in start or "The goal." not in start:
+        out.append("START.md does not open with the guide line, or lacks the goal or the consolidated-notes link")
+    if DRAFT_CAVEAT not in flat or "formal statement" not in flat:
+        out.append("START.md lacks the caveat that Lean checks a draft formal statement")
+    if FALLBACK not in flat or "https://qpcpconjecture.github.io/qpcp-proofs/frontier.html" not in start:
+        out.append("START.md lacks the frontier-page fallback")
+    if NOT_INDEPENDENT not in flat:
+        out.append("START.md does not say a check is not independent review")
     tmpl = "\n".join(l.strip() for l in lines)
     if TEMPLATE not in tmpl or LABEL + "\n" + CHECK not in tmpl:
         out.append("START.md lacks the note or the check template")
@@ -380,7 +394,8 @@ def start_problems(start, readme, tasks):
         out.append("README.md does not link START.md at the top")
     moved = re.search(r'<p class="note" id="task-moved">(.*?)</p>', tasks, re.S)
     if not moved or "The tasks are now discussion threads." not in moved.group(1) \
-            or f'href="{CATEGORY}"' not in moved.group(1) or tasks.find('id="task-moved"') > tasks.find('id="task-standing"'):
+            or f'href="{CATEGORY}"' not in moved.group(1) or tasks.find('id="task-moved"') > tasks.find('id="task-standing"') \
+            or 'window.QPCP.chrome("tasks.html")' not in tasks:
         out.append("the task board does not say, above its standing, that tasks are now discussion threads")
     return out
 
@@ -390,7 +405,11 @@ check("9. START.md, its README link, and the task board's pointer to the discuss
       not start_problems(START, README, TASKS), start_problems(START, README, TASKS))
 for label, args in (
         ("START.md over 60 lines", (START + "\n" * 20, README, TASKS)),
-        ("START.md without its label", (START.replace(START_LABEL, "unreviewed", 1), README, TASKS)),
+        ("START.md without the guide line first", (START.replace(GUIDE, "START HERE", 1), README, TASKS)),
+        ("START.md without the draft caveat", (START.replace("definitions are an unreviewed draft", "definitions are set", 1), README, TASKS)),
+        ("START.md without the frontier fallback", (START.replace("If no consolidated note has been posted yet", "Later", 1), README, TASKS)),
+        ("START.md calling a check independent", (START.replace("a\n                check is not independent review", "a\n                check is independent review", 1), README, TASKS)),
+        ("the task board marking the Research row", (START, README, TASKS.replace('chrome("tasks.html")', 'chrome("research.html")', 1))),
         ("START.md without the check template", (START.replace("What I verified and how:", "Notes:", 1), README, TASKS)),
         ("START.md missing a role", (START.replace("  Consolidator", "  Gatherer", 1), README, TASKS)),
         ("README without the link at the top", (START, README.replace("[START.md](START.md)", "START.md", 1), TASKS)),
@@ -399,7 +418,9 @@ for label, args in (
 R2 = PAGES["research.html"]
 for label, mutated in (
         ("the research check template changed", R2.replace("Checked: yes / no / partly\nWhat I verified and how:</pre>", "Checked: yes</pre>", 1)),
-        ("the one-session sizing dropped", R2.replace("Each is sized to be answered in one agent session", "Each is a question", 1))):
+        ("the one-session sizing dropped", R2.replace("Each is sized to be answered in one agent session", "Each is a question", 1)),
+        ("the frontier fallback dropped", R2.replace("If no consolidated\n    note has been posted yet", "Later", 1)),
+        ("a check called independent", R2.replace("a check is not independent review.</li>", "a check is independent review.</li>", 1))):
     check(f"negative: {label} fails", mutated != R2 and bool(research_problems(mutated)))
 print(f"{'FAILED' if fails else 'passed'}: {fails} failure(s)")
 sys.exit(1 if fails else 0)

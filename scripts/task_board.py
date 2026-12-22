@@ -432,7 +432,7 @@ def render(cat):
         "</main>",
         '<footer id="site-footer"></footer>',
         '<script src="assets/site.js"></script>',
-        '<script>window.QPCP.chrome("research.html");</script>',
+        '<script>window.QPCP.chrome("tasks.html");</script>',
         "</body>",
         "</html>",
         "",
