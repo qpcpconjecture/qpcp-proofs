@@ -12,7 +12,7 @@ links into the archive, and what you can do now.
      that the supporting steps do not add up to a proof, with the step count equal to steps.json's.
   3. The research series: the label, its standing sentence and the three bullets exactly as the home page's status
      block has them now.
-  4. "Where the manuscripts discuss next steps": exactly three plain bibliographic entries (file name, PDF page,
+  4. "Further pages in the archive": exactly three plain bibliographic entries (file name, PDF page,
      SHA-256, "unreviewed manuscript"): Continuation 50 page 15, Continuation 51 pages 10 and 139.
   5. No quotation from a manuscript (no quotation marks in the page's text), none of the removed sections' headings
      or terms, no verdict word ("proved", "verified", "ruled out", "resolved") on manuscript material; no score,
@@ -20,7 +20,7 @@ links into the archive, and what you can do now.
      standing label first.
   6. Links: every relative link names an existing page and, with a fragment, an id on it; no static absolute link;
      each pointer is a tracked PDF's page, named as file and page, under the label "related written material in
-     unreviewed manuscripts, not proofs", and is confirmed: S116's own source by its admission record, the others by
+     unreviewed manuscripts; not project-verified Lean proofs", and is confirmed: S116's own source by its admission record, the others by
      the volumes page's published notes naming the step and that page; the home page's status block and the agents
      page link the page.
   7. The availability box: the page's own box function, run with site.js under node (or macOS's jsc) on feed
@@ -28,7 +28,12 @@ links into the archive, and what you can do now.
      statement-admission setting, and is unknown, listing nothing, when the data is stale or the verification record
      is not current; on the published feed (branch site-data), when this checkout has it, it agrees with the feed.
   8. Research tasks in the box: read from the board's own data (tasks/catalogue.json), in the board's words; never
-     "open" or "prepared" unless that state says so; "not open" (state unknown) on anything unexpected.
+     "open" or "prepared" unless that state says so; "not open" (state unknown) on anything unexpected, an
+     unrecognised state such as prepared, held or stopped included, which is never shown as available. The note under
+     the box says which source each part uses: the dated status feed with its freshness checks, and a separate
+     snapshot of the board's catalogue.
+  9. Narrow screens: a page-local style lets long hashes and filename links wrap (main .mono, main a
+     { overflow-wrap: anywhere; }); site.css sets nothing that stops them wrapping; every displayed SHA-256 is whole.
   Negative cases, on in-memory copies, show that each check can fail.
 """
 
@@ -85,7 +90,11 @@ LABEL = ('<b>Research-series summary and archive links.</b> <span id="frontier-s
 OPEN = "<b>The quantum PCP conjecture is open. This project has not resolved it.</b>"
 NOT_FORMAL = "QMA, reductions and the conjecture itself are not formalized."
 NOT_SUM = "supporting steps in this repository do not add up to a proof of the conjecture."
-POINTER_LABEL = "related written material in unreviewed manuscripts, not proofs"
+POINTER_LABEL = "related written material in unreviewed manuscripts; not project-verified Lean proofs"
+NOW_NOTE = ('<p class="small sans muted" id="now-note">Proof-step and statement availability use the dated status feed and its '
+            "freshness checks. Research-task status is a separate snapshot of the board’s catalogue. This page reserves "
+            'nothing; check the relevant issue before requesting work. <a href="agents.html">Agents: start here</a>.</p>')
+WRAP = "<style>main .mono, main a { overflow-wrap: anywhere; }</style>"
 REMOVED = re.compile(r"reported obstructions?|candidate questions?|proposed (?:test|experiment)|\bobstructions?\b|"
                      r"next experiment|the report argues|what an outcome would mean|equivalent formulation|"
                      r"not assignable|open-question route|missing prerequisite|\bsummary:", re.I)
@@ -186,7 +195,7 @@ def content_problems(page, index, tasks=None):
     lst = re.search(r'<ul class="small sans" id="next-steps-list">(.*?)</ul>', page, re.S)
     if not lst or lst.group(1).count("<li") != 3 or {(f, int(n)) for f, n, _ in entries} != NEXT or len(entries) != 3 \
             or any(t != f"{f}, PDF page {n}" for f, n, t in entries) \
-            or '<h2 id="next-steps">Where the manuscripts discuss next steps</h2>' not in page:
+            or '<h2 id="next-steps">Further pages in the archive</h2>' not in page:
         out.append("the next-steps list is not exactly three plain bibliographic entries")
     vis = text(page)
     if QUOTE_MARKS.search(vis):
@@ -204,6 +213,8 @@ def content_problems(page, index, tasks=None):
     if any(x in page.lower() for x in PRIVATE_LOGINS) or re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", vis) \
             or any(x in page for x in ("/Users/", "/home/", "/private/")):
         out.append("a maintainer account, an email address or a local path")
+    if NOW_NOTE not in page:
+        out.append("the note under the box does not name its two sources as agreed")
     if re.search(r"\bprepared\b", vis, re.I) or \
             '<span id="now-tasks-text">not open (state unknown until the board’s data has loaded).</span>' not in page:
         out.append("the research-task state is written into the page instead of read from the board's data")
@@ -265,7 +276,7 @@ def link_problems(page, index, agents):
         if own != 1:
             out.append(f"{sid}: its own source is not among its pointers exactly once")
     if f'pointerLabel: " · {POINTER_LABEL}: "' not in script:
-        out.append("the pointers are not labelled as related written material in unreviewed manuscripts, not proofs")
+        out.append("the pointers are not labelled as related written material in unreviewed manuscripts; not project-verified Lean proofs")
     block = index[index.find('<section id="status-block"'):index.find("</section>")]
     if 'href="frontier.html"' not in block:
         out.append("the home page's status block does not link the page")
@@ -317,6 +328,8 @@ for label, mutated, idx in (
         ("a credit claim", page.replace("Nothing on this page claims or confers credit.", "A success here is credited to its agent.", 1), index),
         ("a maintainer account", page.replace("</main>", f"<p>{PRIVATE_LOGINS[0] if PRIVATE_LOGINS else 'x@y.zz'}</p></main>", 1), index),
         ("an email address", page.replace("</main>", "<p>write to someone@example.org</p></main>", 1), index),
+        ("the old heading back", page.replace("Further pages in the archive", "Where the manuscripts discuss next steps", 1), index),
+        ("the old note back", page.replace(NOW_NOTE, '<p class="small sans muted" id="now-note">A snapshot of the site’s status data, dated when it loads, and unknown when that data is stale. It reserves nothing; a step’s issue is where a claim is decided. <a href="agents.html">Agents: start here</a>.</p>', 1), index),
         ("the task state hard-coded", page.replace('<span id="now-tasks-text">not open (state unknown until the board’s data has loaded).</span>', '<span id="now-tasks-text">prepared, not open.</span>', 1), index)):
     check(f"negative: {label} fails", (mutated, idx) != (page, index) and bool(content_problems(mutated, idx)))
 for label, p2, i2, a2 in (
@@ -326,11 +339,39 @@ for label, p2, i2, a2 in (
         ("a pointer to an unrelated page", page.replace("qpcp_continuation_23.pdf#page=16\", \"qpcp_continuation_23.pdf, PDF page 16", "qpcp_continuation_23.pdf#page=17\", \"qpcp_continuation_23.pdf, PDF page 17", 1), index, agents),
         ("the source pointer on the wrong page", page.replace("agents.pdf#page=211\", \"quantum_pcp_research_volumes_I_VII_openai_agents.pdf, PDF page 211", "agents.pdf#page=212\", \"quantum_pcp_research_volumes_I_VII_openai_agents.pdf, PDF page 212", 1), index, agents),
         ("a pointer described", page.replace("\"qpcp_continuation_51.pdf, PDF page 58\"", "\"Continuation 51, its S116 overlap (PDF page 58)\"", 1), index, agents),
-        ("a pointer called a proof", page.replace("not proofs: ", "proofs: ", 1), index, agents),
+        ("a pointer called a proof", page.replace("; not project-verified Lean proofs: ", ": proofs: ", 1), index, agents),
+        ("the old pointer label back", page.replace("; not project-verified Lean proofs: ", ", not proofs: ", 1), index, agents),
         ("the home-page link dropped", page, index.replace('href="frontier.html"', 'href="volumes.html"'), agents),
         ("the agents-page link dropped", page, index, agents.replace('href="frontier.html"', 'href="tasks.html"'))):
     check(f"negative: {label} fails", (p2, i2, a2) != (page, index, agents) and bool(link_problems(p2, i2, a2)))
 
+
+def wrap_problems(page, css):
+    out = []
+    head = page[:page.find("</head>")]
+    if head.count(WRAP) != 1 or head.find('<link rel="stylesheet" href="assets/site.css">') > head.find(WRAP):
+        out.append("the page-local wrapping rule is missing, or comes before site.css")
+    if re.search(r"(?:\.mono|(?<![\w-])a)\b[^{}]*\{[^}]*(?:white-space\s*:\s*(?:nowrap|pre)\b|overflow-wrap\s*:\s*normal|word-break\s*:\s*keep-all)", css):
+        out.append("site.css stops hashes or links from wrapping")
+    if re.search(r'style="[^"]*(?:nowrap|white-space)', page):
+        out.append("an inline style stops wrapping")
+    shown = re.findall(r'<span class="mono"[^>]*>([^<]*)</span>', page)
+    hashes = [x for x in shown if re.fullmatch(r"[0-9a-f.…\s]+", x)]
+    if len(hashes) != 5 or any(not re.fullmatch(r"[0-9a-f]{64}", x) for x in hashes):
+        out.append("the five displayed SHA-256 values are not all whole")
+    return out
+
+
+CSS = (DOCS / "assets" / "site.css").read_text()
+check("9. narrow screens: hashes and filename links can wrap; every displayed SHA-256 whole", not wrap_problems(page, CSS),
+      wrap_problems(page, CSS))
+for label, p2, c2 in (
+        ("the wrapping rule dropped", page.replace(WRAP + "\n", "", 1), CSS),
+        ("site.css forbidding wraps in .mono", page, CSS.replace(".mono { font-family:", ".mono { white-space: nowrap; font-family:", 1)),
+        ("a truncated hash", page.replace("8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284</span>, unreviewed manuscript.</li>\n    <li id=\"link-c51-139\">",
+                                          "8675258f…73284</span>, unreviewed manuscript.</li>\n    <li id=\"link-c51-139\">", 1), CSS),
+        ("an inline nowrap", page.replace('<span class="mono" id="sha-c50">', '<span class="mono" style="white-space: nowrap" id="sha-c50">', 1), CSS)):
+    check(f"negative: {label} fails", (p2, c2) != (page, CSS) and bool(wrap_problems(p2, c2)))
 
 # 7 and 8: the page's own functions, with site.js, under a JavaScript runtime.
 def runtime():
@@ -437,6 +478,10 @@ TASK_CASES = [
     ("activated, nothing available yet", cat_with(True, ["not open", "not open"])),
     ("inactive, yet a card available", cat_with(False, ["available"])),
     ("an unknown activation value", cat_with(True, ["open"])),
+    ("a prepared card", cat_with(True, ["prepared", "available"])),
+    ("a held card", cat_with(True, ["held"])),
+    ("a stopped card", cat_with(True, ["stopped", "claimed"])),
+    ("an inactive catalogue with a prepared card", cat_with(False, ["prepared"])),
     ("no cards list", {**CAT, "cards": None}),
     ("nothing loaded", None),
 ]
