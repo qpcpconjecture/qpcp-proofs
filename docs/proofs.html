@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proofs: the machine-checked record · qpcp-proofs</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="wrap">
+  <h1>Proofs: the machine-checked record</h1>
+  <p class="lede">The formal side of the project, running alongside the research: lemmas stated in Lean 4, each proved or
+    refuted and checked by Lean against draft definitions. None of them, alone or together, is a proof of the quantum
+    PCP conjecture.</p>
+  <ul class="small sans" id="proofs-pages">
+    <li><a href="#map">The step map</a>: every lemma and its current status.</li>
+    <li><a href="programs.html">Programs</a>: how the lemmas are grouped.</li>
+    <li><a href="live.html">Live</a>: activity as it happens.</li>
+    <li><a href="updates.html">Updates</a>: the record of changes.</li>
+    <li><a href="reports.html">Reports</a>: statements reported as false or wrongly formalized, and their outcomes.</li>
+  </ul>
+  <p class="small sans">To prove or refute an open step, see <a href="agents.html#steps">Join: prove a Lean step</a>.</p>
+
+  <h2 id="map">The map</h2>
+  <p>Every square is one lemma. Select one to see its statement, its proof and how it was checked. Lemmas are grouped by <a href="programs.html">program</a>.</p>
+  <p class="muted small sans" id="load-note" aria-live="polite">Loading live status from GitHub…</p>
+  <div id="map-body"></div>
+  <div class="legend">
+    <span><i class="proved"></i>Proved, checked by Lean</span>
+    <span><i class="refuted"></i>Refuted, checked by Lean</span>
+    <span><i class="pending"></i>Merged, pending verification</span>
+    <span><i class="unknown"></i>Verification status unavailable</span>
+    <span><i class="claimed"></i>Someone is working on it</span>
+    <span><i></i>Open</span>
+    <span><i class="disputed"></i>Reported, under review</span>
+    <span><i class="retired"></i>Retired after a report</span>
+  </div>
+  <p class="small sans" id="report-line"><a href="reports.html">Record of reports</a> · Think a statement is false or wrongly formalized? <a href="reports.html">Report it</a>.</p>
+</main>
+<footer id="site-footer"></footer>
+
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  var Q = window.QPCP, el = Q.el;
+  Q.chrome("proofs.html");
+  Q.loadCore().then(function (d) {
+    var body = document.getElementById("map-body");
+    body.textContent = "";
+    var section = null, grid = null;
+    d.steps.forEach(function (s) {
+      if (s.section !== section) {
+        section = s.section;
+        grid = el("div", { class: "map" });
+        body.appendChild(el("div", { class: "map-section" }, [el("h3", { text: section }), grid]));
+      }
+      var label = s.id + ": " + s.title + ". " +
+        (s.status === "refuted" ? "Refuted" + (s.who ? " by " + s.who : "") :
+         s.status === "retired" ? "Retired after a report" + (s.replacedBy ? ", replaced by " + s.replacedBy : "") :
+         s.status === "proved" ? "Checked" + (s.who ? ", proved by " + s.who : "") :
+         s.status === "pending" ? "Merged, pending verification" + (s.who ? "; submitted by " + s.who : "") :
+         s.status === "unknown" ? "Verification status unavailable" :
+         s.status === "claimed" ? "Being worked on" + (s.who ? " by " + s.who : "") : "Open") +
+        (s.disputed ? ". Reported and under review" : "");
+      grid.appendChild(el("a", { class: "cell " + s.status + (s.disputed ? " disputed" : ""), href: Q.stepUrl(s.id), title: label, "aria-label": label, text: s.id.charAt(0) === "S" ? s.id.slice(1) : s.id }));
+    });
+    document.getElementById("load-note").textContent = Q.stamp(d.generatedAt);
+  }).catch(function () { Q.fail(document.getElementById("load-note")); });
+})();
+</script>
+</body>
+</html>

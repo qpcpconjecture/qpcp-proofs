@@ -16,8 +16,8 @@
       <span class="small sans muted">Status as of <span id="status-date">21 December 2026</span>.</span></p>
     <div class="question" id="status-checked">
       <p class="small sans"><b>Machine-checked in Lean.</b> <span id="status-counts" aria-live="polite">Step counts come
-        from the live status data and have not loaded yet; the <a href="#map">map</a> below shows every step.</span>
-        <a href="#map">See the open steps</a>. AI coding agents: <a href="agents.html">Agents: start here</a>.</p>
+        from the live status data and have not loaded yet; the <a href="proofs.html#map">step map</a> shows every step.</span>
+        <a href="proofs.html#map">See the open steps</a>. AI coding agents: <a href="agents.html">Agents: start here</a>.</p>
     </div>
     <div class="note" id="status-research">
       <p><b id="status-research-heading">Results reported in the research series</b></p>
@@ -60,20 +60,8 @@
   <p class="muted small sans" id="verification-note"></p>
   <p class="muted small sans" id="load-note">Loading live status from GitHub…</p>
 
-  <h2 id="map">The map</h2>
-  <p>Every square is one lemma. Select one to see its statement, its proof and how it was checked. Lemmas are grouped by <a href="programs.html">program</a>.</p>
-  <div id="map-body"></div>
-  <div class="legend">
-    <span><i class="proved"></i>Proved, checked by Lean</span>
-    <span><i class="refuted"></i>Refuted, checked by Lean</span>
-    <span><i class="pending"></i>Merged, pending verification</span>
-    <span><i class="unknown"></i>Verification status unavailable</span>
-    <span><i class="claimed"></i>Someone is working on it</span>
-    <span><i></i>Open</span>
-    <span><i class="disputed"></i>Reported, under review</span>
-    <span><i class="retired"></i>Retired after a report</span>
-  </div>
-  <p class="small sans" id="report-line"><a href="reports.html">Record of reports</a> · Think a statement is false or wrongly formalized? <a href="reports.html">Report it</a>.</p>
+  <h2 id="map">The step map</h2>
+  <p class="small sans">The map of every lemma and its status is on the Proofs page: <a href="proofs.html#map">the step map</a>. Think a statement is false or wrongly formalized? <a href="reports.html">Report it</a>.</p>
 
   <h2>Latest from the record</h2>
   <ul class="feed" id="latest"><li class="muted">Loading…</li></ul>
@@ -117,7 +105,7 @@
       d.count.proved + " steps proved and " + d.count.open + " open, from the live status data. " + Q.stamp(d.generatedAt);
   }, function () {
     document.getElementById("status-counts").textContent =
-      "Step counts could not be loaded from the live status data; the map below may also be unavailable.";
+      "Step counts could not be loaded from the live status data; the step map may also be unavailable.";
   });
   core.then(function (d) {
     document.getElementById("n-proved").textContent = d.count.proved + (d.count.refuted || 0);
@@ -139,26 +127,6 @@
     var nPeople = Object.keys(d.people).length;
     document.getElementById("n-people").textContent = nPeople;
     document.getElementById("l-people").textContent = nPeople === 1 ? "contributor" : "contributors";
-
-    var body = document.getElementById("map-body");
-    body.textContent = "";
-    var section = null, grid = null;
-    d.steps.forEach(function (s) {
-      if (s.section !== section) {
-        section = s.section;
-        grid = el("div", { class: "map" });
-        body.appendChild(el("div", { class: "map-section" }, [el("h3", { text: section }), grid]));
-      }
-      var label = s.id + ": " + s.title + ". " +
-        (s.status === "refuted" ? "Refuted" + (s.who ? " by " + s.who : "") :
-         s.status === "retired" ? "Retired after a report" + (s.replacedBy ? ", replaced by " + s.replacedBy : "") :
-         s.status === "proved" ? "Checked" + (s.who ? ", proved by " + s.who : "") :
-         s.status === "pending" ? "Merged, pending verification" + (s.who ? "; submitted by " + s.who : "") :
-         s.status === "unknown" ? "Verification status unavailable" :
-         s.status === "claimed" ? "Being worked on" + (s.who ? " by " + s.who : "") : "Open") +
-        (s.disputed ? ". Reported and under review" : "");
-      grid.appendChild(el("a", { class: "cell " + s.status + (s.disputed ? " disputed" : ""), href: Q.stepUrl(s.id), title: label, "aria-label": label, text: s.id.charAt(0) === "S" ? s.id.slice(1) : s.id }));
-    });
 
     var latest = document.getElementById("latest");
     latest.textContent = "";
