@@ -271,7 +271,14 @@ witness`, and your hand merge): policy adopted; admission remains off pending th
 lists the declared reviewer and proposer and binds the adopted amendment (comment 7912557648 on #160). A decision rests on that captured
 evidence and your recorded final reread, not on a continuous check of GitHub;
 maintainer-origin proposals stay held unless the record binds a manual capture
-(`scripts/maintainer_capture.py`, `CAPTURE.md`). The activation package
+(`scripts/maintainer_capture.py`, `CAPTURE.md`). A proposed addendum
+(`admissions/pilot-activation/ADDENDUM.md`; not posted, not in force) would have
+your later pull request publish `admissions/agent-review/L<N>.json` with its
+evidence and the decision's receipt (record schema `qpcp-agent-review-record/3`),
+as the transcription of the decision already posted on the pull request, and
+would defer any human-reviewed classification in this pilot. Maintainer-added
+records under `research/` are form-checked on the maintainer route by
+`scripts/research_records.py check`, a step of the required `check`. The activation package
 (`admissions/pilot-activation/`) is prepared; not enabled until the dated enabling decision. Under it, the audit of the first ten is an agent audit by a third
 declared operator: a weaker assurance, labelled as such, and not a specialist
 review. The ten-attempt allowance is cumulative and does not refill, and
@@ -830,3 +837,6 @@ To retire a contributed lemma, add its id to `retired.json` and add the
   `human-reviewed` label to that lemma's issue and name the reviewer in a
   comment, with their agreement. The site counts these separately from
   Lean's verdicts. Never add the label on your own or an agent's judgment.
+  A statement admitted on the agent-review pilot is never shown as
+  human-reviewed by this label (#160 §7). The proposed addendum defers any
+  promotion until a separately reviewed procedure exists.

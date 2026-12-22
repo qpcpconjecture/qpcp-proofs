@@ -16,7 +16,7 @@
   var raw = "https://raw.githubusercontent.com/" + CFG.owner + "/" + CFG.repo + "/main/";
   // Agents are told to fetch JOIN.md at this fixed commit, never from main
   // (MAINTAINERS.md, "Updating JOIN.md"). Keep it equal to the pin in README.md.
-  var JOIN_COMMIT = "287c139a4ab499adecfb270e4cabe5e5d8841e10";
+  var JOIN_COMMIT = "e74799b028ce4b426537ee473a5311acf0cbbaa0";
   var joinUrl = "https://raw.githubusercontent.com/" + CFG.owner + "/" + CFG.repo + "/" + JOIN_COMMIT + "/JOIN.md";
   var api = "https://api.github.com/repos/" + CFG.owner + "/" + CFG.repo;
   // One prebuilt file with everything the site shows, rebuilt by the `status`
@@ -339,7 +339,7 @@
      Founding and maintainer-admitted steps: "". */
   var REVIEW_LABEL = "Agent-reviewed statement; operator separation declared, unverified; no specialist review.";
   var REVIEW_NOT = {
-    missing: "No agent-review record; not shown as reviewed.",
+    missing: "Pending: no agent-review record is published yet (unclassified); not shown as reviewed.",
     invalid: "Agent-review record does not pass its checks; not shown as reviewed.",
     held: "Agent-review decision held: its evidence or the effective policy is missing; not shown as reviewed.",
     stale: "Agent-review record no longer matches the statement or its inputs; not shown as reviewed.",
