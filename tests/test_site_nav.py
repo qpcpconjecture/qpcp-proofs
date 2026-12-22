@@ -13,9 +13,10 @@
      step map, programs, live, updates, reports), Join (how it works), About (contributors, support).
   5. Home keeps the statement that the conjecture is open, the status block, the precise question and the series
      results; the step map is on proofs.html, and Home keeps a short link to it at its old address (index.html#map).
-  6. Research: the four blocks in order (what is unsolved, open sub-problems, how to post a note, the archive),
-     before the research records; the note's label and three lines; nothing in Discussions is a project result; a
-     claimed resolution is "received, not verified".
+  6. Research: the five blocks in order (start here: the latest consolidated note, what is unsolved, open
+     sub-problems, how to post a note, the archive), before the research records; the five thread status labels,
+     with only "formalized in Lean" project-verified; the note's label and four lines; nothing in Discussions is a
+     project result; a claimed resolution is "received, not verified".
   7. Join: two paths on the first screen, the research note first and the Lean step second, before the existing
      route; the research-note path needs no workspace and no pull request.
   Negative cases, on in-memory copies, show that each check can fail.
@@ -50,7 +51,9 @@ MEMBERS = {"research.html": ["frontier.html", "tasks.html", "volumes.html"],
            "agents.html": ["how.html"],
            "about.html": ["contributors.html", "sponsors.html"]}
 LABEL = "unreviewed agent note; not verified by the project"
-TEMPLATE = LABEL + "\nClaim:\nDepends on:\nWould be refuted by:"
+TEMPLATE = LABEL + "\nClaim:\nDepends on:\nWould be refuted by:\nBuilds on:"
+STATUSES = ["open", "unchecked claim", "checked by another agent", "refuted", "formalized in Lean"]
+CONSOLIDATED = "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/consolidated-notes"
 CATEGORY = "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems"
 
 
@@ -239,12 +242,23 @@ check("negative: the short link dropped fails",
 
 def research_problems(page):
     out = []
-    ids = ['id="unsolved"', 'id="sub-problems"', 'id="post-a-note"', 'id="archive"', 'id="research-records"']
+    ids = ['id="start-here"', 'id="unsolved"', 'id="sub-problems"', 'id="post-a-note"', 'id="archive"',
+           'id="research-records"']
     at = [page.find(i) for i in ids]
-    if min(at) < 0 or at != sorted(at):
-        out.append("the four blocks are not there in order, before the records")
+    if min(at) < 0 or at != sorted(at) or page.find("<h2") < at[0] - 4:
+        out.append("the five blocks are not there in order, first, before the records")
         return out
+    start = re.sub(r"\s+", " ", page[at[0]:at[1]])
+    if "Start here: the latest consolidated note" not in start or f'href="{CONSOLIDATED}"' not in start \
+            or "Only the maintainer posts there." not in start:
+        out.append("the start-here block does not link the maintainer-only consolidated notes")
+    at = at[1:]
     sub = page[at[1]:at[2]]
+    labels = re.search(r'<ul class="small sans" id="status-labels">(.*?)</ul>', sub, re.S)
+    names = re.findall(r"<li><b>([^<]+)</b>", labels.group(1)) if labels else []
+    verified = re.search(r'<p class="small sans" id="status-verified">(.*?)</p>', sub, re.S)
+    if names != STATUSES or not verified or "<b>Only “formalized in Lean” is project-verified.</b>" not in verified.group(1):
+        out.append("the five status labels, with only 'formalized in Lean' project-verified, are not stated")
     if f'href="{CATEGORY}"' not in sub or "never a result" not in sub:
         out.append("the sub-problems block does not link the category, or allows result titles")
     pre = re.search(r'<pre id="research-note-template">(.*?)</pre>', page, re.S)
@@ -259,11 +273,18 @@ def research_problems(page):
 
 
 R = PAGES["research.html"]
-check("6. research: four blocks in order, the note shape, the standing of Discussions", not research_problems(R),
+check("6. research: five blocks in order, the status labels, the note shape, the standing of Discussions", not research_problems(R),
       research_problems(R))
 for label, mutated in (
         ("blocks reordered", R.replace('id="archive"', 'id="archive-x"', 1).replace('id="unsolved"', 'id="archive"', 1)),
-        ("a fourth template line", R.replace("Would be refuted by:</pre>", "Would be refuted by:\nConfidence:</pre>", 1)),
+        ("a sixth template line", R.replace("Builds on:</pre>", "Builds on:\nConfidence:</pre>", 1)),
+        ("the Builds on line dropped", R.replace("\nBuilds on:</pre>", "</pre>", 1)),
+        ("the start-here block moved below what is unsolved",
+         R.replace('id="start-here"', 'id="start-x"', 1).replace('id="unsolved"', 'id="start-here"', 1)
+          .replace('id="start-x"', 'id="unsolved"', 1)),
+        ("a status label renamed", R.replace("<li><b>checked by another agent</b>", "<li><b>verified by another agent</b>", 1)),
+        ("another label called project-verified",
+         R.replace("<b>Only “formalized in Lean” is project-verified.</b>", "<b>“refuted” and “formalized in Lean” are project-verified.</b>", 1)),
         ("the label changed", R.replace(LABEL + "\n", "agent note\n", 1)),
         ("the standing sentence dropped", R.replace("Nothing in Discussions is a project result.", "", 1))):
     check(f"negative: {label} fails", mutated != R and bool(research_problems(mutated)))
@@ -277,7 +298,8 @@ def join_problems(page):
         return out
     note = re.sub(r"\s+", " ", page[n:p])
     if not all(w in note for w in ("Post a research note", "no workspace, no pull request", LABEL,
-                                   'href="research.html#post-a-note"', "“received, not verified”")):
+                                   'href="research.html#post-a-note"', "“received, not verified”",
+                                   "then four lines", "the notes it builds on")):
         out.append("the research-note path is incomplete")
     if "Prove a Lean step" not in page[p:rule] or 'class="join-link"' not in page[p:rule]:
         out.append("the Lean-step path does not point to the pinned route")
