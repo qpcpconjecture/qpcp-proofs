@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""The five-tab site bar (docs/assets/site.js PAGES and GROUPS) and the pages that group the rest.
+
+    python3 -I tests/test_site_nav.py
+
+  1. The bar is exactly Home, Research, Proofs, Join, About, in that order, at index.html, research.html,
+     proofs.html, agents.html and about.html.
+  2. No page was removed: every page of the former eleven-tab bar exists and is in exactly one group, and every
+     group link names an existing page and, with a fragment, an id on it.
+  3. Behaviour: site.js chrome(), run under node (or macOS's jsc) for every page's own chrome() argument, marks
+     exactly one tab, the tab of that page's group, and shows that group's pages with the page itself current.
+  4. Each group's landing page links its pages in its own body: Research (frontier, tasks, volumes), Proofs (the
+     step map, programs, live, updates, reports), Join (how it works), About (contributors, support).
+  5. Home keeps the statement that the conjecture is open, the status block, the precise question and the series
+     results; the step map is on proofs.html, and Home keeps a short link to it at its old address (index.html#map).
+  6. Research: the four blocks in order (what is unsolved, open sub-problems, how to post a note, the archive),
+     before the research records; the note's label and three lines; nothing in Discussions is a project result; a
+     claimed resolution is "received, not verified".
+  7. Join: two paths on the first screen, the research note first and the Lean step second, before the existing
+     route; the research-note path needs no workspace and no pull request.
+  Negative cases, on in-memory copies, show that each check can fail.
+"""
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+SITE = (DOCS / "assets" / "site.js").read_text()
+fails = 0
+
+
+def check(desc, okay, detail=""):
+    global fails
+    fails += not okay
+    print(("  ok    " if okay else "  FAIL  ") + desc + ("" if okay or not detail else f": {detail}"))
+
+
+BAR = [["index.html", "Home"], ["research.html", "Research"], ["proofs.html", "Proofs"], ["agents.html", "Join"],
+       ["about.html", "About"]]
+FORMER = ["index.html", "programs.html", "live.html", "updates.html", "reports.html", "volumes.html", "research.html",
+          "how.html", "contributors.html", "about.html", "sponsors.html"]
+MEMBERS = {"research.html": ["frontier.html", "tasks.html", "volumes.html"],
+           "proofs.html": ["#map", "programs.html", "live.html", "updates.html", "reports.html"],
+           "agents.html": ["how.html"],
+           "about.html": ["contributors.html", "sponsors.html"]}
+LABEL = "unreviewed agent note; not verified by the project"
+TEMPLATE = LABEL + "\nClaim:\nDepends on:\nWould be refuted by:"
+CATEGORY = "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems"
+
+
+def js_array(src, name):
+    m = re.search(r"var " + name + r" = (\[.*?\]);\n", src, re.S)
+    return json.loads(m.group(1)) if m else None
+
+
+def js_groups(src):
+    m = re.search(r"var GROUPS = (\{.*?\});\n", src, re.S)
+    return json.loads(m.group(1)) if m else None
+
+
+def bar_problems(src):
+    out = []
+    if js_array(src, "PAGES") != BAR:
+        out.append(f"the bar is not {BAR}")
+    groups = js_groups(src)
+    if not groups or set(groups) != {"research.html", "proofs.html", "agents.html", "about.html"}:
+        return out + ["the groups are not the four non-Home tabs"]
+    seen = {}
+    for tab, links in groups.items():
+        if links[0][0] != tab:
+            out.append(f"group {tab} does not start with its tab")
+        for href, _ in links:
+            target, _, frag = href.partition("#")
+            seen.setdefault(target, set()).add(tab)
+            f = DOCS / target
+            if not f.is_file():
+                out.append(f"missing page {href}")
+            elif frag and f'id="{frag}"' not in f.read_text():
+                out.append(f"missing id {href}")
+    for page in FORMER:
+        if not (DOCS / page).is_file():
+            out.append(f"former page removed: {page}")
+        elif page != "index.html" and len(seen.get(page, ())) != 1:
+            out.append(f"{page} is not in exactly one group")
+    return out
+
+
+check("1-2. the five tabs in order; no former page removed; each in one group; every group link resolves",
+      not bar_problems(SITE), bar_problems(SITE))
+for label, mutated in (
+        ("a sixth tab", SITE.replace('["about.html", "About"]\n', '["about.html", "About"],\n    ["live.html", "Live"]\n', 1)),
+        ("two tabs swapped", SITE.replace('["research.html", "Research"],\n    ["proofs.html", "Proofs"]',
+                                          '["proofs.html", "Proofs"],\n    ["research.html", "Research"]', 1)),
+        ("a page left out of every group", SITE.replace('["live.html", "Live"], ', "", 1)),
+        ("a group link to a missing id", SITE.replace('"proofs.html#map"', '"proofs.html#no-such-id"', 1))):
+    check(f"negative: {label} fails", mutated != SITE and bool(bar_problems(mutated)))
+
+
+# 3. Behaviour under a JavaScript runtime, with a minimal stand-in for the DOM.
+def runtime():
+    for c in ("node", "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc"):
+        found = shutil.which(c) if "/" not in c else (c if Path(c).exists() else None)
+        if found:
+            return found
+    return None
+
+
+DOM = r"""
+function Node(tag) { this.tag = tag; this.kids = []; this.attrs = {}; this.textContent = ""; this.className = ""; }
+Node.prototype.setAttribute = function (k, v) { this.attrs[k] = String(v); };
+Node.prototype.getAttribute = function (k) { return this.attrs.hasOwnProperty(k) ? this.attrs[k] : null; };
+Node.prototype.appendChild = function (c) { this.kids.push(c); return c; };
+var NODES = {};
+var document = {
+  createElement: function (t) { return new Node(t); },
+  createTextNode: function (t) { var n = new Node("#text"); n.textContent = t; return n; },
+  getElementById: function (id) { if (id === "site-header" || id === "site-footer") return NODES[id] || (NODES[id] = new Node(id)); return null; }
+};
+var window = {};
+var sessionStorage = { getItem: function () { return null; }, setItem: function () {} };
+"""
+
+
+def chrome_runs(src, actives):
+    rt = runtime()
+    if not rt:
+        return None
+    harness = (DOM + src + "\nvar ACT = " + json.dumps(actives) + ";\n"
+               "var out = ACT.map(function (a) { NODES = {}; window.QPCP.chrome(a);\n"
+               "  var navs = []; (function walk(n) { if (n.tag === 'nav') navs.push(n); n.kids.forEach(walk); })(NODES['site-header']);\n"
+               "  return navs.map(function (nv) { return { label: nv.getAttribute('aria-label'), links: nv.kids.map(function (k) {\n"
+               "    return [k.getAttribute('href'), k.textContent, k.getAttribute('aria-current')]; }) }; }); });\n"
+               "var s = JSON.stringify(out);\nif (typeof console !== 'undefined' && console.log) console.log(s); else print(s);\n")
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "harness.js"
+        f.write_text(harness)
+        r = subprocess.run([rt, str(f)], capture_output=True, text=True, timeout=60, cwd=tmp)
+    try:
+        return dict(zip(actives, json.loads(r.stdout.strip().splitlines()[-1])))
+    except Exception:
+        return {"error": r.stderr[-400:]}
+
+
+ACTIVES = sorted({m for p in DOCS.glob("*.html") for m in re.findall(r'chrome\("([^"]*)"\)', p.read_text())})
+GROUPS = js_groups(SITE) or {}
+
+
+def tab_of(active):
+    if active in [p for p, _ in BAR]:
+        return active
+    hits = [t for t, links in GROUPS.items() if active in [h for h, _ in links]]
+    return hits[0] if len(hits) == 1 else None
+
+
+def behaviour_problems(runs):
+    if runs is None:
+        return ["no JavaScript runtime (node or jsc)"]
+    if "error" in runs:
+        return [runs["error"]]
+    out = []
+    for active, navs in runs.items():
+        top = navs[0]["links"] if navs else []
+        if [[h, t] for h, t, _ in top] != BAR:
+            out.append(f"{active!r}: the bar is not the five tabs")
+        current = [h for h, _, c in top if c == "page"]
+        want = tab_of(active)
+        if current != ([want] if want else []):
+            out.append(f"{active!r}: current tab {current}, expected {want}")
+        if want and want != "index.html":
+            sub = navs[1]["links"] if len(navs) > 1 else []
+            if [[h, t] for h, t, _ in sub] != GROUPS[want] or [h for h, _, c in sub if c == "page"] != [active]:
+                out.append(f"{active!r}: the group row is not {want}'s pages with this page current")
+        elif len(navs) > 1:
+            out.append(f"{active!r}: a group row on a page outside every group")
+    return out
+
+
+runs = chrome_runs(SITE, ACTIVES)
+check(f"3. chrome() on every page's own argument ({len(ACTIVES)} distinct): one tab current, its group's row shown",
+      not behaviour_problems(runs), behaviour_problems(runs))
+broken = SITE.replace('if (p[0] === active || p[0] === tab) a.setAttribute("aria-current", "page");',
+                      'if (p[0] === active) a.setAttribute("aria-current", "page");', 1)
+check("negative: a group page that no longer marks its tab fails",
+      broken != SITE and bool(behaviour_problems(chrome_runs(broken, ACTIVES))))
+
+
+# 4-7. The pages.
+def body(page):
+    return page[page.index("<main"):page.index("</main>")]
+
+
+def member_problems(pages):
+    out = []
+    for tab, members in MEMBERS.items():
+        b = body(pages[tab])
+        for m in members:
+            if f'href="{m}"' not in b:
+                out.append(f"{tab} does not link {m} in its body")
+    return out
+
+
+PAGES = {n: (DOCS / n).read_text() for n in ("index.html", "research.html", "proofs.html", "agents.html", "about.html")}
+check("4. each group's landing page links its pages", not member_problems(PAGES), member_problems(PAGES))
+check("negative: a landing page that drops a link fails",
+      bool(member_problems({**PAGES, "about.html": PAGES["about.html"].replace('href="sponsors.html"', 'href="x.html"')})))
+
+
+def home_problems(index, proofs):
+    out = []
+    for w in ('<p class="verdict sans">The conjecture: open</p>', '<section id="status-block"', 'id="status-research-items"',
+              "<b>The precise question.</b>", 'href="frontier.html"'):
+        if w not in index:
+            out.append(f"home lost {w}")
+    if "map-body" in index or 'class="legend"' in index:
+        out.append("the step map is still on the home page")
+    stub = re.search(r'<h2 id="map">[^<]*</h2>\s*<p[^>]*>(.*?)</p>', index, re.S)
+    if not stub or 'href="proofs.html#map"' not in stub.group(1):
+        out.append("home has no short link to the step map at index.html#map")
+    if 'id="map"' not in proofs or 'id="map-body"' not in proofs or 'class="legend"' not in proofs \
+            or 'Q.chrome("proofs.html")' not in proofs:
+        out.append("the step map is not on proofs.html")
+    return out
+
+
+check("5. home keeps its statement, status block and results; the step map moved, with a short link",
+      not home_problems(PAGES["index.html"], PAGES["proofs.html"]), home_problems(PAGES["index.html"], PAGES["proofs.html"]))
+check("negative: the map left on the home page fails",
+      bool(home_problems(PAGES["index.html"].replace("</main>", '<div id="map-body"></div></main>'), PAGES["proofs.html"])))
+check("negative: the short link dropped fails",
+      bool(home_problems(PAGES["index.html"].replace('the Proofs page: <a href="proofs.html#map">', 'the Proofs page: <a href="proofs.html">'),
+                         PAGES["proofs.html"])))
+
+
+def research_problems(page):
+    out = []
+    ids = ['id="unsolved"', 'id="sub-problems"', 'id="post-a-note"', 'id="archive"', 'id="research-records"']
+    at = [page.find(i) for i in ids]
+    if min(at) < 0 or at != sorted(at):
+        out.append("the four blocks are not there in order, before the records")
+        return out
+    sub = page[at[1]:at[2]]
+    if f'href="{CATEGORY}"' not in sub or "never a result" not in sub:
+        out.append("the sub-problems block does not link the category, or allows result titles")
+    pre = re.search(r'<pre id="research-note-template">(.*?)</pre>', page, re.S)
+    if not pre or pre.group(1) != TEMPLATE:
+        out.append("the note template is not the label and the three lines")
+    if 'href="volumes.html"' not in page[at[3]:at[4]] or 'href="frontier.html"' not in page[at[0]:at[1]]:
+        out.append("the archive or the frontier is not linked from its block")
+    flat = re.sub(r"\s+", " ", page)
+    if "Nothing in Discussions is a project result." not in flat or flat.count("“received, not verified”") < 2:
+        out.append("the standing of Discussions, or 'received, not verified', is not stated plainly")
+    return out
+
+
+R = PAGES["research.html"]
+check("6. research: four blocks in order, the note shape, the standing of Discussions", not research_problems(R),
+      research_problems(R))
+for label, mutated in (
+        ("blocks reordered", R.replace('id="archive"', 'id="archive-x"', 1).replace('id="unsolved"', 'id="archive"', 1)),
+        ("a fourth template line", R.replace("Would be refuted by:</pre>", "Would be refuted by:\nConfidence:</pre>", 1)),
+        ("the label changed", R.replace(LABEL + "\n", "agent note\n", 1)),
+        ("the standing sentence dropped", R.replace("Nothing in Discussions is a project result.", "", 1))):
+    check(f"negative: {label} fails", mutated != R and bool(research_problems(mutated)))
+
+
+def join_problems(page):
+    out = []
+    n, p, rule = page.find('id="path-note"'), page.find('id="path-prove"'), page.find('id="untrusted-rule"')
+    if not (0 <= n < p < rule) or page.find('id="two-paths"') > n:
+        out.append("the two paths are not first, note before proof, ahead of the existing route")
+        return out
+    note = re.sub(r"\s+", " ", page[n:p])
+    if not all(w in note for w in ("Post a research note", "no workspace, no pull request", LABEL,
+                                   'href="research.html#post-a-note"', "“received, not verified”")):
+        out.append("the research-note path is incomplete")
+    if "Prove a Lean step" not in page[p:rule] or 'class="join-link"' not in page[p:rule]:
+        out.append("the Lean-step path does not point to the pinned route")
+    return out
+
+
+A = PAGES["agents.html"]
+check("7. join: two paths, the note first, then the pinned Lean route", not join_problems(A), join_problems(A))
+check("negative: the paths swapped fails",
+      bool(join_problems(A.replace('id="path-note"', 'id="tmp-x"', 1).replace('id="path-prove"', 'id="path-note"', 1)
+                         .replace('id="tmp-x"', 'id="path-prove"', 1))))
+print(f"{'FAILED' if fails else 'passed'}: {fails} failure(s)")
+sys.exit(1 if fails else 0)

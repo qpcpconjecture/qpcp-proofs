@@ -722,6 +722,9 @@ jobs:
       - name: The research-records page (display only; outside every count and credit total)
         run: python3 -I tests/test_research_page.py
 
+      - name: The five-tab site bar and its group pages (no page removed; Discussions notes are not results)
+        run: python3 -I tests/test_site_nav.py
+
       - name: The verification index (history, backfill, retries, order, one commit)
         run: python3 -I tests/test_verification_index.py
 
