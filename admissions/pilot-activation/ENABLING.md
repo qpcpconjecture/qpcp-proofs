@@ -28,9 +28,9 @@ deferral of promotion) is posted: comment 7933138869 on #160 (register E13). It 
 > - Register: `admissions/register.md`, blob «BLANK» at «BLANK: commit»; H1–H4 resolved (H1 by my declaration,
 >   H3 and H4 by the treatment of P11, with the uncertainty kept).
 > - Program: `gap`, selected by the pilot amendment and named here.
-> - Allowance: 0 accounted openings through 2026-12-21T16:59:33Z (register E12, with my inventory declaration,
->   comment 7919919162), and «BLANK: any found by the final read from that time to this comment», under P11. It is
->   an accounted total, not a verified one, and it does not refill.
+> - Allowance: 0 accounted openings through 2026-12-22T02:12:52Z (register E12 and E14, with my inventory
+>   declarations, comments 7919919162 and 7934052103), and «BLANK: any found by the final read from that time to this
+>   comment», under P11. It is an accounted total, not a verified one, and it does not refill.
 >
 > **Prerequisites, each linked**
 > - §10.1 the 5 December amendment, posted: «BLANK: link»
