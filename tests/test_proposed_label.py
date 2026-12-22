@@ -10,7 +10,7 @@ On the REAL feed (read_tree of this checkout), with three proposal issues added:
   3. (guard) Proposals change no other count, no program tally, no step and nobody's credit.
   4. accepting.statements is false; the site text has no "needs a reviewer", no "Awaiting statement
      review" and no sentence saying a reviewers.json approval opens a statement; the pages say
-     contributed admission is not yet enabled. The browser fallback (site.js) builds no proposals.
+     contributed admission had not been enabled when the page was last revised. The browser fallback (site.js) builds no proposals.
   5. (guard) automerge.py still never merges a statement: the lemma skip in decide() is present.
 """
 import copy
@@ -82,8 +82,11 @@ bad = [(n, s) for n, t in pages.items()
                  "opens a statement;", "opens for proof only after")
        if s in t]
 check("4. the site text has no reviewer-opens-a-statement promise", not bad, bad)
-check("4. the homepage, How it works and Programs say contributed admission is not yet enabled",
-      all("not yet enabled" in pages[n] for n in ("index.html", "how.html", "programs.html")))
+check("4. the homepage, How it works and Programs say contributed admission had not been enabled when the page was "
+      "last revised, and what decides it",
+      all("had not been enabled when this page was last revised" in pages[n]
+          and "What decides whether it is on now is the maintainer's latest dated enabling or hold comment on #160." in pages[n]
+          for n in ("index.html", "how.html", "programs.html")))
 live = pages["live.html"]
 check("4. the Live page heads the list 'Proposed, not admitted' and shows the label from the feed",
       "<h2>Proposed, not admitted</h2>" in live and "p.label" in live and "statement not yet submitted" in live)

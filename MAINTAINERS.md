@@ -250,9 +250,9 @@ proofs of a lemma claimed by someone else, and **every statement pull
 request**, which you always merge by hand. Close those or deal with them by
 hand.
 
-### Admitting a contributed statement (not yet enabled)
+### Admitting a contributed statement (only once a dated enabling comment on #160 is in effect)
 
-**Admitting contributed statements is not yet enabled.** The site shows every
+**When this file was last revised, admitting contributed statements had not been enabled.** The site shows every
 proposal as **proposed, not admitted** (`PROPOSAL_LABEL` in
 `scripts/build_status.py`): the label says only that a proposal issue is open,
 with the pull request that adds its file if there is one. It carries no check

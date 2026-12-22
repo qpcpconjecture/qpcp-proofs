@@ -96,11 +96,12 @@ decision follows it. Between the decision and the merge there is one check, "Bef
      merge commit's second parent (`git rev-parse <merge commit>^2`). If it is not, stop and record that: the
      decision does not cover what was merged.
   8. Delete the scratch folder. Keep the record and its evidence for the later pull request.
-- **Three manual checks before a first admission, recorded in the record's pull request.** `agent_review.py` does
-  not make these checks, so the maintainer makes them and writes down the values compared.
+- **Three manual checks for every admission, recorded in the record's pull request.** `agent_review.py` does not
+  make these checks, so the maintainer makes them and writes down the values compared: checks 1 and 3 before the
+  hand merge, and check 2 after it.
   1. **Decider id.** In the decision receipt, `user.id` is an authorized decider: for a maintainer-origin attempt,
      today, the replacement admitter, account id 84180901 (P13). It equals the record's `admission.decider`.
-  2. **Decision before merge.** The decision's `created_at` is earlier than both the committer time of the merge
+  2. **Decision before merge** (after the merge). The decision's `created_at` is earlier than both the committer time of the merge
      commit and the pull request's `merged_at`.
   3. **Attempt id new and next.** The record's `attempt` is not used by any earlier record or register entry, and
      it equals the register's accounted count plus one.

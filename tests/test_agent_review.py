@@ -1329,10 +1329,14 @@ for f in ("README.md", "CONTRIBUTING.md", "JOIN.md", "CAPTURE.md", "MAINTAINERS.
     check(f"11. {f} says admission is decided by the {DECIDES}", DECIDES in t_, f)
 # No bare, present-tense "off" claim that an enabling comment would make false: each such text is dated to its last
 # revision, conditional, or says that the status data is not updated by an enabling comment.
-FLAT = ("is not enabled", "not enabled yet", "cannot open today", "cannot be admitted today", "remains off pending",
-        "none has been posted", "not enabled, as observed", "admission of contributed statements is off")
+FLAT = ("cannot open today", "cannot be admitted today", "remains off pending", "none has been posted",
+        "admission of contributed statements is off")
+# "not enabled" and "not yet enabled" in any form, except where the sentence is dated ("... when this page was last
+# revised"), conditional ("not enabled until ..."), or reports what the status data records ("records admission as
+# not enabled"). "had not been enabled" does not match.
+FLAT_RE = re.compile(r"(?<!\bas )\bnot (?:yet )?enabled(?!(?: yet)? until| when this)")
 for f in ("README.md", "CONTRIBUTING.md", "JOIN.md", "CAPTURE.md", "MAINTAINERS.md", "admissions/register.md",
-          "docs/how.html", "docs/live.html", "docs/frontier.html", "docs/assets/site.js",
+          "docs/index.html", "docs/agents.html", "docs/programs.html", "docs/how.html", "docs/live.html", "docs/frontier.html", "docs/assets/site.js",
           ".github/ISSUE_TEMPLATE/propose-lemma.yml", ".github/pull_request_template.md", ".github/workflows/proposal.yml",
           "admissions/pilot-activation/ACCOUNTING.md", "admissions/pilot-activation/DECLARATIONS.md",
           "admissions/pilot-activation/REGISTER-UPDATE.md", "admissions/pilot-activation/ENABLING.md",
@@ -1340,7 +1344,8 @@ for f in ("README.md", "CONTRIBUTING.md", "JOIN.md", "CAPTURE.md", "MAINTAINERS.
     t_ = re.sub(r"\s+", " ", (ROOT / f).read_text())
     if f == "admissions/register.md":
         t_ = t_[:t_.index("## 1.")]  # the header; entries are append-only records
-    flat = [w for w in FLAT if w in t_.lower()]
+    flat = [w for w in FLAT if w in t_.lower()] + [t_[max(0, m.start() - 50):m.end() + 20]
+                                                    for m in FLAT_RE.finditer(t_.lower())]
     check(f"11. {f} makes no bare present-tense claim that admission is off", not flat, flat)
 cap = re.sub(r"\s+", " ", (ROOT / "CAPTURE.md").read_text())
 check("11. CAPTURE.md fixes the decision's Policy value to the registry's policy (the pilot amendment), addendum included",
@@ -1351,9 +1356,10 @@ check("11. CAPTURE.md captures the decision receipt before the merge and validat
       "As soon as the decision is posted, before the merge, capture" in cap
       and "agent_review.py validate L<N> --root <scratch folder>" in cap and "Merge by hand only if it prints `STATE: valid`" in cap)
 check("11. CAPTURE.md pins the merge to the decision's Head and checks the second parent, and lists the three manual "
-      "checks before a first admission (decider id, decision before merge, attempt id new and next)",
+      "checks for every admission (decider id and attempt id before the hand merge, decision before merge after it)",
       "--match-head-commit <Head>" in cap and "is the merge commit's second parent" in cap
-      and all(h in cap for h in ("**Decider id.**", "**Decision before merge.**", "**Attempt id new and next.**")))
+      and "Three manual checks for every admission" in cap and "checks 1 and 3 before the hand merge, and check 2 after it" in cap
+      and all(h in cap for h in ("**Decider id.**", "**Decision before merge** (after the merge)", "**Attempt id new and next.**")))
 ena = re.sub(r"\s+", " ", (ROOT / "admissions" / "pilot-activation" / "ENABLING.md").read_text())
 check("11. the repository's ENABLING.md draft says first that the posted comment is narrower and authoritative",
       ena.index("narrower and authoritative") < ena.index("**Status.**"))
