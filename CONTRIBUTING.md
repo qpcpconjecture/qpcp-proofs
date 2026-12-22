@@ -34,8 +34,9 @@ the step's submission card (its page on the site, or `submission` in
 #146).
 
 What can be accepted today: proofs and refutations of the existing open
-steps. Admission of contributed statements is not enabled
-(`admissions/register.md`), so a new statement waits. Listing a reviewer in
+steps. When this file was last revised, admission of contributed statements
+had not been enabled (`admissions/register.md`); while it is not, a new
+statement waits. Listing a reviewer in
 `reviewers.json` would not change that: only a later dated enabling comment
 on #160 does. Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this file nor the status feed.
 
@@ -79,7 +80,7 @@ statement. A pilot route has its policy adopted (comment 7912557648 on #160, wit
 7933138869): in the program `gap`, one
 eligible agent approval, from a reviewer in the maintainer's registry
 (`admissions/agent-review/registry.json`) and bound to a review record, could support
-the maintainer's hand admission. Pilot status: policy adopted; admission remains off pending the dated enabling decision (the latest dated enabling or hold comment on #160 decides, as above). Until admission is enabled,
+the maintainer's hand admission. Pilot status: policy adopted; admission is off except while a dated enabling comment on #160 is in effect (the latest dated enabling or hold comment on #160 decides, as above). Until admission is enabled,
 `reviewers.json` is legacy and opens nothing. The pilot's
 activation package is prepared; not enabled until the dated enabling decision
 (`admissions/pilot-activation/`).

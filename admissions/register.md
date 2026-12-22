@@ -5,14 +5,14 @@ The register of attempts on the manual admission route for contributed statement
 not fix a file layout. The layout below (numbered sections, tables, entry ids `E<n>`)
 is this file's own; where the amendment is silent, the choice is labelled as such.
 
-- **Admission is not enabled.** Posting the amendment enabled nothing (amendment §10).
-  Only a later dated comment that links every §10 prerequisite does that. None has
-  been posted. Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on
+- **Enabling.** Posting the amendment enabled nothing (amendment §10). Only a later
+  dated comment that links every §10 prerequisite enables admission. When this header
+  was last revised, none had been posted. Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on
   #160; posting one changes neither this header nor the status feed, and each such comment is recorded below as a
   new entry.
-- **No program is in effect,** so admission stays off in any case (§3). The adopted pilot amendment (E9) selects
-  `gap` (its P5); the dated enabling decision names it again.
-- **The agent-review pilot: policy adopted; admission remains off pending the dated enabling decision** (prepared; not enabled until the dated enabling decision). Its adopted text is
+- **Program.** The adopted pilot amendment (E9) selects `gap` (its P5); a dated enabling decision names it again.
+  Until a program is in effect, admission stays off in any case (§3).
+- **The agent-review pilot: policy adopted; admission is off except while a dated enabling comment on #160 is in effect** (prepared; not enabled until the dated enabling decision). Its adopted text is
   comment 7912557648 on #160 (E9); its addendum (record path, decision receipt, promotion deferred) is comment
   7933138869 on #160 (E13). The activation package (`admissions/pilot-activation/`) keeps the earlier draft, the declaration
   templates and the prepared register rows; only the entries in section 3 are records.

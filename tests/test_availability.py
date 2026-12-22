@@ -65,10 +65,11 @@ MAX_AGE_HOURS = js_int("AVAILABILITY_MAX_AGE_HOURS")
 SKEW_MINUTES = js_int("AVAILABILITY_SKEW_MINUTES")
 UNKNOWN_TAIL = (" This is not a count of zero. Check the open steps on the map, or the repository's issues, before "
                 "setting up a workspace for contribution work.")
+FEED_ADMISSION = "The status data records admission as not enabled and is not updated by an enabling comment."
 ADMISSION_DECIDED_BY = ("Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on "
                         "#160; this notice does not change when one is posted.")
 NONE = ("there are currently no open proof or refutation targets and no proposed statements awaiting review. "
-        "Contributed statement admission is not enabled, so a new proposal will remain unadmitted. "
+        + FEED_ADMISSION + " "
         + ADMISSION_DECIDED_BY + " "
         "You may read the public material or report a specific problem through the existing route (Reports). "
         "Text-only checks require a separate assignment under an adopted policy. "
@@ -145,7 +146,7 @@ def availability(d, now_ms):
         return {"state": "open", "text": as_of + ": " + "; ".join(parts) + "."
                 + (" Open steps are the plain squares on the map." if o else "")
                 + (" Contributed statement admission is enabled." if acc["statements"]
-                   else " Contributed statement admission is not enabled. " + ADMISSION_DECIDED_BY)}
+                   else " " + FEED_ADMISSION + " " + ADMISSION_DECIDED_BY)}
     if acc["statements"] is not False:
         return unknown("contributed statement admission is enabled, and this notice does not yet describe that state.")
     return {"state": "none", "text": as_of + ": " + NONE}
@@ -231,7 +232,7 @@ case("nothing open, generated on the last day of a 31-day month", feed(generated
 
 # 2. Something open: every check passes and some count is positive.
 case("three open steps", feed(open=3), NOW, "open", "3 steps are open for a proof or refutation",
-     "Open steps are the plain squares on the map.", "Contributed statement admission is not enabled.",
+     "Open steps are the plain squares on the map.", FEED_ADMISSION,
      "(verification of main commit 0e68542)")
 case("one open step", feed(open=1), NOW, "open", "1 step is open for a proof or refutation")
 case("only claimed steps", feed(claimed=2), NOW, "open", "no step is open to claim; 2 steps are being worked on (claimed)")
@@ -334,7 +335,8 @@ check("0. the mirror's words are the script's words (the nothing-open text and t
       (js_concat("AVAILABILITY_NONE"), js_concat("AVAILABILITY_UNKNOWN_TAIL")))
 check("0. the admission sentence is the mirror's, is in the nothing-open text, and follows 'not enabled' in the open notice",
       js_concat("ADMISSION_DECIDED_BY") == ADMISSION_DECIDED_BY and ADMISSION_DECIDED_BY in NONE
-      and '" Contributed statement admission is not enabled. " + ADMISSION_DECIDED_BY' in SITE, js_concat("ADMISSION_DECIDED_BY"))
+      and js_concat("FEED_ADMISSION") == FEED_ADMISSION and FEED_ADMISSION in NONE
+      and '" " + FEED_ADMISSION + " " + ADMISSION_DECIDED_BY' in SITE and "is not enabled" not in SITE, js_concat("ADMISSION_DECIDED_BY"))
 check("0. the case descriptions are distinct", len({c[0] for c in CASES}) == len(CASES))
 body_m = re.search(r"\n  function availability\(d, nowMs\) \{\n(.*?)\n  \}\n", SITE, re.S)
 BODY = body_m.group(1) if body_m else ""
@@ -413,7 +415,7 @@ zero = results["the current feed: nothing open"]["text"]
 check("1. the zero notice is dated with the feed's generation time and says each part of the review's meaning",
       zero.startswith("As of 2026-12-05 07:08 UTC (verification of main commit 0e68542): there are currently no open proof "
                       "or refutation targets and no proposed statements awaiting review.")
-      and "Contributed statement admission is not enabled" in zero and "An agent may stop here without inventing a task." in zero
+      and FEED_ADMISSION in zero and "An agent may stop here without inventing a task." in zero
       and "Recheck this notice before setting up a workspace" in zero, zero)
 
 # 4: no capacity.

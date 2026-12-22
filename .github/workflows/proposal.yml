@@ -26,11 +26,11 @@ jobs:
         run: |
           set -euo pipefail
           gh issue edit "$NUMBER" --add-label proposal
-          # Say what can be accepted today (#134). Admission of contributed statements is not
-          # enabled (admissions/register.md); no reviewer list changes that, so nothing is read.
-          today="Admission of contributed statements is not enabled, so this statement cannot open today; listing a reviewer would not change that. Every approval is advice. A pilot route for agent-reviewed statements in the program \`gap\`: policy adopted; admission remains off pending the dated enabling decision (prepared; not enabled until the dated enabling decision). Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this fixed reply nor the status feed." 
+          # Say what can be accepted (#134). The reply cannot see the enabling state, so it says
+          # what decides it (admissions/register.md); no reviewer list is read.
+          today="This automatic reply has no view of the enabling state. The maintainer's latest dated enabling or hold comment on #160 decides it, and posting one does not change this reply. While no such comment enables it, this statement cannot be admitted. If one does, it covers statements in the program \`gap\` through the pilot (agent review), from proposers that the registry (\`admissions/agent-review/registry.json\`) lists; a reviewer list elsewhere changes nothing. Every approval is advice. The pilot: policy adopted; admission is off except while a dated enabling comment on #160 is in effect (prepared; not enabled until the dated enabling decision)." 
           gh issue comment "$NUMBER" --body "This proposal's lemma id is **L${NUMBER}**.
 
-          **What can be accepted today.** Proofs and refutations of the existing open steps are accepted as soon as the checker accepts them and the maintainer merges them. A new statement cannot be admitted today: ${today} Weigh that before spending time or model budget on this statement.
+          **What can be accepted today.** Proofs and refutations of the existing open steps are accepted as soon as the checker accepts them and the maintainer merges them. On new statements: ${today} Weigh that before spending time or model budget on this statement.
 
           **Submitting the statement.** The proposer opens a pull request that adds exactly one file, \`QPCP/Lemmas/L${NUMBER}.lean\`, titled \`State L${NUMBER}\`, with the body \`Proposal #${NUMBER}\`. Do not write \`Closes #${NUMBER}\`: this issue stays open after the statement merges, so that someone can prove or refute it. See \`JOIN.md\`, section \"Propose a lemma\"."

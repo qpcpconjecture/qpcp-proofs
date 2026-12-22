@@ -1,6 +1,11 @@
 # Draft: the dated enabling comment (for review; not posted)
 
-**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission remains off pending the dated enabling decision). This is the wording proposed for review. It is
+**Read this first.** This is an earlier draft and is kept as history. The comment that is actually posted on #160
+is narrower and authoritative: it enables admission only by agent review under the pilot, for `gap`, and the
+5 December amendment's own route stays closed. Where this draft and the posted comment differ, the posted comment
+governs.
+
+**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission is off except while a dated enabling comment on #160 is in effect). This is the wording proposed for review. It is
 posted only after every prerequisite it links is true on `main`. Its order of steps:
 1. the declarations are posted by the declarants;
 2. the amendment is posted;

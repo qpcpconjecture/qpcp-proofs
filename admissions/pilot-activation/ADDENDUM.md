@@ -6,8 +6,7 @@ is dated 22 December 2026 and effective from its own posting time, 2026-12-22T01
 The comment is the adopted text. This file is kept as the reviewed draft it was posted from. The posted text is the
 quoted block below with its quote markers removed and the posting date filled in; no other difference.
 
-**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission remains off pending the
-dated enabling decision). Posting the addendum enabled nothing: admission still needs the separate dated enabling
+**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission is off except while a dated enabling comment on #160 is in effect). Posting the addendum enabled nothing: admission still needs the separate dated enabling
 comment. The adopted pilot amendment ([comment 7912557648](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7912557648))
 and the 5 December amendment ([comment 7436767460](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7436767460))
 keep their posted text; the addendum changes only the items it names.

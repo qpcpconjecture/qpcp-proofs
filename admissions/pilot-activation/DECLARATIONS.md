@@ -1,6 +1,6 @@
 # Declarations and registry entries (templates; blanks only)
 
-**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission remains off pending the dated enabling decision). Every template field below is blank. A declaration is
+**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission is off except while a dated enabling comment on #160 is in effect). Every template field below is blank. A declaration is
 the declarant's own: each is a post its declarant makes while signed in as themselves, and nobody else writes, completes or
 attests it. The registry (`admissions/agent-review/registry.json`) lists the declarants recorded by a maintainer pull
 request, reviewed internally before merge (no review is posted on GitHub; internal review is not independent
