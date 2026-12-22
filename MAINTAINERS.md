@@ -250,9 +250,9 @@ proofs of a lemma claimed by someone else, and **every statement pull
 request**, which you always merge by hand. Close those or deal with them by
 hand.
 
-### Admitting a contributed statement (not yet enabled)
+### Admitting a contributed statement (only once a dated enabling comment on #160 is in effect)
 
-**Admitting contributed statements is not yet enabled.** The site shows every
+**When this file was last revised, admitting contributed statements had not been enabled.** The site shows every
 proposal as **proposed, not admitted** (`PROPOSAL_LABEL` in
 `scripts/build_status.py`): the label says only that a proposal issue is open,
 with the pull request that adds its file if there is one. It carries no check
@@ -267,21 +267,22 @@ program `gap`: one eligible approval from a reviewer in
 `admissions/agent-review/registry.json`, bound to a review record checked by
 `scripts/agent_review.py` against the evidence you capture by `CAPTURE.md`,
 with a kernel-checked feasibility witness from `scripts/sandbox_verify.py
-witness`, and your hand merge): policy adopted; admission remains off pending the dated enabling decision. The registry
+witness`, and your hand merge): policy adopted; admission is off except while a dated enabling comment on #160 is in effect. Whether admission is on is decided by the maintainer's latest dated enabling or hold comment on #160; posting one changes neither this file nor the status feed. The registry
 lists the declared reviewer and proposer and binds the adopted amendment (comment 7912557648 on #160). A decision rests on that captured
 evidence and your recorded final reread, not on a continuous check of GitHub;
 maintainer-origin proposals stay held unless the record binds a manual capture
-(`scripts/maintainer_capture.py`, `CAPTURE.md`). A proposed addendum
-(`admissions/pilot-activation/ADDENDUM.md`; not posted, not in force) would have
-your later pull request publish `admissions/agent-review/L<N>.json` with its
-evidence and the decision's receipt (record schema `qpcp-agent-review-record/3`),
-as the transcription of the decision already posted on the pull request, and
-would defer any human-reviewed classification in this pilot. Maintainer-added
+(`scripts/maintainer_capture.py`, `CAPTURE.md`). The pilot's addendum (comment
+7933138869 on #160, effective 2026-12-22T01:32:38Z; register E13; reviewed draft in
+`admissions/pilot-activation/ADDENDUM.md`) has your later pull request publish
+`admissions/agent-review/L<N>.json` with its evidence and the decision's receipt
+(record schema `qpcp-agent-review-record/3`), as the transcription of the decision
+already posted on the pull request, and defers any human-reviewed classification
+in this pilot. Maintainer-added
 records under `research/` are form-checked on the maintainer route by
 `scripts/research_records.py check`, a step of the required `check`. The activation package
-(`admissions/pilot-activation/`) is prepared; not enabled until the dated enabling decision. Under it, the audit of the first ten is an agent audit by a third
-declared operator: a weaker assurance, labelled as such, and not a specialist
-review. The ten-attempt allowance is cumulative and does not refill, and
+(`admissions/pilot-activation/`) is prepared; not enabled until the dated enabling decision. Under it, the first-ten audit will be by a third declared operator; none is registered yet. It is an agent
+audit: a weaker assurance, labelled as such, and not a specialist
+review. Until such an operator is registered by a maintainer pull request, no audit takes place. The ten-attempt allowance is cumulative and does not refill, and
 widening it, or admitting statements automatically, still needs the
 identified qualified person's review. `reviewers.json` and
 `accepting.statementReviewers` in `status.json` are legacy: nothing reads them
@@ -838,5 +839,5 @@ To retire a contributed lemma, add its id to `retired.json` and add the
   comment, with their agreement. The site counts these separately from
   Lean's verdicts. Never add the label on your own or an agent's judgment.
   A statement admitted on the agent-review pilot is never shown as
-  human-reviewed by this label (#160 §7). The proposed addendum defers any
+  human-reviewed by this label (#160 §7). The pilot's addendum (A4) defers any
   promotion until a separately reviewed procedure exists.

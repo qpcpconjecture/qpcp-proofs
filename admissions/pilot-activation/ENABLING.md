@@ -1,6 +1,11 @@
 # Draft: the dated enabling comment (for review; not posted)
 
-**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission remains off pending the dated enabling decision). This is the wording proposed for review. It is
+**Read this first.** This is an earlier draft and is kept as history. The comment that is actually posted on #160
+is narrower and authoritative: it enables admission only by agent review under the pilot, for `gap`, and the
+5 December amendment's own route stays closed. Where this draft and the posted comment differ, the posted comment
+governs.
+
+**Status.** Prepared; not enabled until the dated enabling decision (policy adopted; admission is off except while a dated enabling comment on #160 is in effect). This is the wording proposed for review. It is
 posted only after every prerequisite it links is true on `main`. Its order of steps:
 1. the declarations are posted by the declarants;
 2. the amendment is posted;
@@ -8,9 +13,8 @@ posted only after every prerequisite it links is true on `main`. Its order of st
 4. the prerequisites are checked on `main`;
 5. this comment is posted.
 
-Every «BLANK» comes from that real state. The addendum (`ADDENDUM.md`: where the record is published, the decision
-receipt, and the deferral of promotion) is posted before this comment and linked from it; until it is posted, this
-draft cannot be used.
+Every «BLANK» comes from that real state. The addendum (where the record is published, the decision receipt, and the
+deferral of promotion) is posted: comment 7933138869 on #160 (register E13). It is linked below.
 
 ---
 
@@ -19,7 +23,7 @@ draft cannot be used.
 > text, in a draft of it or in any earlier comment enables anything.**
 >
 > I enable contributed-statement admission under the amendment of 5 December 2026 (comment 7436767460) and the
-> pilot amendment (comment 7912557648) and its addendum («BLANK: link to the posted addendum comment»), on `main` at
+> pilot amendment (comment 7912557648) and its addendum (comment 7933138869), on `main` at
 > «BLANK: commit id». Nothing before this comment was enabled.
 >
 > **Versions relied on**
@@ -29,9 +33,9 @@ draft cannot be used.
 > - Register: `admissions/register.md`, blob «BLANK» at «BLANK: commit»; H1–H4 resolved (H1 by my declaration,
 >   H3 and H4 by the treatment of P11, with the uncertainty kept).
 > - Program: `gap`, selected by the pilot amendment and named here.
-> - Allowance: 0 accounted openings through 2026-12-21T16:59:33Z (register E12, with my inventory declaration,
->   comment 7919919162), and «BLANK: any found by the final read from that time to this comment», under P11. It is
->   an accounted total, not a verified one, and it does not refill.
+> - Allowance: 0 accounted openings through 2026-12-22T02:12:52Z (register E12 and E14, with my inventory
+>   declarations, comments 7919919162 and 7934052103), and «BLANK: any found by the final read from that time to this
+>   comment», under P11. It is an accounted total, not a verified one, and it does not refill.
 >
 > **Prerequisites, each linked**
 > - §10.1 the 5 December amendment, posted: «BLANK: link»
@@ -83,5 +87,5 @@ draft cannot be used.
 
 ---
 
-After posting, a small reviewed update may record the comment's URL in the register and the site text. That update
+After posting, a small maintainer pull request, reviewed internally before merge, may record the comment's URL in the register and the site text. That update
 is a record of the decision, not a second enabling step.

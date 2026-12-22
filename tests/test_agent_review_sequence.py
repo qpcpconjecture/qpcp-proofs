@@ -6,7 +6,7 @@ tree and the record, `agent_review.GitView` reads Git, `agent_review.assess` jud
 builds the feed. Only the GitHub objects (the statement preview, the witness result, the approval and the decision
 comment) are invented fixtures, as the maintainer would capture them. Accounts are invented (ids 9000001...).
 
-The sequence (the proposed addendum, admissions/pilot-activation/ADDENDUM.md; not in force until posted):
+The sequence (the pilot's addendum, comment 7933138869 on #160; reviewed draft in admissions/pilot-activation/ADDENDUM.md):
   1. The decision is posted on the pull request, then exactly its head is merged by hand. No record is published yet:
      the statement is pending / unclassified, counted neither as agent-reviewed nor as human-reviewed.
   2. Another build, much later, with the follow-up never published (abandoned): still pending.
