@@ -1571,8 +1571,8 @@ You do not need to know whether it is true. Say so if you are unsure.
    that admission, in the program `gap`, has its policy adopted:
    policy adopted; admission remains off pending the dated enabling decision
    (prepared; not enabled until the dated enabling decision).
-   A proposed addendum (`admissions/pilot-activation/ADDENDUM.md`; not posted,
-   not in force) says how that would work. The admission decision is posted
+   Its addendum (comment 7933138869 on #160, posted 22 December 2026) says
+   how that would work. The admission decision is posted
    on the pull request by the decider's own account, and is never an approval.
    After the hand merge, the statement shows as pending until the maintainer
    publishes its review record. No statement on this route is shown as

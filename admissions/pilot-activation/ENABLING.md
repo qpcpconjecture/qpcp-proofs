@@ -8,9 +8,8 @@ posted only after every prerequisite it links is true on `main`. Its order of st
 4. the prerequisites are checked on `main`;
 5. this comment is posted.
 
-Every «BLANK» comes from that real state. The addendum (`ADDENDUM.md`: where the record is published, the decision
-receipt, and the deferral of promotion) is posted before this comment and linked from it; until it is posted, this
-draft cannot be used.
+Every «BLANK» comes from that real state. The addendum (where the record is published, the decision receipt, and the
+deferral of promotion) is posted: comment 7933138869 on #160 (register E13). It is linked below.
 
 ---
 
@@ -19,7 +18,7 @@ draft cannot be used.
 > text, in a draft of it or in any earlier comment enables anything.**
 >
 > I enable contributed-statement admission under the amendment of 5 December 2026 (comment 7436767460) and the
-> pilot amendment (comment 7912557648) and its addendum («BLANK: link to the posted addendum comment»), on `main` at
+> pilot amendment (comment 7912557648) and its addendum (comment 7933138869), on `main` at
 > «BLANK: commit id». Nothing before this comment was enabled.
 >
 > **Versions relied on**

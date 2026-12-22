@@ -39,7 +39,7 @@ fixture world in which the good record is `valid`; every case changes one thing.
      preview producer marks an over-limit rendering incomplete and the assessor holds it (rendering completeness); maintainer-origin
      proposals are held; the display states what a valid review rests on.
  11. Phase: the policy is adopted and admission stays off; every pilot text says so, and the enabling draft keeps blanks.
- 12. The admission decision receipt (record schema /3; the proposed addendum, ADDENDUM.md): a record binds the
+ 12. The admission decision receipt (record schema /3; the pilot's addendum, comment 7933138869, A2): a record binds the
      decider's own separate post on the pull request. Without the receipt it is held. Another author, pull request,
      comment or posting instant, an edited comment, a binding block whose attempt, head, blob, base or policy line
      is missing, duplicated or not exactly the record's value (A10 is not A1; no prefix or suffix matches), the proposer as decider, the reviewer deciding as the maintainer, or an approval offered as the
@@ -1323,7 +1323,7 @@ check("11. the site's manual-capture basis is the feed's, and the class line use
       m_manual is not None and ar.BASIS + m_manual.group(1) == ar.BASIS_MANUAL
       and "REVIEW_BASIS_MANUAL" in site_js.split("function reviewClassLine")[1][:600])
 
-# 12. The admission decision receipt (record schema /3; the proposed addendum): the decider's own post, bound.
+# 12. The admission decision receipt (record schema /3; the pilot's addendum, A2): the decider's own post, bound.
 print("12. admission decision receipt")
 st, pb = assess(GOOD, EV, ACT)
 check("12. a coherent decision receipt, posted by the decider on the pull request: valid", st == "valid", (st, pb))

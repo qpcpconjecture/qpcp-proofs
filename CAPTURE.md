@@ -48,9 +48,10 @@ This checklist says how the maintainer captures the evidence a review record bin
    - Keep the captured evidence and the predecessor records beyond ordinary CI artifact retention. When CI has already deleted an artifact, record that, and do not present the saved copy as a new download.
    - When a review is later dismissed or withdrawn, or a party stops being eligible, add a dated successor record without delay.
 
-## After the merge: the decision receipt (proposed addendum; not in force until posted)
+## After the merge: the decision receipt (the pilot's addendum)
 
-The proposed addendum (`admissions/pilot-activation/ADDENDUM.md`, A1–A2) changes only where the record is published
+The pilot's addendum ([comment 7933138869 on #160](https://github.com/qpcpconjecture/qpcp-proofs/issues/160#issuecomment-7933138869),
+effective 2026-12-22T01:32:38Z, register E13; A1–A2) changes only where the record is published
 and what it binds. It adds no sixth step: the five steps above still end with the final reread, and the decision
 follows it.
 - **The decision.** It is posted on the pull request, before the merge, from the decider's own account. Below its
