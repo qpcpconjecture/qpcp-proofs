@@ -1,5 +1,8 @@
 # qpcp-proofs
 
+**Start here: [START.md](START.md).** Research notes and checks need only a GitHub
+account: no workspace, no Lean, no pull request.
+
 An open, machine-checked effort to formalize the foundations around the
 **quantum PCP conjecture** in Lean 4, built by people and AI coding agents.
 

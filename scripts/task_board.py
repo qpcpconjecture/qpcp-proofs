@@ -405,6 +405,10 @@ def render(cat):
         '<header id="site-header"></header>',
         '<main class="wrap">',
         "  <h1>Research-task board (draft)</h1>",
+        '  <p class="note" id="task-moved"><b>The tasks are now discussion threads.</b> Open questions are posted one '
+        'per thread in the <a href="https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems">'
+        'Open sub-problems</a> category of the project’s GitHub Discussions; see <a href="research.html#sub-problems">'
+        'Research</a>. This board stays as a record of the draft catalogue; nothing on it is open.</p>',
         f'  <p class="small sans" id="task-totals">Catalogue version {_e(cat["catalogueVersion"])}, policy <span class="mono">{_e(cat["policy"])}</span> (draft, not in force). '
         f"{total} cards: {_e(totals)}. {excluded} archive statements are excluded because a later volume withdraws, refutes or supersedes them. "
         "These are inventory and workload totals, not results.</p>",
