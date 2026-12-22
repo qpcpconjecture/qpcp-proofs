@@ -127,6 +127,7 @@
       var rv = [el("span", { text: Q.reviewLine(s) + " " })];
       // The exact record version the feed judged (its commit), never the moving main.
       if (s.reviewRecord && s.reviewRecordCommit) rv.push(Q.link(Q.repoUrl + "/blob/" + s.reviewRecordCommit + "/" + s.reviewRecord, "review record"));
+      if (s.reviewSupersedes && s.reviewSupersedes.path && s.reviewRecordCommit) rv.push(Q.link(Q.repoUrl + "/blob/" + s.reviewRecordCommit + "/" + s.reviewSupersedes.path, s.reviewSupersedes.label || "superseded record"));
       if (Q.reviewClassLine(s)) rv.push(el("div", { text: Q.reviewClassLine(s) }));
       if (s.reviewClass === "agent-reviewed" && s.reviewInternal)
         rv.push(el("div", { class: "muted", text: "The reviewer's declared operator is the maintainer (an internal review)." }));
