@@ -112,7 +112,8 @@ check("4. nothing that builds the feed reads the volumes (no docs/volumes path, 
 check("4. the PDF is not under QPCP/ or research/", not rel.startswith(("QPCP/", "research/")))
 
 site = (ROOT / "docs" / "assets" / "site.js").read_text()
-check("5. the pages are in the navigation", '["volumes.html", "Research volumes"]' in site
+check("5. the pages are in the navigation (the Research tab's group, since the five-tab bar)",
+      '["volumes.html", "Research volumes"]' in site.split("var GROUPS")[1].split('"proofs.html": [')[0]
       and 'chrome("volumes.html")' in page and 'chrome("volumes-decision.html")' not in decision)
 for name, html in (("volumes.html", page), ("volumes-decision.html", decision)):
     text = re.sub(r"<[^>]+>", " ", html)

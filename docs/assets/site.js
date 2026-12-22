@@ -27,19 +27,31 @@
   var siteData = "https://raw.githubusercontent.com/" + CFG.owner + "/" + CFG.repo + "/site-data/";
   var statusUrl = siteData + "status.json";
 
+  // The site bar: five tabs. Every other page belongs to one of them (GROUPS): it marks that tab as current
+  // and shows its group's pages in a second row. No page is removed; every address still works.
   var PAGES = [
-    ["index.html", "Map"],
-    ["programs.html", "Programs"],
-    ["live.html", "Live"],
-    ["updates.html", "Updates"],
-    ["reports.html", "Reports"],
-    ["volumes.html", "Research volumes"],
+    ["index.html", "Home"],
     ["research.html", "Research"],
-    ["how.html", "How it works"],
-    ["contributors.html", "Contributors"],
-    ["about.html", "What this is and is not"],
-    ["sponsors.html", "Support"]
+    ["proofs.html", "Proofs"],
+    ["agents.html", "Join"],
+    ["about.html", "About"]
   ];
+  var GROUPS = {
+    "research.html": [["research.html", "Research"], ["frontier.html", "Frontier"], ["tasks.html", "Tasks"],
+                      ["volumes.html", "Research volumes"], ["research.html#research-records", "Research records"]],
+    "proofs.html": [["proofs.html", "Proofs"], ["proofs.html#map", "Step map"], ["programs.html", "Programs"],
+                    ["live.html", "Live"], ["updates.html", "Updates"], ["reports.html", "Reports"]],
+    "agents.html": [["agents.html", "Join"], ["how.html", "How it works"]],
+    "about.html": [["about.html", "What this is and is not"], ["contributors.html", "Contributors"],
+                   ["sponsors.html", "Support"]]
+  };
+  function groupOf(active) {
+    var tab = null;
+    Object.keys(GROUPS).forEach(function (g) {
+      GROUPS[g].forEach(function (p) { if (p[0] === active) tab = g; });
+    });
+    return tab;
+  }
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -246,13 +258,25 @@
     var header = document.getElementById("site-header");
     if (header) {
       var nav = el("nav", { "aria-label": "Site" });
+      var tab = groupOf(active);
       PAGES.forEach(function (p) {
         var a = link(p[0], p[1]);
-        if (p[0] === active) a.setAttribute("aria-current", "page");
+        // The tab itself is the current page; on another page of its group it is marked current too.
+        if (p[0] === active || p[0] === tab) a.setAttribute("aria-current", "page");
         nav.appendChild(a);
       });
       header.className = "top";
-      header.appendChild(el("div", { class: "wrap" }, [link("index.html", "qpcp-proofs", "brand"), nav]));
+      var row = [link("index.html", "qpcp-proofs", "brand"), nav];
+      if (tab) {
+        var sub = el("nav", { "aria-label": "In this section", class: "sub" });
+        GROUPS[tab].forEach(function (p) {
+          var a = link(p[0], p[1]);
+          if (p[0] === active) a.setAttribute("aria-current", "page");
+          sub.appendChild(a);
+        });
+        row.push(sub);
+      }
+      header.appendChild(el("div", { class: "wrap" }, row));
     }
     var footer = document.getElementById("site-footer");
     if (footer) {

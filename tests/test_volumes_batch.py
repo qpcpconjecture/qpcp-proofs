@@ -210,7 +210,7 @@ UNCHANGED = {
     "docs/volumes-xiii-decision.html": "87403fd844747e666e90e9b84735853332792666f2c5701691641d587b7529a5",
     "docs/volumes-xv-decision.html": "8daad9d463a4d541bf58c517dbcdddd88fcf7fcf768770edfd4602fac38c169b",
     "docs/volumes-xvi-decision.html": "ea43361e67f9dceb30ebaf7a5c70a7e6934ed52cfc6ccc16fd6ea0060c930222",
-    "docs/assets/site.js": "0c1018642e3be2608826732da3abebd3314429f3eff464b8b7fbe6bf26dd1abd",
+    "docs/assets/site.js": "baec1b12e272ef8da63a6b074f1c51f3c3f226779c8580afc2edcb40cda98d0c",
     "admissions/S061.md": "5dc74487a7ddc4aa38bcf76604f3969049de8299715a6f18a5e4b6d3c9c4c62b",
     "admissions/S062.md": "d5d8e6a2c61549e03e27042131c55423c15a83c9a3e8e83b31c1c78c4dfce086",
     "admissions/S063.md": "ef672d37bf18b8012b3ff246f3145b5af3e4b65fb08c2aa1e78ceecc25b9a450",
@@ -922,7 +922,8 @@ def status_problems(index):
         out.append("the machine-checked and manuscript parts are not two separate boxes in that order")
     checked = block[i_c:i_r]
     counts = re.search(r'<span id="status-counts"[^>]*>(.*?)</span>', checked, re.S)
-    if not counts or re.search(r"\d", counts.group(1)) or 'href="#map"' not in checked or 'id="map"' not in index:
+    if not counts or re.search(r"\d", counts.group(1)) or 'href="proofs.html#map"' not in checked \
+            or 'id="map"' not in (ROOT / "docs" / "proofs.html").read_text() or 'id="map"' not in index:
         out.append("the counts are written into the HTML, or the link to the open steps is missing")
     script = index[index.index("<script>\n(function"):]
     hook = re.search(r'getElementById\("status-counts"\)\.textContent =\s*d\.count\.proved \+ "[^"]*" \+ d\.count\.open', script)
