@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use these volumes, please cite the project and the specific file with its SHA-256."
-title: "qpcp-proofs: machine-checked foundations for the quantum PCP conjecture"
+title: "qpcp-proofs: an open project on the quantum PCP conjecture (Lean proofs of supporting steps; unreviewed AI-generated research volumes)"
 type: software
 authors:
   - name: "qpcp-proofs project"
@@ -13,7 +13,7 @@ abstract: >-
   volumes page shows: https://qpcpconjecture.github.io/qpcp-proofs/volumes.html#how-to-cite
 preferred-citation:
   type: generic
-  title: "qpcp-proofs: machine-checked foundations for the quantum PCP conjecture"
+  title: "qpcp-proofs: an open project on the quantum PCP conjecture (Lean proofs of supporting steps; unreviewed AI-generated research volumes)"
   authors:
     - name: "qpcp-proofs project"
   year: 2026

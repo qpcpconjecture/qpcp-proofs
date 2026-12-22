@@ -420,7 +420,18 @@ stem = re.match(r"[A-Za-z]+", owner).group(0)
 # citation (the owner is an organization; any other use of the owner name still fails).
 _site = (ROOT / "docs" / "assets" / "site.js").read_text()
 _repo_url = f"https://github.com/{owner}/" + re.search(r'repo:\s*"([^"]+)"', _site).group(1)
-page_checked = page.replace(_repo_url, "")
+
+
+def except_repo_url(t):
+    """Remove the exact repository URL, alone, before a path (/...) or before a sentence-ending full stop. A longer
+    name that starts with it (such as -private, .git or _x) is not removed, so it still fails the check."""
+    return re.sub(re.escape(_repo_url) + r"(?![\w-]|\.[\w-])", "", t)
+
+
+page_checked = except_repo_url(page)
+check("5. negative: a longer address that starts with the repository URL is not excepted",
+      all(owner.lower() in except_repo_url(f"see {_repo_url}{tail} here").lower() for tail in ("-private", ".git", "_x"))
+      and owner.lower() not in except_repo_url(f"see {_repo_url}. Then {_repo_url}/blob/main/LICENSE").lower())
 for name, text in (("volumes.html", page_checked), ("volumes-xi-decision.html", decision)):
     visible = re.sub(r"<[^>]+>", " ", text)
     check(f"5. {name}: no maintainer account or name, no email address, no local home path",

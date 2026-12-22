@@ -25,7 +25,8 @@
      year when the history is available. The volumes page's "How to cite" block carries the request line and, as its
      worked example, exactly the Continuation 50 citation from the index.
  11. CITATION.cff names only the entity "qpcp-proofs project" (no personal name fields), gives the request line as
-     its message, the repository URL, the year and the status of the volumes.
+     its message, the repository URL, the year and the status of the volumes; neither of its titles contains "machine-checked", and
+     both say the research volumes are unreviewed and AI-generated.
  12. Licence: beside the How to cite block the page states that no licence is stated for the volumes, that the
      repository's MIT License does not name them and that no other licence is given; the block asserts no licence for
      them, and CITATION.cff has no license field.
@@ -242,6 +243,9 @@ def citation_problems(index_text, page, cff):
             or f"year: {vi.YEAR}" not in cff \
             or "AI-generated manuscripts, not peer reviewed and not machine-checked" not in re.sub(r"\s+", " ", cff):
         out.append("11. CITATION.cff does not name only the project entity, or lacks the message, URL, year or status")
+    titles = re.findall(r'^\s*title:\s*"([^"]*)"', cff, re.M)
+    if len(titles) != 2 or any("machine-checked" in t or "unreviewed AI-generated research volumes" not in t for t in titles):
+        out.append("11. a CITATION.cff title lets 'machine-checked' attach to the volumes, or omits that they are unreviewed")
     lic = re.search(r'<p id="cite-licence">(.*?)</p>', block, re.S)
     lic = re.sub(r"\s+", " ", lic.group(1)) if lic else ""
     if not ("No licence is stated for the research volumes." in lic and "does not name the files in docs/volumes/" in lic
@@ -277,6 +281,8 @@ for desc, args in (
         ("a licence asserted on the page", (INDEX, PAGE.replace("no other licence is given for them.",
                                                                  "no other licence is given for them. They are licensed under CC BY 4.0.", 1), CFF)),
         ("a license field in CITATION.cff", (INDEX, PAGE, CFF.replace("type: software\n", "type: software\nlicense: MIT\n", 1))),
+        ("a CITATION.cff title that calls the project machine-checked",
+         (INDEX, PAGE, CFF.replace("an open project on the quantum PCP conjecture", "machine-checked foundations for the quantum PCP conjecture", 1))),
         ("CITATION.cff without the status", (INDEX, PAGE, re.sub(r"not\s+machine-checked", "checked", CFF))),
 ):
     check(f"negative: {desc} fails", bool(citation_problems(*args)), "accepted")
