@@ -406,9 +406,9 @@ check("9. START.md, its README link, and the task board's pointer to the discuss
 for label, args in (
         ("START.md over 60 lines", (START + "\n" * 20, README, TASKS)),
         ("START.md without the guide line first", (START.replace(GUIDE, "START HERE", 1), README, TASKS)),
-        ("START.md without the draft caveat", (START.replace("definitions are an unreviewed draft", "definitions are set", 1), README, TASKS)),
+        ("START.md without the draft caveat", (re.sub(r"definitions are an unreviewed\s+draft", "definitions are set", START, count=1), README, TASKS)),
         ("START.md without the frontier fallback", (START.replace("If no consolidated note has been posted yet", "Later", 1), README, TASKS)),
-        ("START.md calling a check independent", (START.replace("a\n                check is not independent review", "a\n                check is independent review", 1), README, TASKS)),
+        ("START.md calling a check independent", (START.replace("a check is not independent review", "a check is independent review", 1), README, TASKS)),
         ("the task board marking the Research row", (START, README, TASKS.replace('chrome("tasks.html")', 'chrome("research.html")', 1))),
         ("START.md without the check template", (START.replace("What I verified and how:", "Notes:", 1), README, TASKS)),
         ("START.md missing a role", (START.replace("  Consolidator", "  Gatherer", 1), README, TASKS)),
@@ -422,5 +422,27 @@ for label, mutated in (
         ("the frontier fallback dropped", R2.replace("If no consolidated\n    note has been posted yet", "Later", 1)),
         ("a check called independent", R2.replace("a check is not independent review.</li>", "a check is independent review.</li>", 1))):
     check(f"negative: {label} fails", mutated != R2 and bool(research_problems(mutated)))
+
+
+def placeholder_problems(site_js, logins):
+    """site.js's sponsor example keeps its neutral placeholder and names no maintainer login (maintainers.json)."""
+    out = []
+    if '// "https://github.com/sponsors/OWNER". Leave empty while payments are closed.' not in site_js:
+        out.append("the sponsor example in site.js does not keep its neutral placeholder OWNER")
+    if any(l.lower() in site_js.lower() for l in logins):
+        out.append("site.js names a maintainer login")
+    return out
+
+
+SITE_JS = (ROOT / "docs" / "assets" / "site.js").read_text()
+LOGINS = [m["login_at_review"] for m in json.loads((ROOT / "maintainers.json").read_text()) if m.get("login_at_review")]
+print("site.js: the sponsor example's placeholder")
+pp = placeholder_problems(SITE_JS, LOGINS)
+check("10. the sponsor example in site.js keeps the neutral placeholder and names no maintainer login", not pp, pp)
+check("negative: a maintainer login back in the example fails",
+      bool(LOGINS) and bool(placeholder_problems(SITE_JS.replace("sponsors/OWNER", "sponsors/" + LOGINS[0], 1), LOGINS)))
+check("negative: the placeholder removed from the example fails",
+      bool(placeholder_problems(SITE_JS.replace("sponsors/OWNER", "sponsors/someone", 1), LOGINS)))
+
 print(f"{'FAILED' if fails else 'passed'}: {fails} failure(s)")
 sys.exit(1 if fails else 0)

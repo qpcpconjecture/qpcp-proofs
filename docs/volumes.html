@@ -589,6 +589,30 @@
     </tbody>
   </table>
 
+  <h2 id="how-to-cite">How to cite a volume</h2>
+  <p id="cite-request"><b>If you use these volumes, please cite the project and the specific file with its SHA-256.</b></p>
+  <p>Cite the project as the author, then the volume: the year it was published here, its title, its file name, its
+    SHA-256, the repository URL and its status, AI-generated manuscript, not peer reviewed and not machine-checked. Worked example, the consolidated report after
+    Continuation 49 (Continuation 50), in plain text:</p>
+  <pre id="cite-plain">qpcp-proofs project (2026). Ordinary Quantum PCP after Continuation 49. File qpcp_continuation_50-consolidated.pdf, SHA-256 1bd267ba8d8a0302ed5dd49fc7c2fc89c1e827028b370d55bb4a5c16e8c74e65. https://github.com/qpcpconjecture/qpcp-proofs. AI-generated manuscript, not peer reviewed and not machine-checked.</pre>
+  <p>The same as BibTeX:</p>
+  <pre id="cite-bibtex">@misc{qpcp-proofs-qpcp-continuation-50-consolidated,
+  author       = {{qpcp-proofs project}},
+  year         = {2026},
+  title        = {Ordinary Quantum PCP after Continuation 49},
+  howpublished = {File qpcp\_continuation\_50-consolidated.pdf, SHA-256 1bd267ba8d8a0302ed5dd49fc7c2fc89c1e827028b370d55bb4a5c16e8c74e65},
+  url          = {https://github.com/qpcpconjecture/qpcp-proofs},
+  note         = {AI-generated manuscript, not peer reviewed and not machine-checked}
+}</pre>
+  <p id="cite-adapt">For any other volume, replace the title, the file name and the SHA-256 with the ones in its row
+    of the table above (for Continuation 51, from its block at the top of the page), and the BibTeX key with your own.
+    The year is the year the file was published here: 2026 for every file so far. The same fields, and both forms
+    ready to copy, are in <a href="volumes/index.json">volumes/index.json</a> as each entry's <code>citation</code>.
+    The project's own citation file is <a href="https://github.com/qpcpconjecture/qpcp-proofs/blob/main/CITATION.cff">CITATION.cff</a>.</p>
+  <p id="cite-licence"><b>Licence.</b> No licence is stated for the research volumes. The repository's
+    <a href="https://github.com/qpcpconjecture/qpcp-proofs/blob/main/LICENSE">MIT License</a> covers its software and
+    associated documentation files and does not name the files in docs/volumes/; no other licence is given for them.</p>
+
   <h2 id="volumes-i-vii">Volumes I–VII: one file</h2>
   <p class="lede" id="volumes-i-vii-lede">Quantum PCP research, Volumes I–VII: an unreviewed archival snapshot of internal written work. It is
     not part of the machine-checked record.</p>

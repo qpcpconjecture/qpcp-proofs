@@ -404,6 +404,17 @@ watched = [ROOT / "steps.json", ROOT / "step-issues.json", *sorted((ROOT / "scri
            *[ROOT / "docs" / f for f in ("volumes-decision.html", "volumes-viii-decision.html", "volumes-viii-ledger-decision.html",
                                          "volumes-ix-decision.html", "volumes-xi-decision.html", "volumes-xii-decision.html")]]
 watched = sorted({p for p in watched if p.is_file()})
+# The one exception: docs/volumes/index.json, the public machine-readable copy of the volumes page, which names every
+# published volume and its hash by design. It is excepted only while it is exactly what scripts/volumes_index.py
+# renders from the page (tests/test_volumes_json.py also checks that nothing building the feed or a record reads it).
+_index = ROOT / "docs" / "volumes" / "index.json"
+if _index in watched:
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("volumes_index", ROOT / "scripts" / "volumes_index.py")
+    _vi = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_vi)
+    if _index.read_text() == _vi.render():
+        watched.remove(_index)
 
 
 def names_xiii(p):
@@ -423,7 +434,23 @@ check("4. the PDF is not under QPCP/ or research/", not REL.startswith(("QPCP/",
 
 owner = re.search(r'owner:\s*"([^"]+)"', (ROOT / "docs" / "assets" / "site.js").read_text()).group(1)
 stem = re.match(r"[A-Za-z]+", owner).group(0)
-for name, text in (("volumes.html", page), ("volumes-xiii-decision.html", decision)):
+# The one exception on volumes.html: the project's own repository URL, which its How to cite block gives in every
+# citation (the owner is an organization; any other use of the owner name still fails).
+_site = (ROOT / "docs" / "assets" / "site.js").read_text()
+_repo_url = f"https://github.com/{owner}/" + re.search(r'repo:\s*"([^"]+)"', _site).group(1)
+
+
+def except_repo_url(t):
+    """Remove the exact repository URL, alone, before a path (/...) or before a sentence-ending full stop. A longer
+    name that starts with it (such as -private, .git or _x) is not removed, so it still fails the check."""
+    return re.sub(re.escape(_repo_url) + r"(?![\w-]|\.[\w-])", "", t)
+
+
+page_checked = except_repo_url(page)
+check("5. negative: a longer address that starts with the repository URL is not excepted",
+      all(owner.lower() in except_repo_url(f"see {_repo_url}{tail} here").lower() for tail in ("-private", ".git", "_x"))
+      and owner.lower() not in except_repo_url(f"see {_repo_url}. Then {_repo_url}/blob/main/LICENSE").lower())
+for name, text in (("volumes.html", page_checked), ("volumes-xiii-decision.html", decision)):
     visible = re.sub(r"<[^>]+>", " ", text)
     check(f"5. {name}: no maintainer account or name, no email address, no local home path",
           owner.lower() not in text.lower() and stem.lower() not in text.lower()
