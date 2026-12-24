@@ -190,7 +190,7 @@ XLII = "qpcp_continuation_42.pdf"
 UNCHANGED = {
     # Re-pinned deliberately by discussion batch 1 (S121 to S128), under the discussion admissions decision
     # (docs/discussions-admissions-decision.html): a founding batch, not a batch volume, changes these two files.
-    "steps.json": "d1862eed25f6d4e4466ab94298528f411eb2a22e439bdaa20746b6cb1f47c2b1",
+    "steps.json": "598f50c67050a7940c90df34c13c526d25e4f3fdc4ff0d8c0e161341c0fd0813",
     "step-issues.json": "1471a844f1ea51c197e0dc45dd50aad6eeb19393fe28e8f34e554c44203982ce",
     "QPCP/Statements.lean": "a195f05201f1a80cf95ca8e0fe941e678757c572b3457a2df5d7486b95960f08",
     "scripts/build_status.py": "c8fec5584ac2afad45b435a9009dd8b43c2d1fb55fda7d31111658a62b6247ae",

@@ -124,8 +124,8 @@
      each note's and check's body SHA-256, says the checking accounts were
      invited by the maintainer, and has a Relationship section; S121's label
      names the maintainer's account; the decision instant is recorded (the
-     placeholder is refused). The admitted kinds are then 11 exercise, 13 library
-     application, 20 program target; classes 29 lemma, 15 program-step; 18
+     placeholder is refused). The admitted kinds are then 11 exercise, 12 library
+     application, 21 program target; classes 29 lemma, 15 program-step; 18
      exercise-flagged steps; and the steps 104.
 """
 
@@ -656,11 +656,11 @@ got15 = {i: (by_id[i]["deps"], by_id[i].get("background", []), by_id[i].get("exe
              by_id[i]["difficulty"], "derivedFrom" in by_id[i]) for i in DISCUSSION if i in by_id}
 want15 = {"S121": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
           "S122": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
-          "S123": ([], [], None, None, "program-target", "lemma", "gap", 2, False),
+          "S123": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
           "S124": ([], [], None, None, "program-target", "lemma", "locality", 3, False),
           "S125": ([], [], None, None, "library-application", "lemma", "foundations", 2, False),
           "S126": ([], [], None, None, "library-application", "lemma", "classical", 2, False),
-          "S127": ([], [], None, None, "library-application", "lemma", "gap", 2, False),
+          "S127": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
           "S128": ([], [], True, None, "exercise", "lemma", "foundations", 1, False)}
 check("15. discussion batch 1: class lemma, the recommended kinds, programs and difficulties; S128 an exercise "
       "(flag true, difficulty 1); no deps, background, label or derivedFrom", got15 == want15, got15)
@@ -779,7 +779,7 @@ lst15 = re.search(r"Discussion batch 1: (.*?)\. This list is cumulative\.", re.s
 maint15 = re.sub(r"\s+", " ", (ROOT / "MAINTAINERS.md").read_text())
 check("15. the decision page exists, its instant is the recorded full dated instant (the placeholder is refused), it lists exactly the "
       "admitted steps cumulatively, and MAINTAINERS.md names the same range",
-      bool(m15) and (m15.group(1) == "2026-12-24 13:39 UTC"
+      bool(m15) and (m15.group(1) == "2026-12-24 17:16 UTC"
                      and re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})? (UTC|[+-]\d{2}:\d{2})", m15.group(1)))
       and bool(lst15) and re.findall(r"S\d{3}", lst15.group(1)) == DISCUSSION
       and CLASS15 in re.sub(r"<[^>]+>", "", re.sub(r"\s+", " ", dec15))
@@ -808,9 +808,9 @@ vol15 = (ROOT / "docs" / "volumes.html").read_text()
 check("15. the volumes page says some discussion-sourced steps cite its files, and links the decision",
       re.search(r'<li id="discussion-sources">Some discussion-sourced steps cite these files as a manuscript source; '
                 r'see the <a href="discussions-admissions-decision.html">', vol15) is not None)
-check("15. the admitted kinds: 11 exercise, 13 library application, 20 program target; classes 29 lemma, "
+check("15. the admitted kinds: 11 exercise, 12 library application, 21 program target; classes 29 lemma, "
       "15 program-step; 18 exercise-flagged; 104 steps",
-      kinds == {"exercise": 11, "library-application": 13, "program-target": 20}
+      kinds == {"exercise": 11, "library-application": 12, "program-target": 21}
       and classes == {"lemma": 29, "program-step": 15}
       and sum(1 for s in steps if s.get("exercise") is True) == 18 and len(steps) == 104,
       (kinds, classes, sum(1 for s in steps if s.get("exercise") is True), len(steps)))
