@@ -266,7 +266,8 @@ STANDING = (
     "None is an OpenAI publication or endorsement.",
     "Provenance metadata in the files (PDF author fields and embedded Content Credentials) has not been validated.",
     "Claims the manuscripts make about other researchers’ work are the manuscripts’ own and have not been checked.",
-    "Publishing these files confers no formal admission, no mapping to project steps, no ledger entry, no count and no contributor credit.",
+    # "itself" since discussion batch 1: discussion-sourced steps cite some of these files (#discussion-sources).
+    "Publishing these files itself confers no formal admission, no mapping to project steps, no ledger entry, no count and no contributor credit.",
     "These archived manuscripts do not contribute to the site's verified-step counts. Machine-checked status follows the project's normal verification records.",
     "The site does not adopt the manuscripts' informal self-assessments or claim that this collection resolves the conjecture.",
     "Every PDF here is published byte for byte as supplied, except Volume XLI, which is a disclosed edited copy (see its row).",

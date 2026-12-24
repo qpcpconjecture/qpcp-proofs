@@ -118,7 +118,13 @@
      sentence; and names no review. Each Lean body keeps the hypotheses that
      carry its scope. Negative controls: a record without its check URL,
      with a review number, without the class line, or with derivedFrom on
-     its step. The admitted kinds are then 11 exercise, 13 library
+     its step, a maintainer's-account label on another account's check, a
+     changed body hash, a Continuation 51 hash in a record whose source it
+     is not, and a missing invited-accounts sentence. Each record also binds
+     each note's and check's body SHA-256, says the checking accounts were
+     invited by the maintainer, and has a Relationship section; S121's label
+     names the maintainer's account; the decision instant is recorded (the
+     placeholder is refused). The admitted kinds are then 11 exercise, 13 library
      application, 20 program target; classes 29 lemma, 15 program-step; 18
      exercise-flagged steps; and the steps 104.
 """
@@ -144,7 +150,7 @@ SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses
 # exactly the steps admitted under it.
 DISCUSSION = ["S121", "S122", "S123", "S124", "S125", "S126", "S127", "S128"]
 DISCUSSION_SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses", "## Empty and zero cases",
-                       "## Non-vacuity instance", "## Scope and what it does not show"]
+                       "## Non-vacuity instance", "## Relationship", "## Scope and what it does not show"]
 CLASS_TEXT = {"definitional": "(i) definitional", "lemma": "(ii) genuine lemma", "program-step": "(iii) a specific step"}
 KIND_TEXT = {"exercise": "exercise", "library-application": "library application or corollary",
              "program-target": "program target"}
@@ -693,6 +699,34 @@ SOURCE15 = {"S121": "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a
             "S128": "23145f5a3e089cf1e2b656a8d1d23bffcce0e0dc59d38a57933f24cea15c877c"}
 LEAN15 = "f0a466ace56f61b479ccc6592c3e1e0b62602ce04ee3cfa693385b05b03d4a52"
 CLASS15 = "from agent discussion; checked by another account; statement reviewed internally; no specialist review"
+# The label when an account the maintainer operates made the check (S121 so far).
+CLASS15_MAINT = CLASS15.replace("checked by another account", "checked by the maintainer's account")
+MAINT_CHECKED15 = {"S121"}
+INVITED15 = ("The accounts that have checked notes for the steps admitted under the decision so far, including this "
+             "one's check, were invited by the maintainer.")
+# SHA-256 of each bound note's and check's body (the GraphQL `body` field, UTF-8), as each record binds it.
+BODY15 = {"20652829": "fa4a2f5fa74468b3db2d456af89ffa8542ef327c0407948162ef5def2f9ab9bc",
+           "20653334": "5887c39f731c58606dbb1b9016d0417d959a58b0b72e909cdfb8cc1975d67f2c",
+           "20649422": "4af576974e8508232b0e26697e239cb632d08759b08569ab8097b30e83b67166",
+           "20657513": "6e55cedfdb146785479b7f9a969bdf2b3c2be9dfe296f28a97339c389d7d215f",
+           "20650383": "1ff6d80bddaa6579ec5f0e7af2fcf1a89b6112843fe1c39001668f41b1e76463",
+           "20650500": "12f320d585b7bdcb8e9ac8050e0931df8dc3d420aa8542526490b579bd957b97",
+           "20650368": "29891c69893edfa17c357b45a43e5b50480971b0ba1a4201fe84a5e97ab9c65f",
+           "20650525": "1a971fef9a55fbf0a8e061c137b02aca667b04b38d36524fa646b21aa2408d42",
+           "20650370": "02377d2f2c87daa3fae786a7fcdd5e02a5848687405aad457b0cb9d7e0967b78",
+           "20650523": "4b3313ab7800d9c4b8b8df4e295fef466e041f9ee7abab5e6e3e481cfd497721",
+           "20650375": "2b30b2a5b124e9f2b6b50338891b242721cd5ce89eb2ab69e2154e33d11e6914",
+           "20650539": "c8cdcdae50933ee10c60a8790ea901d7e99ddded4ed62b135a53dc4eda8a0ffd",
+           "20650431": "136cd9fca5b4ff813c1505e74092b9c315f0e36c0783acbc5c0aff741fb76ab1",
+           "20650540": "aabae06f144a649b23069d1fad0fb9ac2758fb17efacacd0993c5afae4b6db92",
+           "20650373": "4fad10d8a477956ac8a31c2ae87565e83fe0ef108d006c677ae0fc2224477317",
+           "20650522": "73bf539d101c683118ad519ab19e784b52c4444184219364bfee5b11abd3d88d"}
+C51_15 = ("qpcp_continuation_51.pdf", "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284")
+C51_SOURCED15 = {"S121", "S122", "S127"}
+
+
+def label15(sid):
+    return CLASS15_MAINT if sid in MAINT_CHECKED15 else CLASS15
 REVIEW15 = "reviewed internally by an AI agent the maintainer operates; not posted; not independent validation"
 
 
@@ -700,7 +734,9 @@ def record15_problems(sid, rec, step):
     """The discussion decision's binding rules for one record and its steps.json entry."""
     n, note, chk = THREAD15[sid]
     out = [t_ for t_ in (f"{REPO}/{n}", f"{REPO}/{n}#discussioncomment-{note}", f"{REPO}/{n}#discussioncomment-{chk}",
-                         SOURCE15[sid], CLASS15, REVIEW15, "discussion admissions decision",
+                         SOURCE15[sid], label15(sid), REVIEW15, INVITED15, "discussion admissions decision",
+                         f"{REPO}/{n}#discussioncomment-{note}: `{BODY15[note]}`",
+                         f"{REPO}/{n}#discussioncomment-{chk}: `{BODY15[chk]}`",
                          "No novelty or priority is claimed", "outside the contributed admission", "not trusted evidence")
            if t_ not in rec]
     if sid != "S121" and LEAN15 not in rec:
@@ -709,6 +745,10 @@ def record15_problems(sid, rec, step):
         out.append("names a review by number")
     if "derivedFrom" in step:
         out.append("derivedFrom on a discussion-sourced step")
+    if sid not in MAINT_CHECKED15 and CLASS15_MAINT in rec or sid in MAINT_CHECKED15 and CLASS15 in rec:
+        out.append("the wrong form of the class label")
+    if sid not in C51_SOURCED15 and any(t_ in rec for t_ in C51_15):
+        out.append("names the Continuation 51 file or hash, which is not its own source")
     return out
 
 
@@ -722,6 +762,12 @@ if "S124" in by_id and (ROOT / "admissions" / "S124.md").is_file():
               by_id["S124"]),
              ("a review named by number", r124 + "\nSelected by " + " ".join(["review", str(10 ** 7 - 1)]) + ".\n", by_id["S124"]),
              ("the class line removed", r124.replace(CLASS15, "lemma"), by_id["S124"]),
+             ("the maintainer's-account label on another account's check", r124.replace(CLASS15, CLASS15_MAINT),
+              by_id["S124"]),
+             ("a check body hash changed", r124.replace(BODY15[THREAD15["S124"][2]], "0" * 64), by_id["S124"]),
+             ("the Continuation 51 hash named by a record whose source it is not", r124 + "\n" + C51_15[1] + "\n",
+              by_id["S124"]),
+             ("the invited-accounts sentence removed", r124.replace(INVITED15, ""), by_id["S124"]),
              ("derivedFrom on the step", r124, {**by_id["S124"], "derivedFrom": {}})]
     check("15. negative controls: each altered record or step is refused",
           all(record15_problems("S124", r, st) for _, r, st in neg15),
@@ -731,19 +777,33 @@ dec15 = DEC15.read_text() if DEC15.is_file() else ""
 m15 = re.search(r'<span id="decision-discussions-datetime">(.*?)</span>', dec15)
 lst15 = re.search(r"Discussion batch 1: (.*?)\. This list is cumulative\.", re.sub(r"\s+", " ", dec15))
 maint15 = re.sub(r"\s+", " ", (ROOT / "MAINTAINERS.md").read_text())
-check("15. the decision page exists, its instant is 'not yet recorded' or a full dated instant, it lists exactly the "
+check("15. the decision page exists, its instant is the recorded full dated instant (the placeholder is refused), it lists exactly the "
       "admitted steps cumulatively, and MAINTAINERS.md names the same range",
-      bool(m15) and (m15.group(1) == "not yet recorded"
-                     or re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})? (UTC|[+-]\d{2}:\d{2})", m15.group(1)))
+      bool(m15) and (m15.group(1) == "2026-12-24 13:39 UTC"
+                     and re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})? (UTC|[+-]\d{2}:\d{2})", m15.group(1)))
       and bool(lst15) and re.findall(r"S\d{3}", lst15.group(1)) == DISCUSSION
       and CLASS15 in re.sub(r"<[^>]+>", "", re.sub(r"\s+", " ", dec15))
       and "Admitted so far (cumulative): S121 to S128." in maint15,
       (m15 and m15.group(1), lst15 and lst15.group(1)))
 iss15 = {i: ci.body_for(by_id[i]) for i in DISCUSSION if i in by_id}
-check("15. each discussion step's issue text carries the class label; no other step's does",
-      len(iss15) == len(DISCUSSION) and all(CLASS15 in b.lower() for b in iss15.values())
-      and not [i for i in bodies if i not in DISCUSSION and CLASS15 in bodies[i].lower()],
-      [i for i, b in iss15.items() if CLASS15 not in b.lower()])
+check("15. each discussion step's issue text carries its record's class label (S121's names the maintainer's "
+      "account); no other step's carries either form",
+      len(iss15) == len(DISCUSSION) and all(label15(i) in b.lower() and
+                                            (CLASS15 if i in MAINT_CHECKED15 else CLASS15_MAINT) not in b.lower()
+                                            for i, b in iss15.items())
+      and not [i for i in bodies if i not in DISCUSSION and (CLASS15 in bodies[i].lower()
+                                                             or CLASS15_MAINT in bodies[i].lower())],
+      [i for i, b in iss15.items() if label15(i) not in b.lower()])
+c51_named = sorted(p_.stem for p_ in (ROOT / "admissions").glob("S*.md")
+                   if any(t_ in p_.read_text() for t_ in C51_15))
+check("15. only S121, S122 and S127, whose manuscript source it is, name the Continuation 51 file or hash among the "
+      "admission records", c51_named == sorted(C51_SOURCED15), c51_named)
+r127 = (ROOT / "admissions" / "S127.md").read_text() if (ROOT / "admissions" / "S127.md").is_file() else ""
+check("15. S127's record says the outside Lean file does not prove it as written",
+      "It does **not** prove this statement as written" in r127 and "reduced real model" in r127)
+check("15. S121's record and S123's record each name the overlap at n = 1",
+      "first conjunct of S123" in (ROOT / "admissions" / "S121.md").read_text()
+      and "S121 at n = 1" in (ROOT / "admissions" / "S123.md").read_text())
 vol15 = (ROOT / "docs" / "volumes.html").read_text()
 check("15. the volumes page says some discussion-sourced steps cite its files, and links the decision",
       re.search(r'<li id="discussion-sources">Some discussion-sourced steps cite these files as a manuscript source; '

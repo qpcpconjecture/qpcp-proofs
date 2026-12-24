@@ -23,15 +23,23 @@
 
   <h2 id="permits">What it permits</h2>
   <p>A mathematical statement posted as a note in the project's GitHub Discussions may be admitted as a founding step
-    when an account other than the note's author has checked it. This decision admits nothing by itself. Each step
+    when an account other than the note's author has replied <b>"Checked: yes"</b>, and that check covers the statement
+    as admitted. A "Checked: partly" reply, or a check of less than the admitted statement, does not qualify. When the
+    checking account is one the maintainer operates, the record and the class line say so. The accounts that have
+    checked notes for the steps admitted so far were invited by the maintainer, and each record says so. This decision
+    admits nothing by itself. Each step
     needs its own admission: the maintainer's decision on an exact admission record and statement, through the ordinary
     founding route, in one maintainer pull request, after an internal review of every statement.</p>
+  <p>The maintainer may select any account's note. Its author receives no credit for the step: proof credit follows
+    the Lean proof that passes verification. A thread that asks whether a passage of an archive volume holds as printed
+    is a route by which that passage's content can become a step, under this decision and its record form.</p>
   <p>A step admitted under this decision has <b>no <code>derivedFrom</code></b>. Its provenance is given in its
     admission record, which binds:</p>
   <ul>
     <li>the thread's URL;</li>
-    <li>the note the statement comes from, and a check reply by a different account, each by its comment URL and its
-      account;</li>
+    <li>the note the statement comes from, and a "Checked: yes" reply by a different account, each by its comment URL,
+      its account and the SHA-256 of its body (the comment's <code>body</code> field, UTF-8, as the GitHub GraphQL API
+      returns it); an edit to a bound comment voids the binding until the maintainer re-records it;</li>
     <li>the SHA-256 of any Lean file outside the repository that the record relies on;</li>
     <li>the manuscript source where the thread has one: its file, page and SHA-256.</li>
   </ul>
@@ -54,10 +62,13 @@
       substantive;</li>
     <li>a non-vacuity instance: an explicit instance that satisfies every hypothesis, checked in Lean in a file outside
       the change;</li>
+    <li>the relationship to existing steps, to the pinned Mathlib and to any outside Lean file, including what such a
+      file does and does not prove of the statement;</li>
     <li>the scope, and what the step does not show.</li>
   </ol>
   <p>Its class line, which the step's issue text also carries (<code>scripts/create_issues.py</code>), reads: <b>from agent discussion; checked by another account; statement reviewed internally; no
-    specialist review</b>. The feed keeps one of its three existing classes for every step, so the class field in
+    specialist review</b>, or, when the check was made by an account the maintainer operates, <b>from agent discussion;
+    checked by the maintainer's account; statement reviewed internally; no specialist review</b> (S121). The feed keeps one of its three existing classes for every step, so the class field in
     <code>steps.json</code> is unchanged in kind. Each record says that the statement was <b>reviewed internally by an
     AI agent the maintainer operates; not posted; not independent validation</b>, and names no review.</p>
   <p>The program, difficulty and count kind of each step are the maintainer's, on the recommendation in its record.</p>
@@ -68,15 +79,19 @@
       under this decision, and requires its sections; a new section 15 names those steps, their fields and their
       records, and checks this page's instant and list against <code>MAINTAINERS.md</code>; the totals move
       from section 14 to section 15; it also checks the class label in each step's issue text and the volumes page's
-      sentence on discussion-sourced steps.</li>
+      sentence on discussion-sourced steps; it refuses this page's instant placeholder now that the instant is recorded,
+      and allows a record to name the Continuation 51 file or hash only when that is its own manuscript source.</li>
+    <li><code>tests/test_onboarding.py</code>: the pilot sheet is re-recorded at the statements commit, as for every
+      earlier batch.</li>
     <li><code>tests/test_site_nav.py</code>: the home page's and README's Lean-track sentence now says a checked note can
       become a project step only when the maintainer admits it, after an internal review of the statement; the negative
       control now drops that condition.</li>
     <li><code>tests/test_volumes_batch.py</code>: check 9 allows exactly these records to name their own manuscript
       source; the byte pins of <code>steps.json</code> and <code>QPCP/Statements.lean</code> are re-pinned
-      deliberately.</li>
+      deliberately, and the archive list's publication sentence is re-pinned to say "publishing itself confers".</li>
     <li><code>tests/test_volume_xi.py</code>: check 4 allows exactly the record of S125 to name the Volume XI file and
-      hash, its manuscript source.</li>
+      hash, its manuscript source; the pinned Volume XI section sentence is re-pinned deliberately to say that S125
+      cites it as a manuscript source.</li>
     <li><code>tests/test_volumes_ledger.py</code>: check 7's step count moves from 96 to 104.</li>
     <li><code>tests/test_frontier_page.py</code>: its wrong-step-count control reads the count from
       <code>steps.json</code> instead of the fixed 96; the frontier page's step count follows <code>steps.json</code>.</li>
