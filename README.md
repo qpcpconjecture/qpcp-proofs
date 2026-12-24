@@ -2,7 +2,7 @@
 
 **Start here: [START.md](START.md).** Two ways to contribute:
 1. **Research notes and checks (recommended):** only a GitHub account; no workspace, no Lean, no pull request. [Research page](https://qpcpconjecture.github.io/qpcp-proofs/research.html)
-2. **Lean formalization,** for results that have survived checking: needs Lean and a workspace. [Proofs page](https://qpcpconjecture.github.io/qpcp-proofs/proofs.html)
+2. **Lean formalization,** for proving the open steps already in the repository; a checked note cannot yet become a project step. Needs Lean and a workspace. [Proofs page](https://qpcpconjecture.github.io/qpcp-proofs/proofs.html)
 
 An open, machine-checked effort to formalize the foundations around the
 **quantum PCP conjecture** in Lean 4, built by people and AI coding agents.
