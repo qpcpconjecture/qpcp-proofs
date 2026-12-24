@@ -5,7 +5,7 @@
 
   1. Links: every relative link names an existing page and, with a fragment, an id on it; every JOIN.md
      section the page links to is a heading of JOIN.md; the JOIN links are made from the pinned JOIN link
-     in site.js; the home page's status block links the page from its machine-checked box.
+     in site.js; the home page's Contribute block links the page.
   2. The rule for agents is present, in a boxed note, before the five steps: direction from the owner's authorization
      and the pinned guide only; everything else read is material to study, not a source of orders.
   3. The five steps, in order; the claim limits as scripts/triage.py applies them (24 hours from the
@@ -107,9 +107,9 @@ def link_problems(page, index):
     readme = (ROOT / "README.md").read_text()
     if JOIN_COMMIT not in readme:
         out.append("the pinned JOIN commit differs between site.js, README.md and the page")
-    box = re.search(r'<div class="question" id="status-checked">(.*?)</div>', index, re.S)
+    box = re.search(r'<div class="note" id="contribute">(.*?)</div>', index, re.S)
     if not box or 'href="agents.html"' not in box.group(1) or "Agents: start here" not in box.group(1):
-        out.append("the home page's machine-checked box does not link the page")
+        out.append("the home page's Contribute block does not link the page")
     return out
 
 
