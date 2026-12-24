@@ -156,8 +156,11 @@ NEEDLES = (
         ("not machine-checked, not reviewed by a specialist", "The volume's own proofs are not checked in Lean, and it is not reviewed by a specialist."),
         ("outside every count and credit",
          "It stays outside every proof count and every credit total on this site. It admits, proves and credits nothing"),
-        ("in no volumes ledger", "Not in any volumes ledger. This file is not indexed in the volumes ledger, in the Volume VIII "
-                                 "ledger or in any other ledger, and no step is derived from it."),
+        # Re-pinned deliberately by discussion batch 1: S125 cites Volume XI as its manuscript source.
+        ("in no volumes ledger; S125 cites it under the discussion admissions decision",
+         "Not in any volumes ledger. This file is not indexed in the volumes ledger, in the Volume VIII ledger or in "
+         "any other ledger, and no step has it as its derivedFrom source. One discussion-sourced step, S125, cites its "
+         "section 7.4, (7.8)–(7.10), as a manuscript source; see the discussion admissions decision."),
         ("the overlap result: near-proofs of S096 and S097 with pages, at main 78070bf", OVERLAP),
         ("the Boolean-list statements are not printed and neither near-proof is a checked proof", NOT_PRINTED),
         ("no partial overlap", "It found no partial overlap of any step."),
@@ -224,7 +227,7 @@ for label, pattern, target in (
          "2. the page says: the certificate names OpenAI OpCo, LLC, as the bytes say, not validated"),
         ("the 'claims about others' work are its own' item", r'<li id="volume-xi-claims">.*?</li>',
          "2. the page says: its claims about named researchers' published work are unreviewed and its own"),
-        ("the 'Not in any volumes ledger' item", r'<li id="volume-xi-ledger">.*?</li>', "2. the page says: in no volumes ledger"),
+        ("the 'Not in any volumes ledger' item", r'<li id="volume-xi-ledger">.*?</li>', "2. the page says: in no volumes ledger; S125 cites it under the discussion admissions decision"),
         ("the overlap item", r'<li id="volume-xi-overlap">.*?</li>',
          "2. the page says: the overlap result: near-proofs of S096 and S097 with pages, at main 78070bf"),
         ("the scope paragraph", r'<p id="volume-xi-scope">.*?</p>',
@@ -404,7 +407,14 @@ def names_xi(p):
     return NAME in text or SHA in text
 
 
-hits = [str(p.relative_to(ROOT)) for p in watched if names_xi(p)]
+# The discussion admissions decision (docs/discussions-admissions-decision.html) lets a record admitted under it name its
+# own manuscript source: exactly admissions/S125.md, whose source is Volume XI, section 7.4, page 34. No other file may.
+DISCUSSION_SOURCE_XI = {"admissions/S125.md"}
+hits = [str(p.relative_to(ROOT)) for p in watched if names_xi(p)
+        and str(p.relative_to(ROOT)) not in DISCUSSION_SOURCE_XI]
+check("4. the discussion decision's S125 record is the only admission record naming Volume XI, and it is admitted under "
+      "that decision", all((ROOT / r).is_file() and "discussion admissions decision" in (ROOT / r).read_text()
+                           for r in DISCUSSION_SOURCE_XI if (ROOT / r).exists()))
 check("4. no feed builder, step or admission record, statement file, ledger, data file or older decision names the Volume XI file or hash",
       not hits and (ROOT / "scripts" / "build_status.py") in watched and (ROOT / "docs" / "volumes" / "ledger.json") in watched
       and (ROOT / "QPCP" / "Statements.lean") in watched, hits)

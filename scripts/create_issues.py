@@ -5,6 +5,7 @@ Uses the signed-in `gh` CLI and the repository of the current folder.
 """
 
 import json
+import re
 import subprocess
 import sys
 import time
@@ -20,6 +21,23 @@ def gh(*args):
     return res.stdout
 
 
+DISCUSSION_SECTION = "Discussion batch "
+# The discussion admissions decision's class label, as the step's own admission record states it (its Class row):
+# "checked by another account", or "checked by the maintainer's account" when an account the maintainer operates
+# made the check.
+DISCUSSION_LABEL = re.compile(r"from agent discussion; checked by (?:another account|the maintainer's account); "
+                              r"statement reviewed internally; no specialist review")
+
+
+def discussion_label(s):
+    """The label in the step's admission record; a discussion step whose record lacks it is an error."""
+    rec = (ROOT / s["admission"]["record"]).read_text()
+    m = DISCUSSION_LABEL.search(rec)
+    if not m:
+        raise SystemExit(f"{s['id']}: its admission record does not carry the discussion admissions decision's label")
+    return m.group(0)
+
+
 def body_for(s):
     """The issue body for step `s` (pure: no network)."""
     deps = ", ".join(s["deps"]) if s["deps"] else "none"
@@ -29,6 +47,10 @@ def body_for(s):
     if s.get("admission"):
         extra += ("- Maintainer-admitted statement; unproved; not reviewed by a specialist. "
                   f"Admission record: `{s['admission']['record']}`\n")
+        if s["section"].startswith(DISCUSSION_SECTION):
+            # The discussion admissions decision (docs/discussions-admissions-decision.html): its class label.
+            label = discussion_label(s)
+            extra += f"- {label[0].upper()}{label[1:]}\n"
     if s.get("background"):
         extra += f"- Suggested background (not needed by the proof): {', '.join(s['background'])}\n"
     if s.get("exercise") is True:
