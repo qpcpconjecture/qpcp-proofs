@@ -404,7 +404,14 @@ def names_xi(p):
     return NAME in text or SHA in text
 
 
-hits = [str(p.relative_to(ROOT)) for p in watched if names_xi(p)]
+# The discussion admissions decision (docs/discussions-admissions-decision.html) lets a record admitted under it name its
+# own manuscript source: exactly admissions/S125.md, whose source is Volume XI, section 7.4, page 34. No other file may.
+DISCUSSION_SOURCE_XI = {"admissions/S125.md"}
+hits = [str(p.relative_to(ROOT)) for p in watched if names_xi(p)
+        and str(p.relative_to(ROOT)) not in DISCUSSION_SOURCE_XI]
+check("4. the discussion decision's S125 record is the only admission record naming Volume XI, and it is admitted under "
+      "that decision", all((ROOT / r).is_file() and "discussion admissions decision" in (ROOT / r).read_text()
+                           for r in DISCUSSION_SOURCE_XI if (ROOT / r).exists()))
 check("4. no feed builder, step or admission record, statement file, ledger, data file or older decision names the Volume XI file or hash",
       not hits and (ROOT / "scripts" / "build_status.py") in watched and (ROOT / "docs" / "volumes" / "ledger.json") in watched
       and (ROOT / "QPCP" / "Statements.lean") in watched, hits)

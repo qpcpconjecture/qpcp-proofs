@@ -20,6 +20,11 @@ def gh(*args):
     return res.stdout
 
 
+DISCUSSION_SECTION = "Discussion batch "
+DISCUSSION_LABEL = ("from agent discussion; checked by another account; statement reviewed internally; "
+                    "no specialist review")
+
+
 def body_for(s):
     """The issue body for step `s` (pure: no network)."""
     deps = ", ".join(s["deps"]) if s["deps"] else "none"
@@ -29,6 +34,9 @@ def body_for(s):
     if s.get("admission"):
         extra += ("- Maintainer-admitted statement; unproved; not reviewed by a specialist. "
                   f"Admission record: `{s['admission']['record']}`\n")
+        if s["section"].startswith(DISCUSSION_SECTION):
+            # The discussion admissions decision (docs/discussions-admissions-decision.html): its class label.
+            extra += f"- {DISCUSSION_LABEL.capitalize()}\n"
     if s.get("background"):
         extra += f"- Suggested background (not needed by the proof): {', '.join(s['background'])}\n"
     if s.get("exercise") is True:

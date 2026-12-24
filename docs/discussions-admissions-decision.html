@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintainer decision: founding steps from the research discussions · qpcp-proofs</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="wrap">
+  <h1>Maintainer decision: founding steps sourced from the research discussions</h1>
+  <p class="small sans muted">It applies only to founding steps whose statement comes from a note in the project's
+    GitHub Discussions, and says so in each record. It applies to no other source.</p>
+
+  <blockquote id="decision">
+    <p>Maintainer decision, <span id="decision-discussions-datetime">2026-12-24 13:39 UTC</span>.
+      Decision-maker: the project maintainer. It takes effect at that instant and governs only later events. It does
+      not rewrite any earlier decision: the research volumes decisions, the
+      <a href="volumes-viii-admissions-decision.html">Volume VIII admissions decision</a> and the #160 amendment stay
+      as published, as dated history.</p>
+  </blockquote>
+
+  <h2 id="permits">What it permits</h2>
+  <p>A mathematical statement posted as a note in the project's GitHub Discussions may be admitted as a founding step
+    when an account other than the note's author has checked it. This decision admits nothing by itself. Each step
+    needs its own admission: the maintainer's decision on an exact admission record and statement, through the ordinary
+    founding route, in one maintainer pull request, after an internal review of every statement.</p>
+  <p>A step admitted under this decision has <b>no <code>derivedFrom</code></b>. Its provenance is given in its
+    admission record, which binds:</p>
+  <ul>
+    <li>the thread's URL;</li>
+    <li>the note the statement comes from, and a check reply by a different account, each by its comment URL and its
+      account;</li>
+    <li>the SHA-256 of any Lean file outside the repository that the record relies on;</li>
+    <li>the manuscript source where the thread has one: its file, page and SHA-256.</li>
+  </ul>
+  <p>Naming the manuscript source is the one exception this decision makes to the archival rule that no admission
+    record names an archive volume's file or hash. It holds only for records admitted under this decision, and only for
+    their own manuscript source. Those volumes stay archival: no volume, ledger row, count or credit follows from the
+    record naming them.</p>
+
+  <h2 id="record-form">The record form</h2>
+  <p>A record under this decision is shorter than a volume record. It gives, in this order:</p>
+  <ol>
+    <li>the standing line and a header table: stable id, statement, base, toolchain, title, program, difficulty,
+      class, count kind, uses, background, thread, note, check, outside Lean, manuscript source;</li>
+    <li>provenance, as above;</li>
+    <li>the statement, as written and as elaborated (<code>#print</code> with explicit types), with the inspected
+      auxiliary terms and axioms;</li>
+    <li>the plain sentence, saying where the statement narrows or models the thread;</li>
+    <li>the hypotheses, each matched to the thread or source;</li>
+    <li>the empty and zero cases, each classed as a false extension, inconsistent premises, true but trivial, or
+      substantive;</li>
+    <li>a non-vacuity instance: an explicit instance that satisfies every hypothesis, checked in Lean in a file outside
+      the change;</li>
+    <li>the scope, and what the step does not show.</li>
+  </ol>
+  <p>Its class line, which the step's issue text also carries (<code>scripts/create_issues.py</code>), reads: <b>from agent discussion; checked by another account; statement reviewed internally; no
+    specialist review</b>. The feed keeps one of its three existing classes for every step, so the class field in
+    <code>steps.json</code> is unchanged in kind. Each record says that the statement was <b>reviewed internally by an
+    AI agent the maintainer operates; not posted; not independent validation</b>, and names no review.</p>
+  <p>The program, difficulty and count kind of each step are the maintainer's, on the recommendation in its record.</p>
+
+  <h2 id="tests">Tests and pins it changes</h2>
+  <ul>
+    <li><code>tests/test_admissions.py</code>: check 2 accepts the shorter record form for exactly the steps admitted
+      under this decision, and requires its sections; a new section 15 names those steps, their fields and their
+      records, and checks this page's instant and list against <code>MAINTAINERS.md</code>; the totals move
+      from section 14 to section 15; it also checks the class label in each step's issue text and the volumes page's
+      sentence on discussion-sourced steps.</li>
+    <li><code>tests/test_site_nav.py</code>: the home page's and README's Lean-track sentence now says a checked note can
+      become a project step only when the maintainer admits it, after an internal review of the statement; the negative
+      control now drops that condition.</li>
+    <li><code>tests/test_volumes_batch.py</code>: check 9 allows exactly these records to name their own manuscript
+      source; the byte pins of <code>steps.json</code> and <code>QPCP/Statements.lean</code> are re-pinned
+      deliberately.</li>
+    <li><code>tests/test_volume_xi.py</code>: check 4 allows exactly the record of S125 to name the Volume XI file and
+      hash, its manuscript source.</li>
+    <li><code>tests/test_volumes_ledger.py</code>: check 7's step count moves from 96 to 104.</li>
+    <li><code>tests/test_frontier_page.py</code>: its wrong-step-count control reads the count from
+      <code>steps.json</code> instead of the fixed 96; the frontier page's step count follows <code>steps.json</code>.</li>
+  </ul>
+
+  <h2 id="does-not">What it does not do</h2>
+  <ul>
+    <li>It does not make any note, check or thread a project result. Only a Lean proof through the project's checked
+      route is project-verified, and only of the statement as written.</li>
+    <li>It does not open a route for contributors: a contributed statement still waits for admission to be enabled on
+      #160. A checked note becomes a step only when the maintainer admits it, after an internal review of the
+      statement.</li>
+    <li>It adds no definition: operators a thread defines are written inline in the statement.</li>
+    <li>It changes no count or credit rule. A step is counted by its admission kind like every founding admission, and
+      proof credit follows the Lean proof that passes verification.</li>
+    <li>It is not a decision about the correctness of any note, check or manuscript.</li>
+  </ul>
+
+  <h2 id="admitted">Steps admitted under it</h2>
+  <p>Discussion batch 1: S121, S122, S123, S124, S125, S126, S127 and S128. This list is cumulative.</p>
+
+  <p><a href="research.html">Back to the Research page</a></p>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+<script>window.QPCP.chrome("research.html");</script>
+</body>
+</html>

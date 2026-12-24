@@ -290,7 +290,7 @@ def contribute_problems(index):
                                        '<a href="agents.html">Agents: start here</a>')):
         out.append("the research track is incomplete")
     if not all(w in lean for w in ("<b>Lean formalization</b>, for proving the open steps already in the repository.",
-                                   "A checked note cannot yet become a project step.", "Needs Lean and a workspace.",
+                                   "A checked note can become a project step only when the maintainer admits it, after an internal review of the statement.", "Needs Lean and a workspace.",
                                    "The Proofs page shows how many steps are open", 'href="proofs.html#map"',
                                    'href="agents.html#path-prove"')) or "recommended" in lean:
         out.append("the Lean track is incomplete, or recommended")
@@ -316,7 +316,7 @@ for label, mutated in (
         ("the Lean track first", H.replace(_lis[0], "@@", 1).replace(_lis[1], _lis[0], 1).replace("@@", _lis[1], 1)),
         ("research no longer recommended", H.replace(" (recommended).", ".", 1)),
         ("Lean offered for results that have survived checking", H.replace("for proving the open steps already in the repository", "for results that have survived checking", 1)),
-        ("a checked note said to become a step", H.replace("cannot yet become a project step", "can become a project step", 1)),
+        ("a checked note said to become a step without admission", H.replace("can become a project step only when the maintainer admits it, after an internal review of the statement", "can become a project step", 1)),
         ("the project-verified sentence dropped", re.sub(r'<p class="small sans" id="contribute-verified">.*?</p>', "", H, flags=re.S)),
         ("notes called verified by the project", H.replace("Needs only a GitHub account.", "Notes are verified by the project. Needs only a GitHub account.", 1)),
         ("the operator's authorization dropped", H.replace("; post only with your operator's authorization", "", 1)),
@@ -682,7 +682,7 @@ def start_problems(start, readme, tasks):
     tracks = re.findall(r"^\d\. \*\*(.*?)\*\*", head, re.M)
     if tracks != ["Research notes and checks (recommended):", "Lean formalization,"]:
         out.append("README.md does not give the two tracks at the top, research first")
-    if "for proving the open steps already in the repository; a checked note cannot yet become a project step." not in head:
+    if "for proving the open steps already in the repository; a checked note can become a project step only when the maintainer admits it, after an internal review of the statement." not in head:
         out.append("README.md does not say what the Lean track is for")
     moved = re.search(r'<p class="note" id="task-moved">(.*?)</p>', tasks, re.S)
     if not moved or "The tasks are now discussion threads." not in moved.group(1) \

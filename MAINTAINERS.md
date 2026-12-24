@@ -659,6 +659,25 @@ proof text, ever.
   `tests/test_volumes_ledger.py` (check 7) allow exactly those records, each
   bound to its part. Every public list of the steps admitted under it is
   cumulative.
+- Under the discussion admissions decision
+  (`docs/discussions-admissions-decision.html`), a statement posted as a note
+  in the project's GitHub Discussions may be admitted as a founding step when
+  an account other than its author's has checked it. It applies only to
+  discussion-sourced steps. Such a step has no `derivedFrom`; its record
+  binds the thread URL, the note and the check by a different account
+  (comment URLs), the SHA-256 of any outside Lean file relied on, and the
+  manuscript source (file, page, SHA-256) where there is one, and takes the
+  shorter form the decision gives, with the class line "from agent
+  discussion; checked by another account; statement reviewed internally; no
+  specialist review", which `scripts/create_issues.py` also puts in the step's
+  issue text. Every statement is reviewed internally by an AI agent
+  the maintainer operates before merge; the review is not posted, is not
+  independent validation, and no record names it. Operators a thread defines
+  are written inline with `let`; a candidate that needs a new definition
+  waits. `tests/test_admissions.py` (check 2, section 15),
+  `tests/test_volumes_batch.py` (check 9) and `tests/test_volume_xi.py`
+  (check 4) allow exactly those records. Admitted so far (cumulative): S121
+  to S128.
 - Issues come from `python3 scripts/create_issues.py` after the merge, never
   before (an issue invites claims on a statement that is not on main), and not
   through the contributed `L<issue>` proposal route.

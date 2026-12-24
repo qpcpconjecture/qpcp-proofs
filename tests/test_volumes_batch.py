@@ -188,9 +188,11 @@ XLI = "qpcp_continuation_41.pdf"
 NOTE = "qpcp_continuation_40-1.pdf"
 XLII = "qpcp_continuation_42.pdf"
 UNCHANGED = {
-    "steps.json": "01381a3c07df3a60e331fd91fc199a48c9b7fa9b66678ae11ea6b6c8e02c9b64",
+    # Re-pinned deliberately by discussion batch 1 (S121 to S128), under the discussion admissions decision
+    # (docs/discussions-admissions-decision.html): a founding batch, not a batch volume, changes these two files.
+    "steps.json": "d1862eed25f6d4e4466ab94298528f411eb2a22e439bdaa20746b6cb1f47c2b1",
     "step-issues.json": "1471a844f1ea51c197e0dc45dd50aad6eeb19393fe28e8f34e554c44203982ce",
-    "QPCP/Statements.lean": "539562539025c974fc72eb3c8c214f8619465022a393b99490899c7a5cf2829c",
+    "QPCP/Statements.lean": "a195f05201f1a80cf95ca8e0fe941e678757c572b3457a2df5d7486b95960f08",
     "scripts/build_status.py": "c8fec5584ac2afad45b435a9009dd8b43c2d1fb55fda7d31111658a62b6247ae",
     "scripts/volumes_ledger.py": "7095705dd8e05892305fafd8d40db89a505edc2d4a3451646460d0862f6eb04d",
     "docs/volumes/ledger.csv": "ebb07ca0137f1f21ed1624f9b12639b479c9c822fd978ae82d4c31389fc52b7c",
@@ -533,14 +535,36 @@ check("5-8. rows, standing explanation, disclosures, score boundary and decision
 
 watched = sorted({*[ROOT / f for f in UNCHANGED], *(ROOT / "scripts").glob("*"), *(ROOT / "admissions").rglob("*"),
                   *(ROOT / "research").rglob("*")})
+# The discussion admissions decision (docs/discussions-admissions-decision.html) lets each record admitted under it
+# name its own manuscript source, and nothing else from the batch: exactly these records, each with its one file.
+DISCUSSION_SOURCES = {"admissions/S123.md": "qpcp_continuation_40-1.pdf", "admissions/S124.md": "qpcp_continuation_37.pdf",
+                      "admissions/S126.md": "qpcp_continuation_22.pdf", "admissions/S128.md": "qpcp_continuation_45.pdf"}
+
+
+def batch_names(t):
+    return [m[0] for m in CURRENT if m[0] in t or m[4] in t]
+
+
+def batch_hit(rel, t):
+    named = batch_names(t)
+    if rel in DISCUSSION_SOURCES:
+        return named not in ([], [DISCUSSION_SOURCES[rel]]) or "volumes-batch" in t
+    return bool(named) or "volumes-batch" in t
+
+
 hits = []
 for p in watched:
     if p.is_file() and p.suffix != ".pdf":
         t = p.read_bytes().decode("utf-8", "replace")
-        if any(m[0] in t or m[4] in t for m in CURRENT) or "volumes-batch" in t:
+        if batch_hit(str(p.relative_to(ROOT)), t):
             hits.append(str(p.relative_to(ROOT)))
-check("9. no feed builder, step or admission record, statement file, ledger or older decision names a batch file or hash",
-      not hits, hits)
+check("9. no feed builder, step or admission record, statement file, ledger or older decision names a batch file or hash, "
+      "except that each discussion-decision record names its own manuscript source", not hits, hits)
+_s124 = (ROOT / "admissions" / "S124.md").read_text() if (ROOT / "admissions" / "S124.md").is_file() else ""
+check("9. negative controls: a discussion record naming another batch file, and another record naming a batch file, fail",
+      batch_hit("admissions/S124.md", _s124 + "\nqpcp_continuation_45.pdf\n")
+      and batch_hit("admissions/S120.md", "qpcp_continuation_37.pdf")
+      and all(DISCUSSION_SOURCES[r] in (ROOT / r).read_text() for r in DISCUSSION_SOURCES if (ROOT / r).is_file()))
 changed = {f: sha((ROOT / f).read_bytes())[:16] for f in UNCHANGED
            if not (ROOT / f).is_file() or sha((ROOT / f).read_bytes()) != UNCHANGED[f]}
 check(f"9. the {len(UNCHANGED)} files that decide admission, counts and credit, the ledgers, the older decisions and "
