@@ -681,11 +681,11 @@ proof text, ever.
   the maintainer operates before merge; the review is not posted, is not
   independent validation, and no record names it. Operators a thread defines
   are written inline with `let`; a candidate that needs a new definition
-  waits. `tests/test_admissions.py` (check 2, section 15),
+  waits. `tests/test_admissions.py` (check 2, sections 15 and 16),
   `tests/test_volumes_batch.py` (check 9) and `tests/test_volume_xi.py`
   (check 4) allow exactly those records, and `tests/test_onboarding.py`'s
   pilot sheet is re-recorded at the statements commit. Admitted so far (cumulative): S121
-  to S128.
+  to S133.
 - Issues come from `python3 scripts/create_issues.py` after the merge, never
   before (an issue invites claims on a statement that is not on main), and not
   through the contributed `L<issue>` proposal route.

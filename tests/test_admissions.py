@@ -133,9 +133,35 @@
      record calls S113 a ground-energy bound; the research
      page's standing sentence and the volumes page's Continuation 51 ledger
      item are pinned whole, each with negative controls; the decision instant is recorded (the
-     placeholder is refused). The admitted kinds are then 11 exercise, 12 library
-     application, 21 program target; classes 29 lemma, 15 program-step; 18
-     exercise-flagged steps; and the steps 104.
+     placeholder is refused). (The admitted kinds were then 11 exercise, 12
+     library application, 21 program target; classes 29 lemma, 15
+     program-step; 18 exercise-flagged steps; and the steps 104; section 16
+     has the current totals.) Since discussion batch 2 the decision page lists
+     both batches cumulatively, MAINTAINERS.md names S121 to S133, the
+     maintainer's own checks are S121, S132 and S133, and S133 also cites
+     Continuation 51.
+ 16. Discussion batch 2 (the same decision): exactly S129 to S133 are added,
+     the next ids after S128, each of class lemma with no deps, background,
+     label, exercise flag or derivedFrom, each retaining its valid admission
+     record in the shorter form, with the program, difficulty and kind
+     recommended in its record. Each record binds its thread, the note (for
+     S132 and S133 a note in the thread the question was split from, #366 and
+     #389), the check by a different account, each body's SHA-256, its
+     manuscript source's SHA-256 (none for S132), the outside Lean file's
+     SHA-256 for S129 to S131, the class line (the maintainer's-account form for
+     S132 and S133) and the matching invited-accounts sentence; names no
+     review; and has a Relationship section. Each Lean body keeps the
+     hypotheses and conclusions that carry its scope; each issue text carries
+     its record's class label. Negative controls: a record without its note or
+     check URL, with a changed body hash, with the other class-line or
+     invited-accounts form, with a review number, without the outside Lean
+     hash, with another source's hash, or with derivedFrom on its step. The
+     decision page's dated update line (directly after the correction line)
+     and its batch 2 sentence in the tests-and-pins list are pinned whole,
+     with negative controls. The
+     admitted kinds are then 11 exercise, 14 library application, 24 program
+     target; classes 34 lemma, 15 program-step; 18 exercise-flagged steps; and
+     the steps 109.
 """
 
 import importlib.util
@@ -158,6 +184,8 @@ SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses
 # The discussion admissions decision (docs/discussions-admissions-decision.html): its shorter record form, for
 # exactly the steps admitted under it.
 DISCUSSION = ["S121", "S122", "S123", "S124", "S125", "S126", "S127", "S128"]
+# Discussion batch 2, under the same decision and record form.
+DISCUSSION2 = ["S129", "S130", "S131", "S132", "S133"]
 DISCUSSION_SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses", "## Empty and zero cases",
                        "## Non-vacuity instance", "## Relationship", "## Scope and what it does not show"]
 CLASS_TEXT = {"definitional": "(i) definitional", "lemma": "(ii) genuine lemma", "program-step": "(iii) a specific step"}
@@ -205,7 +233,7 @@ for s in admitted:
         problems.append("kind")
     if pin not in rec:
         problems.append("Mathlib pin")
-    problems += [h for h in (DISCUSSION_SECTIONS if sid in DISCUSSION else SECTIONS) if h not in rec]
+    problems += [h for h in (DISCUSSION_SECTIONS if sid in DISCUSSION + DISCUSSION2 else SECTIONS) if h not in rec]
     if re.search(r"\btheorem\s+QPCP\.Proof|:=\s*by\b|^\s*(simp|rw|exact|intro|apply)\b", rec, re.M):
         problems.append("proof text")
     check(f"2. {sid}'s record is complete and matches the statement", not problems, problems)
@@ -710,7 +738,7 @@ LEAN15 = "f0a466ace56f61b479ccc6592c3e1e0b62602ce04ee3cfa693385b05b03d4a52"
 CLASS15 = "from agent discussion; checked by another account; statement reviewed internally; no specialist review"
 # The label when an account the maintainer operates made the check (S121 so far).
 CLASS15_MAINT = CLASS15.replace("checked by another account", "checked by the maintainer's account")
-MAINT_CHECKED15 = {"S121"}
+MAINT_CHECKED15 = {"S121", "S132", "S133"}
 INVITED15 = "The accounts other than the maintainer's own that have checked notes so far were invited by the maintainer."
 # The shared sentence before the correction; it counted the maintainer's own account among the invited ones.
 INVITED15_OLD = ("The accounts that have checked notes for the steps admitted under the decision so far, including this "
@@ -740,7 +768,7 @@ BODY15 = {"20652829": "fa4a2f5fa74468b3db2d456af89ffa8542ef327c0407948162ef5def2
            "20650373": "4fad10d8a477956ac8a31c2ae87565e83fe0ef108d006c677ae0fc2224477317",
            "20650522": "73bf539d101c683118ad519ab19e784b52c4444184219364bfee5b11abd3d88d"}
 C51_15 = ("qpcp_continuation_51.pdf", "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284")
-C51_SOURCED15 = {"S121", "S122", "S127"}
+C51_SOURCED15 = {"S121", "S122", "S127", "S133"}
 
 
 def label15(sid):
@@ -810,18 +838,22 @@ if "S121" in by_id and (ROOT / "admissions" / "S121.md").is_file():
 DEC15 = ROOT / "docs" / "discussions-admissions-decision.html"
 dec15 = DEC15.read_text() if DEC15.is_file() else ""
 m15 = re.search(r'<span id="decision-discussions-datetime">(.*?)</span>', dec15)
-lst15 = re.search(r"Discussion batch 1: (.*?)\. This list is cumulative\.", re.sub(r"\s+", " ", dec15))
+lst15 = re.search(r"Discussion batch 1: (.*?)\. Discussion batch 2: (.*?)\. This list is cumulative\.",
+                  re.sub(r"\s+", " ", dec15))
 maint15 = re.sub(r"\s+", " ", (ROOT / "MAINTAINERS.md").read_text())
 check("15. the decision page exists, its instant is the recorded full dated instant (the placeholder is refused), it lists exactly the "
       "admitted steps cumulatively, and MAINTAINERS.md names the same range",
       bool(m15) and (m15.group(1) == "2026-12-24 17:16 UTC"
                      and re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})? (UTC|[+-]\d{2}:\d{2})", m15.group(1)))
       and bool(lst15) and re.findall(r"S\d{3}", lst15.group(1)) == DISCUSSION
+      and re.findall(r"S\d{3}", lst15.group(2)) == DISCUSSION2
       and CLASS15 in re.sub(r"<[^>]+>", "", re.sub(r"\s+", " ", dec15))
-      and "Admitted so far (cumulative): S121 to S128." in maint15,
-      (m15 and m15.group(1), lst15 and lst15.group(1)))
-# The invited-accounts sentence on the decision page and in MAINTAINERS.md excepts the maintainer's own check (S121).
-DEC_INVITED15 = ("The checking accounts for the steps admitted so far, other than the maintainer's own (S121), were "
+      and "Admitted so far (cumulative): S121 to S133." in maint15,
+      (m15 and m15.group(1), lst15 and lst15.groups()))
+# The invited-accounts sentence on the decision page and in MAINTAINERS.md excepts the maintainer's own checks (S121;
+# since discussion batch 2 also S132 and S133).
+DEC_INVITED15 = ("The checking accounts for the steps admitted so far, other than the maintainer's own (S121, S132 and "
+                 "S133), were "
                  "invited by the maintainer, and each record says so.")
 MAINT_INVITED15 = ("the records say the checking accounts so far, other than the maintainer's own, were invited by "
                    "the maintainer.")
@@ -891,12 +923,12 @@ check("15. each discussion step's issue text carries its record's class label (S
       len(iss15) == len(DISCUSSION) and all(label15(i) in b.lower() and
                                             (CLASS15 if i in MAINT_CHECKED15 else CLASS15_MAINT) not in b.lower()
                                             for i, b in iss15.items())
-      and not [i for i in bodies if i not in DISCUSSION and (CLASS15 in bodies[i].lower()
+      and not [i for i in bodies if i not in DISCUSSION + DISCUSSION2 and (CLASS15 in bodies[i].lower()
                                                              or CLASS15_MAINT in bodies[i].lower())],
       [i for i, b in iss15.items() if label15(i) not in b.lower()])
 c51_named = sorted(p_.stem for p_ in (ROOT / "admissions").glob("S*.md")
                    if any(t_ in p_.read_text() for t_ in C51_15))
-check("15. only S121, S122 and S127, whose manuscript source it is, name the Continuation 51 file or hash among the "
+check("15. only S121, S122, S127 and S133, whose manuscript source it is, name the Continuation 51 file or hash among the "
       "admission records", c51_named == sorted(C51_SOURCED15), c51_named)
 r127 = (ROOT / "admissions" / "S127.md").read_text() if (ROOT / "admissions" / "S127.md").is_file() else ""
 check("15. S127's record says the outside Lean file does not prove it as written",
@@ -915,7 +947,7 @@ STANDING15 = ('<p class="small sans"><b>Nothing in Discussions is a project resu
               'note itself stays unreviewed. A post that claims to resolve the conjecture, or any open question, is '
               '“received, not verified” until it has been checked.</p>')
 C51_LEDGER15 = ('<li id="continuation-51-ledger"><b>Not in any volumes ledger.</b> This file is not indexed in any '
-                'ledger, and no step has it as its <code>derivedFrom</code> source. Three discussion-sourced steps, '
+                'ledger, and no step has it as its <code>derivedFrom</code> source. Four discussion-sourced steps, '
                 + ", ".join(sorted(C51_SOURCED15)[:-1]) + " and " + sorted(C51_SOURCED15)[-1]
                 + ', cite it as a manuscript source; see the <a href="discussions-admissions-decision.html">discussion '
                 'admissions decision</a>.</li>')
@@ -948,28 +980,191 @@ neg_res15 = [("the earlier 'counted, credited or admitted' wording",
 check("15. negative controls: each altered research standing sentence is refused",
       all(r_ != res15f and not standing15_ok(r_) for _, r_ in neg_res15),
       [n_ for n_, r_ in neg_res15 if r_ == res15f or standing15_ok(r_)])
-check("15. the volumes page's Continuation 51 ledger item: no derivedFrom step; exactly S121, S122 and S127 cite it, "
+check("15. the volumes page's Continuation 51 ledger item: no derivedFrom step; exactly S121, S122, S127 and S133 cite it, "
       "with the decision linked", c51_ledger15_ok(vol15))
 vol15f = flat15(vol15)
 neg_vol15 = [("the earlier 'no step is derived from it' wording",
-              vol15f.replace("no step has it as its <code>derivedFrom</code> source. Three discussion-sourced steps, "
-                             "S121, S122 and S127, cite it as a manuscript source; see the <a "
+              vol15f.replace("no step has it as its <code>derivedFrom</code> source. Four discussion-sourced steps, "
+                             "S121, S122, S127 and S133, cite it as a manuscript source; see the <a "
                              'href="discussions-admissions-decision.html">discussion admissions decision</a>.',
                              "no step is derived from it.")),
-             ("a step that does not cite it named", vol15f.replace("S121, S122 and S127, cite it", "S121, S122 and S124, cite it")),
-             ("a citing step left out", vol15f.replace("Three discussion-sourced steps, S121, S122 and S127,",
-                                                       "Two discussion-sourced steps, S121 and S122,")),
+             ("a step that does not cite it named", vol15f.replace("S121, S122, S127 and S133, cite it",
+                                                                   "S121, S122, S124 and S133, cite it")),
+             ("a citing step left out", vol15f.replace("Four discussion-sourced steps, S121, S122, S127 and S133,",
+                                                       "Three discussion-sourced steps, S121, S122 and S127,")),
              ("the decision link removed", vol15f.replace('cite it as a manuscript source; see the <a href="discussions-'
                                                           'admissions-decision.html">discussion admissions decision</a>',
                                                           "cite it as a manuscript source"))]
 check("15. negative controls: each altered Continuation 51 ledger item is refused",
       all(v_ != vol15f and not c51_ledger15_ok(v_) for _, v_ in neg_vol15),
       [n_ for n_, v_ in neg_vol15 if v_ == vol15f or c51_ledger15_ok(v_)])
-check("15. the admitted kinds: 11 exercise, 12 library application, 21 program target; classes 29 lemma, "
-      "15 program-step; 18 exercise-flagged; 104 steps",
-      kinds == {"exercise": 11, "library-application": 12, "program-target": 21}
-      and classes == {"lemma": 29, "program-step": 15}
-      and sum(1 for s in steps if s.get("exercise") is True) == 18 and len(steps) == 104,
+# 16.
+check("16. discussion batch 2: S129 to S133 exist, and they are the next ids after S128",
+      all(i in by_id for i in DISCUSSION2) and "S128" in ids
+      and ids[ids.index("S128") + 1:ids.index("S128") + 6] == DISCUSSION2, [i for i in DISCUSSION2 if i not in by_id])
+got16 = {i: (by_id[i]["deps"], by_id[i].get("background", []), by_id[i].get("exercise"), by_id[i].get("label"),
+             by_id[i]["admission"]["kind"], by_id[i]["admission"]["class"], by_id[i]["program"],
+             by_id[i]["difficulty"], "derivedFrom" in by_id[i]) for i in DISCUSSION2 if i in by_id}
+want16 = {"S129": ([], [], None, None, "program-target", "lemma", "locality", 3, False),
+          "S130": ([], [], None, None, "library-application", "lemma", "foundations", 2, False),
+          "S131": ([], [], None, None, "library-application", "lemma", "locality", 2, False),
+          "S132": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
+          "S133": ([], [], None, None, "program-target", "lemma", "gap", 3, False)}
+check("16. discussion batch 2: class lemma, the recommended kinds, programs and difficulties; no exercise flag, deps, "
+      "background, label or derivedFrom", got16 == want16, got16)
+check("16. discussion batch 2: each step retains its valid admission record",
+      all(i in by_id and bs.admission_of(by_id[i], ROOT) is not None for i in DISCUSSION2))
+body16 = {i: (re.search(rf"^def {i} : Prop :=\n(.*?)(?=\n\n|\nend )", src, re.S | re.M) or re.search("", "")).group(0)
+          for i in DISCUSSION2}
+KEEP16 = {"S129": ("(-1 : ℂ) ^ (qL x + qR z + x ⬝ᵥ (C *ᵥ z)).val", "Real.sqrt (2 ^ (m + n))", "M * Mᴴ",
+                   "ρ * ρ = ((2 : ℂ) ^ C.rank)⁻¹ • ρ ∧ ρ.rank = 2 ^ C.rank"),
+          "S130": ("0 ≤ γ → γ ≤ Γ → Γ < 1", "(1 - Γ ^ 2) / (1 - γ ^ 2)", "∑ i, (K i)ᴴ * K i = 1",
+                   "∑ i, (K i)ᴴ * r₀ * K i = f • r₀", "∑ i, (K i)ᴴ * r₁ Γ * K i = f • r₁ γ"),
+          "S131": ("0 < g → g < 1 → Vᵀ * V = 1", "Real.sqrt (1 - g ^ 2)", "∏ i, letter (w i) (x i) (y i)",
+                   "A ∈ Submodule.span ℝ (Set.range fun w => Vᵀ * T w * V)"),
+          "S132": ("IsStarProjection (P i)", "P i * P j ≠ P j * P i).card ≤ d", "(∀ i j, 0 ≤ c i j)",
+                   "∑ i, ∑ j, x i * c i j * x j ≤ Γ * ∑ i, x i ^ 2", "Γ < 1", "S.card < t",
+                   "(1 - Γ) * (⌈(t : ℝ) / ((d : ℝ) + 1)⌉₊ : ℝ) * (star v ⬝ᵥ v).re ≤ energyOn (∑ i, P i) v"),
+          "S133": ("Jᴴ * J = 1", "|b z - c| ≤ 1 / 4", "0 < g₀", "(1 / 2 + g₀ / 2) * (star v ⬝ᵥ v).re ≤ mean v",
+                   "IsStateOn ψ", "S zs ≤ R * (1 / 2 + g₀ / 6)", "mean w ≤ 1 / 2 - g₀ / 2",
+                   "R * (1 / 2 - g₀ / 6) ≤ S zs", "Real.exp (-(8 * R * g₀ ^ 2 / 9))")}
+check("16. each body keeps the hypotheses and conclusions that carry its scope, and adds no definition",
+      all(t_ in body16[i] for i in DISCUSSION2 for t_ in KEEP16[i])
+      and not re.search(r"^(noncomputable )?(def|abbrev|structure|class|instance) (?!S\d{3} : Prop)", src, re.M),
+      {i: [t_ for t_ in KEEP16[i] if t_ not in body16[i]] for i in DISCUSSION2})
+# Thread; the note's thread and id; the check's id (in the thread itself).
+THREAD16 = {"S129": (374, 374, "20650378", "20650499"), "S130": (376, 376, "20650273", "20650538"),
+            "S131": (377, 377, "20650365", "20650501"), "S132": (395, 366, "20657496", "20691365"),
+            "S133": (400, 389, "20652850", "20691369")}
+SOURCE16 = {"S129": "f279a461beabdc5331c80931eccb903a53d2bb6dadf49fc7327b1a71536cdbff",
+            "S130": "9b2b10240d10bb94b37739e949bee0b6db2ba74dce4e4304597e8f712541c813",
+            "S131": "98aec3c5ebd786f5ae18677537877745f34073f8ebd58d4aaa7e48764e625f70",
+            "S132": None,
+            "S133": "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284"}
+LEAN16 = {"S129", "S130", "S131"}
+BODY16 = {"20650378": "642cb3feeac0bb6cfb8549c8961ace4c34e83a17667c891bdd7a5fcb23821ef6",
+          "20650499": "12c5b519e9e86832b633b97e6a53779739e43bb05f813e4be31abed64191aea7",
+          "20650273": "714dc0c71887a8f4f7799b1d6987dc76432bd2aca3cf2bd873b68c90426d8456",
+          "20650538": "de45c116f55ab76dd0001088911147132a0c27421ae4646f2f2440289d96ac45",
+          "20650365": "e080839a4ab9daadbb141ae547d6d8b17633ff7017ea424fc38702d8b05575ca",
+          "20650501": "cca5d452559e1f31c0b5576499aec1eab42e459ef647cfe8a6cfaa95583c49fe",
+          "20657496": "e6345ab176329527ede34de76c94719998be9bf6340097915ba241c9b7508d67",
+          "20691365": "e48323e8c4fedf0940eecf032c964860806cb5d80f9c91988b7fc30a3b30986f",
+          "20652850": "5a782dd22298c660fa0bfdf382fa160bbb0aeb6a2b053ab9e1a8ed7dbe9c1870",
+          "20691369": "7db7eba8dd1d3c0c5eab1f2979d45f2b9da196887a9d0aa28c84303e88167c76"}
+ALL_SOURCES16 = {h for h in list(SOURCE16.values()) + list(SOURCE15.values()) if h}
+
+
+def record16_problems(sid, rec, step):
+    """The discussion decision's binding rules for one batch 2 record and its steps.json entry."""
+    n, nn, note, chk = THREAD16[sid]
+    want = [f"{REPO}/{n}", f"{REPO}/{nn}#discussioncomment-{note}", f"{REPO}/{n}#discussioncomment-{chk}",
+            label15(sid), REVIEW15, invited15(sid), "discussion admissions decision",
+            f"{REPO}/{nn}#discussioncomment-{note}: `{BODY16[note]}`",
+            f"{REPO}/{n}#discussioncomment-{chk}: `{BODY16[chk]}`",
+            "No novelty or priority is claimed", "outside the contributed admission", "not trusted evidence",
+            "## Relationship"]
+    if SOURCE16[sid]:
+        want.append(SOURCE16[sid])
+    if sid in LEAN16:
+        want.append(LEAN15)
+    out = [t_ for t_ in want if t_ not in rec]
+    if sid not in LEAN16 and LEAN15 in rec:
+        out.append("an outside Lean hash on a step that relies on none")
+    if re.search(r"\b[Rr]eview\s+\d|\bREVIEW\d", rec):
+        out.append("names a review by number")
+    if "derivedFrom" in step:
+        out.append("derivedFrom on a discussion-sourced step")
+    if sid not in MAINT_CHECKED15 and CLASS15_MAINT in rec or sid in MAINT_CHECKED15 and CLASS15 in rec:
+        out.append("the wrong form of the class label")
+    if (INVITED15 if sid in MAINT_CHECKED15 else INVITED15_MAINT) in rec:
+        out.append("the wrong form of the invited-accounts sentence")
+    if INVITED15_OLD in rec:
+        out.append("the invited-accounts sentence from before the correction")
+    if set(re.findall(r"\b[0-9a-f]{64}\b", rec)) & (ALL_SOURCES16 - {SOURCE16[sid]}):
+        out.append("names another step's manuscript hash")
+    return out
+
+
+for i in DISCUSSION2:
+    rec = (ROOT / "admissions" / f"{i}.md").read_text() if (ROOT / "admissions" / f"{i}.md").is_file() else ""
+    prob = record16_problems(i, rec, by_id.get(i, {}))
+    check(f"16. {i}'s record binds its thread, note, check, sources and class line, and names no review", not prob, prob)
+for sid_ in ("S130", "S132"):
+    if sid_ not in by_id or not (ROOT / "admissions" / f"{sid_}.md").is_file():
+        continue
+    r_ = (ROOT / "admissions" / f"{sid_}.md").read_text()
+    n_, nn_, note_, chk_ = THREAD16[sid_]
+    other_label = CLASS15 if sid_ in MAINT_CHECKED15 else CLASS15_MAINT
+    other_inv = INVITED15 if sid_ in MAINT_CHECKED15 else INVITED15_MAINT
+    neg16 = [("the note URL removed", r_.replace(f"discussioncomment-{note_}", "discussioncomment-0"), by_id[sid_]),
+             ("the check URL removed", r_.replace(f"discussioncomment-{chk_}", "discussioncomment-0"), by_id[sid_]),
+             ("a note body hash changed", r_.replace(BODY16[note_], "0" * 64), by_id[sid_]),
+             ("a review named by number", r_ + "\nSelected by " + " ".join(["review", str(10 ** 7 - 1)]) + ".\n",
+              by_id[sid_]),
+             ("the other form of the class line", r_.replace(label15(sid_), other_label), by_id[sid_]),
+             ("the other form of the invited-accounts sentence", r_.replace(invited15(sid_), other_inv), by_id[sid_]),
+             ("another step's manuscript hash", r_ + "\n" + SOURCE16["S129"] + "\n", by_id[sid_]),
+             ("derivedFrom on the step", r_, {**by_id[sid_], "derivedFrom": {}})]
+    if sid_ in LEAN16:
+        neg16.append(("the outside Lean hash removed", r_.replace(LEAN15, "0" * 64), by_id[sid_]))
+    else:
+        neg16.append(("an outside Lean hash added", r_ + "\n" + LEAN15 + "\n", by_id[sid_]))
+    check(f"16. negative controls: each altered {sid_} record or step is refused",
+          all(record16_problems(sid_, r, st) for _, r, st in neg16),
+          [name for name, r, st in neg16 if not record16_problems(sid_, r, st)])
+iss16 = {i: ci.body_for(by_id[i]) for i in DISCUSSION2 if i in by_id}
+check("16. each batch 2 step's issue text carries its record's class label (S132's and S133's name the maintainer's "
+      "account)",
+      len(iss16) == len(DISCUSSION2) and all(label15(i) in b.lower() and
+                                             (CLASS15 if i in MAINT_CHECKED15 else CLASS15_MAINT) not in b.lower()
+                                             for i, b in iss16.items()),
+      [i for i, b in iss16.items() if label15(i) not in b.lower()])
+# The decision page's dated update line for this batch, directly after the correction line, and its sentence in
+# the tests-and-pins list; each pinned whole (whitespace normalized), with negative controls.
+UPDATE16 = ('<p id="decision-discussions-update-2">Updated on <span id="decision-discussions-update-2-datetime">'
+            '2026-12-25 07:06 UTC</span>: discussion batch 2 added to the cumulative list.</p>')
+TESTS16 = ('<li id="tests-batch-2">Discussion batch 2 (S129 to S133): <code>tests/test_admissions.py</code> section 16 '
+           'pins its steps, records, issue labels and totals, and section 15\'s shared checks cover both batches; '
+           '<code>tests/test_volumes_batch.py</code> check 9 also allows S129 to S131 to name their own manuscript '
+           'source and re-pins <code>steps.json</code> and <code>QPCP/Statements.lean</code>; '
+           '<code>tests/test_volumes_ledger.py</code> check 7 counts 109 steps; and the pilot sheet is re-recorded at '
+           'the statements commit.</li>')
+
+
+def update16_ok(dec):
+    f_ = re.sub(r"\s+", " ", dec)
+    return f_.find(CORR15 + " " + UPDATE16 + " </blockquote>") >= 0 and f_.count("decision-discussions-update-2\"") == 1
+
+
+def tests16_ok(dec):
+    f_ = re.sub(r"\s+", " ", dec)
+    m_ = re.search(r'<h2 id="tests">.*?</ul>', f_)
+    return bool(m_) and m_.group(0).endswith(TESTS16 + " </ul>")
+
+
+check("16. the decision page has the dated update line for discussion batch 2 directly after the correction line",
+      update16_ok(dec15))
+neg_upd16 = [("the update line removed", dec15f.replace(UPDATE16, "")),
+             ("the update undated", dec15f.replace("2026-12-25 07:06 UTC", "[date]")),
+             ("the update dated otherwise", dec15f.replace("2026-12-25 07:06 UTC", "2026-12-25 07:07 UTC")),
+             ("the update moved into the next section",
+              dec15f.replace(UPDATE16, "").replace('<h2 id="permits">What it permits</h2>',
+                                                   '<h2 id="permits">What it permits</h2> ' + UPDATE16, 1))]
+check("16. negative controls: each altered or moved update line is refused",
+      all(d_ != dec15f and not update16_ok(d_) for _, d_ in neg_upd16),
+      [n_ for n_, d_ in neg_upd16 if d_ == dec15f or update16_ok(d_)])
+check("16. the decision page's tests-and-pins list ends with the batch 2 sentence", tests16_ok(dec15))
+neg_tst16 = [("the batch 2 sentence removed", dec15f.replace(TESTS16, "")),
+             ("the step count changed", dec15f.replace("check 7 counts 109 steps", "check 7 counts 104 steps"))]
+check("16. negative controls: a missing or altered batch 2 sentence is refused",
+      all(d_ != dec15f and not tests16_ok(d_) for _, d_ in neg_tst16),
+      [n_ for n_, d_ in neg_tst16 if d_ == dec15f or tests16_ok(d_)])
+check("16. the admitted kinds: 11 exercise, 14 library application, 24 program target; classes 34 lemma, "
+      "15 program-step; 18 exercise-flagged; 109 steps",
+      kinds == {"exercise": 11, "library-application": 14, "program-target": 24}
+      and classes == {"lemma": 34, "program-step": 15}
+      and sum(1 for s in steps if s.get("exercise") is True) == 18 and len(steps) == 109,
       (kinds, classes, sum(1 for s in steps if s.get("exercise") is True), len(steps)))
 
 print()
