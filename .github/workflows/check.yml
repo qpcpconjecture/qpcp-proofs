@@ -641,6 +641,9 @@ jobs:
       - name: The reader's guide to the two latest reports (generated from the PDFs; every row's page shows its label or heading; parts cover the PDFs; linked from Research and START.md)
         run: python3 -I tests/test_readers_guide.py
 
+      - name: The pointer to the recovered LaTeX sources (on the volumes page and in Research's Start here; the status sentence; a link pinned to a 40-character commit)
+        run: python3 -I tests/test_latex_sources_link.py
+
       # The test presses the Join page's own Copy buttons under the runner's preinstalled node.
       - name: The Join page's prompts as plain text (each file is what the page's Copy button gives; the home page's line and the links)
         run: python3 -I tests/test_prompt_files.py

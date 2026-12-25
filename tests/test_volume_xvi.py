@@ -416,9 +416,15 @@ _site = (ROOT / "docs" / "assets" / "site.js").read_text()
 _repo_url = f"https://github.com/{owner}/" + re.search(r'repo:\s*"([^"]+)"', _site).group(1)
 
 
+# A second exception: the link to the recovered LaTeX sources repository, only when pinned to one 40-character commit.
+_sources_url = f"https://github.com/{owner}/qpcp-volumes-sources/tree/"
+
+
 def except_repo_url(t):
     """Remove the exact repository URL, alone, before a path (/...) or before a sentence-ending full stop. A longer
-    name that starts with it (such as -private, .git or _x) is not removed, so it still fails the check."""
+    name that starts with it (such as -private, .git or _x) is not removed, so it still fails the check. Also remove
+    the sources repository's URL when it ends in a 40-character commit hash, and in no other form."""
+    t = re.sub(re.escape(_sources_url) + r"[0-9a-f]{40}(?![\w-])", "", t)
     return re.sub(re.escape(_repo_url) + r"(?![\w-]|\.[\w-])", "", t)
 
 
