@@ -127,7 +127,10 @@
      check is by the maintainer's own account), and has a Relationship section;
      S121's label names the maintainer's account; the decision page and
      MAINTAINERS.md except the maintainer's own check from the invited
-     accounts; S128's record calls S113 a ground-energy bound; the research
+     accounts, and the decision page carries a dated correction line under
+     its kept instant; S122 to S128 say the accounts other than the
+     maintainer's own were invited (the earlier sentence is refused); S128's
+     record calls S113 a ground-energy bound; the research
      page's standing sentence and the volumes page's Continuation 51 ledger
      item are pinned whole, each with negative controls; the decision instant is recorded (the
      placeholder is refused). The admitted kinds are then 11 exercise, 12 library
@@ -708,8 +711,10 @@ CLASS15 = "from agent discussion; checked by another account; statement reviewed
 # The label when an account the maintainer operates made the check (S121 so far).
 CLASS15_MAINT = CLASS15.replace("checked by another account", "checked by the maintainer's account")
 MAINT_CHECKED15 = {"S121"}
-INVITED15 = ("The accounts that have checked notes for the steps admitted under the decision so far, including this "
-             "one's check, were invited by the maintainer.")
+INVITED15 = "The accounts other than the maintainer's own that have checked notes so far were invited by the maintainer."
+# The shared sentence before the correction; it counted the maintainer's own account among the invited ones.
+INVITED15_OLD = ("The accounts that have checked notes for the steps admitted under the decision so far, including this "
+                 "one's check, were invited by the maintainer.")
 # S121's variant: its check is by the maintainer's own account.
 INVITED15_MAINT = ("The other checking accounts so far were invited by the maintainer; this step's check is by the "
                    "maintainer's own account.")
@@ -762,6 +767,8 @@ def record15_problems(sid, rec, step):
         out.append("the wrong form of the class label")
     if (INVITED15 if sid in MAINT_CHECKED15 else INVITED15_MAINT) in rec:
         out.append("the wrong form of the invited-accounts sentence")
+    if INVITED15_OLD in rec:
+        out.append("the invited-accounts sentence from before the correction")
     if sid not in C51_SOURCED15 and any(t_ in rec for t_ in C51_15):
         out.append("names the Continuation 51 file or hash, which is not its own source")
     return out
@@ -785,6 +792,9 @@ if "S124" in by_id and (ROOT / "admissions" / "S124.md").is_file():
              ("the invited-accounts sentence removed", r124.replace(INVITED15, ""), by_id["S124"]),
              ("S121's own-account sentence on another account's check", r124.replace(INVITED15, INVITED15_MAINT),
               by_id["S124"]),
+             ("the sentence from before the correction", r124.replace(INVITED15, INVITED15_OLD), by_id["S124"]),
+             ("the sentence from before the correction beside the corrected one",
+              r124.replace(INVITED15, INVITED15 + " " + INVITED15_OLD), by_id["S124"]),
              ("derivedFrom on the step", r124, {**by_id["S124"], "derivedFrom": {}})]
     check("15. negative controls: each altered record or step is refused",
           all(record15_problems("S124", r, st) for _, r, st in neg15),
@@ -823,6 +833,33 @@ def invited_pages15(dec, maint):
             not in dec and MAINT_INVITED15 in maint)
 
 
+# The correction line under the recorded instant (the instant itself is kept).
+CORR15 = ('<p id="decision-discussions-correction">Corrected on <span id="decision-discussions-correction-datetime">'
+          '2026-12-25 02:28 UTC</span>: the sentence about invited checking accounts now excepts the maintainer\'s own account. '
+          'The rule is unchanged.</p>')
+
+
+def correction15_ok(dec):
+    f_ = re.sub(r"\s+", " ", dec)
+    at, cor = f_.find('<span id="decision-discussions-datetime">2026-12-24 17:16 UTC</span>'), f_.find(CORR15)
+    # Directly under the instant: the correction is the paragraph right after the one that records it.
+    end = f_.find("</p>", at)
+    return at >= 0 and end > at and f_[end + len("</p>"):].lstrip().startswith(CORR15)
+
+
+check("15. the decision page keeps its recorded instant and has the dated correction line directly under it",
+      correction15_ok(dec15))
+dec15f = re.sub(r"\s+", " ", dec15)
+neg_cor15 = [("the correction line removed", dec15f.replace(CORR15, "")),
+             ("the correction undated", dec15f.replace("2026-12-25 02:28 UTC", "[date]")),
+             ("'The rule is unchanged.' dropped", dec15f.replace(" The rule is unchanged.</p>", "</p>")),
+             ("the correction moved into the next section",
+              dec15f.replace(CORR15, "").replace('<h2 id="permits">What it permits</h2>',
+                                                 '<h2 id="permits">What it permits</h2> ' + CORR15, 1)),
+             ("the recorded instant replaced by the correction's", dec15f.replace("2026-12-24 17:16 UTC", "2026-12-25 02:28 UTC", 1))]
+check("15. negative controls: each altered correction line, or a replaced instant, is refused",
+      all(d_ != dec15f and not correction15_ok(d_) for _, d_ in neg_cor15),
+      [n_ for n_, d_ in neg_cor15 if d_ == dec15f or correction15_ok(d_)])
 check("15. the decision page and MAINTAINERS.md say the checking accounts other than the maintainer's own were invited",
       invited_pages15(dec15, maint15))
 check("15. negative controls: the earlier unqualified sentence on either page is refused",
