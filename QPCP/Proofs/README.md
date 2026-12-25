@@ -2,6 +2,9 @@
 
 One file per accepted step: `S001.lean`, `S002.lean`, and so on.
 
+See the [guide to S116 and S121–S128](GUIDE.md) for the main arguments,
+links to the Lean declarations and instructions for checking these proofs.
+
 Each file proves the matching statement from `QPCP/Statements.lean`:
 
 ```lean
