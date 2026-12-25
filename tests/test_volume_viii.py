@@ -314,6 +314,11 @@ APPROVED = {
                           f'(an equation-numbered display, not a numbered assertion); PDF SHA-256 `{SHA}` |',
 }
 
+# The volumes admissions decision (docs/volumes-admissions-decision.html) lets a record admitted under it name its own
+# source's file and hash. Exactly these records may name Volume VIII on that ground; none does so far (volumes
+# admissions batch 1, S134 to S167, cites no Volume VIII page). The Volume VIII admissions decision is unchanged.
+VOLUMES_SOURCE_VIII = set()
+
 
 def text_names_viii(text):
     return "continuation_VIII" in text or SHA in text
@@ -325,6 +330,8 @@ def viii_rule_problems(texts, steps):
     out = []
     for rel, text in sorted(texts.items()):
         if rel in ALLOWED or not text_names_viii(text):
+            continue
+        if rel in VOLUMES_SOURCE_VIII and "volumes admissions decision" in text:
             continue
         if rel not in APPROVED:
             out.append(f"{rel}: names the Volume VIII file or hash")

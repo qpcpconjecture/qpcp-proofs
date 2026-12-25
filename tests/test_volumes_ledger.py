@@ -42,7 +42,7 @@
      script itself is not executed: there is no JavaScript runtime in this test) shows VIII:21.1 beside
      VII:21.1 with only VII:21.1 carrying S109 and different PDF targets, even when the feed names VIII ids.
   7. Volume VIII stays outside derivedFrom (grammar and source unchanged), the feed (no VIII id, hash or
-     file), volumesFormal (S108 to S117 only), the counts (109 steps since discussion batch 2; proved = proof files the record
+     file), volumesFormal (S108 to S117 only), the counts (143 steps since volumes admissions batch 1; proved = proof files the record
      accepts) and every step record except the C461 admission record (admissions/S119.md), which names its row
      VIII:46.1 in words under the Volume VIII admissions decision, and no other VIII row. Negative controls, on
      in-memory copies: a context row in another record, a second row in S119's, S119 without its row, and
@@ -886,9 +886,9 @@ print(f"  note  measured on this tree with every proof file accepted: {len(tree[
       f"{main_feed['count']['proved']} proved, {main_feed['count']['open']} open")
 # 109 since discussion batch 2 (S129 to S133, the discussion admissions decision); 104 since discussion batch 1
 # (S121 to S128); 96 before it.
-check("7. counts: 109 steps; proved is exactly the proof files on main the record accepts; the rest are open",
-      len(tree["steps"]) == 109 and main_feed["count"]["proved"] == n_proofs
-      and main_feed["count"]["open"] == 109 - n_proofs and all(main_feed["count"][k] == 0 for k in ("pending", "claimed", "refuted")),
+check("7. counts: 143 steps; proved is exactly the proof files on main the record accepts; the rest are open",
+      len(tree["steps"]) == 143 and main_feed["count"]["proved"] == n_proofs
+      and main_feed["count"]["open"] == 143 - n_proofs and all(main_feed["count"][k] == 0 for k in ("pending", "claimed", "refuted")),
       main_feed["count"])
 check("7. volumesFormal: exactly S108 to S117 on their Volumes I-VII rows, and no entry names Volume VIII",
       [(e["ledgerId"], e["step"]) for e in main_feed["volumesFormal"]]

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintainer decision: founding steps drawn from the published research volumes · qpcp-proofs</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="wrap">
+  <h1>Maintainer decision: founding steps drawn from the published research volumes</h1>
+  <p class="small sans muted">It applies only to founding steps whose statement is taken from a published research
+    volume listed in <code>docs/volumes/index.json</code>, and says so in each record. It applies to no other source.</p>
+
+  <blockquote id="decision">
+    <p>Maintainer decision, <span id="decision-volumes-admissions-datetime">2026-12-25 14:40 UTC</span>.
+      Decision-maker: the project maintainer. It takes effect at that instant and governs only later events. It does
+      not rewrite any earlier decision: the research volumes decisions, the
+      <a href="volumes-viii-admissions-decision.html">Volume VIII admissions decision</a>, the
+      <a href="discussions-admissions-decision.html">discussion admissions decision</a> and the #160 amendment stay as
+      published, as dated history.</p>
+  </blockquote>
+
+  <h2 id="permits">What it permits</h2>
+  <p>A theorem, lemma, proposition or corollary printed in a published research volume may be admitted as a founding
+    step when the statement as admitted has been read on the cited PDF page and says the same thing, or a stated
+    narrowing of it. <b>The PDF is the authority.</b> Any other copy of a volume's text, including recovered LaTeX, is a
+    finding aid only, and no record cites or links it. This decision admits nothing by itself. Each step needs its own
+    admission: the maintainer's decision on an exact admission record and statement, through the ordinary founding
+    route, in one maintainer pull request, after an internal review of every statement. A statement qualifies only if
+    it needs no definition the repository lacks (small definitions written inline with <code>let</code> excepted), is
+    not already a step, and does not restate a lemma of the pinned Mathlib.</p>
+  <p>A step admitted under this decision has <b>no <code>derivedFrom</code></b>, whatever the volume, Volumes I to VII
+    included. Its provenance is given in its admission record, which binds:</p>
+  <ul>
+    <li>the volume's PDF file name and its SHA-256, as <code>docs/volumes/index.json</code> gives it;</li>
+    <li>the PDF page, and the printed page where there is one;</li>
+    <li>the volume's own label for the statement (for example "Lemma 4.2").</li>
+  </ul>
+  <p>Naming that file and hash is an exception to the archival rule that no admission record names an archive volume's
+    file or hash. It holds only for records admitted under this decision, and only for the record's own source. The
+    volumes stay archival: no volume, ledger row, count or credit follows from a record naming them, and publishing a
+    volume still confers no admission.</p>
+
+  <h2 id="record-form">The record form</h2>
+  <p>A record under this decision has the shorter form of the
+    <a href="discussions-admissions-decision.html">discussion admissions decision</a>, with its thread, note, check and
+    outside-Lean rows replaced by source rows (file, SHA-256, PDF page, printed page, the volume's label). It gives, in
+    this order:</p>
+  <ol>
+    <li>the standing line and the header table;</li>
+    <li>the provenance, as above;</li>
+    <li>the statement, as written and as elaborated (<code>#print</code> with explicit types), with the inspected
+      auxiliary terms and axioms;</li>
+    <li>the plain sentence, saying where the statement narrows or models the printed one;</li>
+    <li>the hypotheses, each matched to the printed statement;</li>
+    <li>the empty and zero cases, each classed as a false extension, inconsistent premises, true but trivial, or
+      substantive;</li>
+    <li>a non-vacuity instance that satisfies every hypothesis and exercises the conclusion where it is not trivially
+      satisfied, checked in Lean in a file outside the change;</li>
+    <li>the relationship to existing steps and to the pinned Mathlib, with the searches run;</li>
+    <li>the scope, and what the step does not show.</li>
+  </ol>
+  <p>Its class line, which the step's issue text also carries (<code>scripts/create_issues.py</code>), reads: <b>from
+    the research volumes; statement reviewed internally; no specialist review</b>. The feed keeps one of its three
+    existing classes for every step, so the class field in <code>steps.json</code> is unchanged in kind. Each record says
+    that the statement was <b>reviewed internally by an AI agent the maintainer operates; not posted; not independent
+    validation</b>, and names no review.</p>
+  <p>The program, difficulty and count kind of each step are the maintainer's, on the recommendation in its record.</p>
+
+  <h2 id="tests">Tests and pins it changes</h2>
+  <ul>
+    <li><code>tests/test_admissions.py</code>: check 2 accepts this shorter form for exactly the steps admitted under
+      this decision; a new section names them, their fields, records and issue labels, and checks this page's instant
+      and list.</li>
+    <li><code>scripts/create_issues.py</code>: puts this class line in the issue text of a step in a "Volumes
+      admissions batch" section.</li>
+    <li><code>tests/test_volumes_batch.py</code> check 9, <code>tests/test_volume_viii.py</code> section 4,
+      <code>tests/test_volume_xi.py</code> check 4 and the other per-volume guards: allow exactly these records
+      to name their own source file and hash. The published Volume VIII and Volume XI decisions stay as dated history,
+      unedited.</li>
+    <li><code>tests/test_volumes_ledger.py</code> check 7 and the frontier page: the step count.</li>
+    <li><code>tests/test_onboarding.py</code>: the pilot sheet is re-recorded at the last commit that changes
+      <code>QPCP/Statements.lean</code>.</li>
+  </ul>
+
+  <h2 id="does-not">What it does not do</h2>
+  <ul>
+    <li>It does not make any volume, claim or proof in a volume a project result. Only a Lean proof through the
+      project's checked route is project-verified, and only of the statement as written.</li>
+    <li>It opens no route for contributors.</li>
+    <li>It changes no count or credit rule.</li>
+    <li>It is not a decision about the correctness of any volume.</li>
+  </ul>
+
+  <h2 id="admitted">Steps admitted under it</h2>
+  <p id="admitted-list">Volumes admissions batch 1: S134 to S167. This list is cumulative.</p>
+
+  <p><a href="research.html">Back to the Research page</a></p>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+<script>window.QPCP.chrome("research.html");</script>
+</body>
+</html>
