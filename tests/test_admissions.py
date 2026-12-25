@@ -127,7 +127,9 @@
      check is by the maintainer's own account), and has a Relationship section;
      S121's label names the maintainer's account; the decision page and
      MAINTAINERS.md except the maintainer's own check from the invited
-     accounts; S128's record calls S113 a ground-energy bound; the decision instant is recorded (the
+     accounts; S128's record calls S113 a ground-energy bound; the research
+     page's standing sentence and the volumes page's Continuation 51 ledger
+     item are pinned whole, each with negative controls; the decision instant is recorded (the
      placeholder is refused). The admitted kinds are then 11 exercise, 12 library
      application, 21 program target; classes 29 lemma, 15 program-step; 18
      exercise-flagged steps; and the steps 104.
@@ -869,6 +871,63 @@ vol15 = (ROOT / "docs" / "volumes.html").read_text()
 check("15. the volumes page says some discussion-sourced steps cite its files, and links the decision",
       re.search(r'<li id="discussion-sources">Some discussion-sourced steps cite these files as a manuscript source; '
                 r'see the <a href="discussions-admissions-decision.html">', vol15) is not None)
+# Two public sentences on the discussion admissions, pinned whole (whitespace normalized), each with negative controls.
+STANDING15 = ('<p class="small sans"><b>Nothing in Discussions is a project result.</b> Notes and threads there are '
+              'unreviewed and are not counted or credited. The maintainer may admit a checked note\'s statement as a '
+              'step under the <a href="discussions-admissions-decision.html">discussion admissions decision</a>; the '
+              'note itself stays unreviewed. A post that claims to resolve the conjecture, or any open question, is '
+              '“received, not verified” until it has been checked.</p>')
+C51_LEDGER15 = ('<li id="continuation-51-ledger"><b>Not in any volumes ledger.</b> This file is not indexed in any '
+                'ledger, and no step has it as its <code>derivedFrom</code> source. Three discussion-sourced steps, '
+                + ", ".join(sorted(C51_SOURCED15)[:-1]) + " and " + sorted(C51_SOURCED15)[-1]
+                + ', cite it as a manuscript source; see the <a href="discussions-admissions-decision.html">discussion '
+                'admissions decision</a>.</li>')
+
+
+def flat15(page):
+    return re.sub(r"\s+", " ", page)
+
+
+def standing15_ok(page):
+    m_ = re.search(r'<div class="note" id="research-standing">\s*(.*?)\s*</div>', page, re.S)
+    return bool(m_) and flat15(m_.group(1)) == STANDING15
+
+
+def c51_ledger15_ok(page):
+    m_ = re.search(r'<li id="continuation-51-ledger">.*?</li>', page, re.S)
+    return bool(m_) and flat15(m_.group(0)) == C51_LEDGER15
+
+
+res15 = (ROOT / "docs" / "research.html").read_text()
+check("15. the research page's standing sentence: not counted or credited; the maintainer may admit a checked note's "
+      "statement under the linked decision; the note stays unreviewed", standing15_ok(res15))
+res15f = flat15(res15)
+neg_res15 = [("the earlier 'counted, credited or admitted' wording",
+              res15f.replace("not counted or credited.", "not counted, credited or admitted.")),
+             ("the decision link removed", res15f.replace('<a href="discussions-admissions-decision.html">discussion '
+                                                         'admissions decision</a>', "discussion admissions decision")),
+             ("'the note itself stays unreviewed' dropped", res15f.replace("; the note itself stays unreviewed", "")),
+             ("the note's standing raised", res15f.replace("the note itself stays unreviewed", "the note becomes reviewed"))]
+check("15. negative controls: each altered research standing sentence is refused",
+      all(r_ != res15f and not standing15_ok(r_) for _, r_ in neg_res15),
+      [n_ for n_, r_ in neg_res15 if r_ == res15f or standing15_ok(r_)])
+check("15. the volumes page's Continuation 51 ledger item: no derivedFrom step; exactly S121, S122 and S127 cite it, "
+      "with the decision linked", c51_ledger15_ok(vol15))
+vol15f = flat15(vol15)
+neg_vol15 = [("the earlier 'no step is derived from it' wording",
+              vol15f.replace("no step has it as its <code>derivedFrom</code> source. Three discussion-sourced steps, "
+                             "S121, S122 and S127, cite it as a manuscript source; see the <a "
+                             'href="discussions-admissions-decision.html">discussion admissions decision</a>.',
+                             "no step is derived from it.")),
+             ("a step that does not cite it named", vol15f.replace("S121, S122 and S127, cite it", "S121, S122 and S124, cite it")),
+             ("a citing step left out", vol15f.replace("Three discussion-sourced steps, S121, S122 and S127,",
+                                                       "Two discussion-sourced steps, S121 and S122,")),
+             ("the decision link removed", vol15f.replace('cite it as a manuscript source; see the <a href="discussions-'
+                                                          'admissions-decision.html">discussion admissions decision</a>',
+                                                          "cite it as a manuscript source"))]
+check("15. negative controls: each altered Continuation 51 ledger item is refused",
+      all(v_ != vol15f and not c51_ledger15_ok(v_) for _, v_ in neg_vol15),
+      [n_ for n_, v_ in neg_vol15 if v_ == vol15f or c51_ledger15_ok(v_)])
 check("15. the admitted kinds: 11 exercise, 12 library application, 21 program target; classes 29 lemma, "
       "15 program-step; 18 exercise-flagged; 104 steps",
       kinds == {"exercise": 11, "library-application": 12, "program-target": 21}
