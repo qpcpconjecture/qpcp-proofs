@@ -191,7 +191,9 @@ UNCHANGED = {
     # Re-pinned deliberately by discussion batch 1 (S121 to S128), under the discussion admissions decision
     # (docs/discussions-admissions-decision.html): a founding batch, not a batch volume, changes these two files.
     "steps.json": "598f50c67050a7940c90df34c13c526d25e4f3fdc4ff0d8c0e161341c0fd0813",
-    "step-issues.json": "1471a844f1ea51c197e0dc45dd50aad6eeb19393fe28e8f34e554c44203982ce",
+    # Re-pinned deliberately by discussion batch 1's stage 3 map (S121 to S128 to issues #414 to #421): the staged
+    # update's reviewed map pull request, not a batch volume, changes this file.
+    "step-issues.json": "e6412fa8733fbf073ecb7eae81ede0f49b99308f2485b33187e9ff12dcf2abd9",
     "QPCP/Statements.lean": "a195f05201f1a80cf95ca8e0fe941e678757c572b3457a2df5d7486b95960f08",
     "scripts/build_status.py": "c8fec5584ac2afad45b435a9009dd8b43c2d1fb55fda7d31111658a62b6247ae",
     "scripts/volumes_ledger.py": "7095705dd8e05892305fafd8d40db89a505edc2d4a3451646460d0862f6eb04d",

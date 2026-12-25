@@ -665,9 +665,10 @@ proof text, ever.
   an account other than its author's has replied "Checked: yes" covering the
   statement as admitted; when the checking account is one the maintainer
   operates, the record and the class line say so ("checked by the
-  maintainer's account"), and the records say the checking accounts so far
-  were invited by the maintainer. A thread about an archive passage is a
-  route by which that passage can become a step. It applies only to
+  maintainer's account"), and the records say the checking accounts so far,
+  other than the maintainer's own, were invited by the maintainer. A thread
+  about an archive passage is a route by which that passage can become a
+  step. It applies only to
   discussion-sourced steps. Such a step has no `derivedFrom`; its record
   binds the thread URL, the note and the check by a different account
   (comment URLs and the SHA-256 of each comment body; an edit voids the

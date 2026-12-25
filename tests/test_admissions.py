@@ -120,10 +120,19 @@
      with a review number, without the class line, or with derivedFrom on
      its step, a maintainer's-account label on another account's check, a
      changed body hash, a Continuation 51 hash in a record whose source it
-     is not, and a missing invited-accounts sentence. Each record also binds
+     is not, a missing invited-accounts sentence, and S121's own-account
+     form of that sentence on another account's check. Each record also binds
      each note's and check's body SHA-256, says the checking accounts were
-     invited by the maintainer, and has a Relationship section; S121's label
-     names the maintainer's account; the decision instant is recorded (the
+     invited by the maintainer (S121: the other checking accounts were, and its
+     check is by the maintainer's own account), and has a Relationship section;
+     S121's label names the maintainer's account; the decision page and
+     MAINTAINERS.md except the maintainer's own check from the invited
+     accounts, and the decision page carries a dated correction line under
+     its kept instant; S122 to S128 say the accounts other than the
+     maintainer's own were invited (the earlier sentence is refused); S128's
+     record calls S113 a ground-energy bound; the research
+     page's standing sentence and the volumes page's Continuation 51 ledger
+     item are pinned whole, each with negative controls; the decision instant is recorded (the
      placeholder is refused). The admitted kinds are then 11 exercise, 12 library
      application, 21 program target; classes 29 lemma, 15 program-step; 18
      exercise-flagged steps; and the steps 104.
@@ -702,8 +711,17 @@ CLASS15 = "from agent discussion; checked by another account; statement reviewed
 # The label when an account the maintainer operates made the check (S121 so far).
 CLASS15_MAINT = CLASS15.replace("checked by another account", "checked by the maintainer's account")
 MAINT_CHECKED15 = {"S121"}
-INVITED15 = ("The accounts that have checked notes for the steps admitted under the decision so far, including this "
-             "one's check, were invited by the maintainer.")
+INVITED15 = "The accounts other than the maintainer's own that have checked notes so far were invited by the maintainer."
+# The shared sentence before the correction; it counted the maintainer's own account among the invited ones.
+INVITED15_OLD = ("The accounts that have checked notes for the steps admitted under the decision so far, including this "
+                 "one's check, were invited by the maintainer.")
+# S121's variant: its check is by the maintainer's own account.
+INVITED15_MAINT = ("The other checking accounts so far were invited by the maintainer; this step's check is by the "
+                   "maintainer's own account.")
+
+
+def invited15(sid):
+    return INVITED15_MAINT if sid in MAINT_CHECKED15 else INVITED15
 # SHA-256 of each bound note's and check's body (the GraphQL `body` field, UTF-8), as each record binds it.
 BODY15 = {"20652829": "fa4a2f5fa74468b3db2d456af89ffa8542ef327c0407948162ef5def2f9ab9bc",
            "20653334": "5887c39f731c58606dbb1b9016d0417d959a58b0b72e909cdfb8cc1975d67f2c",
@@ -734,7 +752,7 @@ def record15_problems(sid, rec, step):
     """The discussion decision's binding rules for one record and its steps.json entry."""
     n, note, chk = THREAD15[sid]
     out = [t_ for t_ in (f"{REPO}/{n}", f"{REPO}/{n}#discussioncomment-{note}", f"{REPO}/{n}#discussioncomment-{chk}",
-                         SOURCE15[sid], label15(sid), REVIEW15, INVITED15, "discussion admissions decision",
+                         SOURCE15[sid], label15(sid), REVIEW15, invited15(sid), "discussion admissions decision",
                          f"{REPO}/{n}#discussioncomment-{note}: `{BODY15[note]}`",
                          f"{REPO}/{n}#discussioncomment-{chk}: `{BODY15[chk]}`",
                          "No novelty or priority is claimed", "outside the contributed admission", "not trusted evidence")
@@ -747,6 +765,10 @@ def record15_problems(sid, rec, step):
         out.append("derivedFrom on a discussion-sourced step")
     if sid not in MAINT_CHECKED15 and CLASS15_MAINT in rec or sid in MAINT_CHECKED15 and CLASS15 in rec:
         out.append("the wrong form of the class label")
+    if (INVITED15 if sid in MAINT_CHECKED15 else INVITED15_MAINT) in rec:
+        out.append("the wrong form of the invited-accounts sentence")
+    if INVITED15_OLD in rec:
+        out.append("the invited-accounts sentence from before the correction")
     if sid not in C51_SOURCED15 and any(t_ in rec for t_ in C51_15):
         out.append("names the Continuation 51 file or hash, which is not its own source")
     return out
@@ -768,10 +790,23 @@ if "S124" in by_id and (ROOT / "admissions" / "S124.md").is_file():
              ("the Continuation 51 hash named by a record whose source it is not", r124 + "\n" + C51_15[1] + "\n",
               by_id["S124"]),
              ("the invited-accounts sentence removed", r124.replace(INVITED15, ""), by_id["S124"]),
+             ("S121's own-account sentence on another account's check", r124.replace(INVITED15, INVITED15_MAINT),
+              by_id["S124"]),
+             ("the sentence from before the correction", r124.replace(INVITED15, INVITED15_OLD), by_id["S124"]),
+             ("the sentence from before the correction beside the corrected one",
+              r124.replace(INVITED15, INVITED15 + " " + INVITED15_OLD), by_id["S124"]),
              ("derivedFrom on the step", r124, {**by_id["S124"], "derivedFrom": {}})]
     check("15. negative controls: each altered record or step is refused",
           all(record15_problems("S124", r, st) for _, r, st in neg15),
           [name for name, r, st in neg15 if not record15_problems("S124", r, st)])
+if "S121" in by_id and (ROOT / "admissions" / "S121.md").is_file():
+    r121 = (ROOT / "admissions" / "S121.md").read_text()
+    neg121 = [("the shared invited-accounts sentence on the maintainer's own check",
+               r121.replace(INVITED15_MAINT, INVITED15)),
+              ("the own-account sentence removed", r121.replace(INVITED15_MAINT, ""))]
+    check("15. negative controls: S121's record with the wrong or no invited-accounts sentence is refused",
+          all(record15_problems("S121", r_, by_id["S121"]) for _, r_ in neg121),
+          [n_ for n_, r_ in neg121 if not record15_problems("S121", r_, by_id["S121"])])
 DEC15 = ROOT / "docs" / "discussions-admissions-decision.html"
 dec15 = DEC15.read_text() if DEC15.is_file() else ""
 m15 = re.search(r'<span id="decision-discussions-datetime">(.*?)</span>', dec15)
@@ -785,6 +820,71 @@ check("15. the decision page exists, its instant is the recorded full dated inst
       and CLASS15 in re.sub(r"<[^>]+>", "", re.sub(r"\s+", " ", dec15))
       and "Admitted so far (cumulative): S121 to S128." in maint15,
       (m15 and m15.group(1), lst15 and lst15.group(1)))
+# The invited-accounts sentence on the decision page and in MAINTAINERS.md excepts the maintainer's own check (S121).
+DEC_INVITED15 = ("The checking accounts for the steps admitted so far, other than the maintainer's own (S121), were "
+                 "invited by the maintainer, and each record says so.")
+MAINT_INVITED15 = ("the records say the checking accounts so far, other than the maintainer's own, were invited by "
+                   "the maintainer.")
+
+
+def invited_pages15(dec, maint):
+    dec, maint = re.sub(r"\s+", " ", dec), re.sub(r"\s+", " ", maint)
+    return (DEC_INVITED15 in dec and "The accounts that have checked notes for the steps admitted so far were invited"
+            not in dec and MAINT_INVITED15 in maint)
+
+
+# The correction line under the recorded instant (the instant itself is kept).
+CORR15 = ('<p id="decision-discussions-correction">Corrected on <span id="decision-discussions-correction-datetime">'
+          '2026-12-25 02:28 UTC</span>: the sentence about invited checking accounts now excepts the maintainer\'s own account. '
+          'The rule is unchanged.</p>')
+
+
+def correction15_ok(dec):
+    f_ = re.sub(r"\s+", " ", dec)
+    at, cor = f_.find('<span id="decision-discussions-datetime">2026-12-24 17:16 UTC</span>'), f_.find(CORR15)
+    # Directly under the instant: the correction is the paragraph right after the one that records it.
+    end = f_.find("</p>", at)
+    return at >= 0 and end > at and f_[end + len("</p>"):].lstrip().startswith(CORR15)
+
+
+check("15. the decision page keeps its recorded instant and has the dated correction line directly under it",
+      correction15_ok(dec15))
+dec15f = re.sub(r"\s+", " ", dec15)
+neg_cor15 = [("the correction line removed", dec15f.replace(CORR15, "")),
+             ("the correction undated", dec15f.replace("2026-12-25 02:28 UTC", "[date]")),
+             ("'The rule is unchanged.' dropped", dec15f.replace(" The rule is unchanged.</p>", "</p>")),
+             ("the correction moved into the next section",
+              dec15f.replace(CORR15, "").replace('<h2 id="permits">What it permits</h2>',
+                                                 '<h2 id="permits">What it permits</h2> ' + CORR15, 1)),
+             ("the recorded instant replaced by the correction's", dec15f.replace("2026-12-24 17:16 UTC", "2026-12-25 02:28 UTC", 1))]
+check("15. negative controls: each altered correction line, or a replaced instant, is refused",
+      all(d_ != dec15f and not correction15_ok(d_) for _, d_ in neg_cor15),
+      [n_ for n_, d_ in neg_cor15 if d_ == dec15f or correction15_ok(d_)])
+check("15. the decision page and MAINTAINERS.md say the checking accounts other than the maintainer's own were invited",
+      invited_pages15(dec15, maint15))
+check("15. negative controls: the earlier unqualified sentence on either page is refused",
+      not invited_pages15(re.sub(r"\s+", " ", dec15).replace(DEC_INVITED15, "The accounts that have checked notes for the "
+                                 "steps admitted so far were invited by the maintainer, and each record says so."), maint15)
+      and not invited_pages15(dec15, maint15.replace(", other than the maintainer's own,", "")))
+r128 = (ROOT / "admissions" / "S128.md").read_text() if (ROOT / "admissions" / "S128.md").is_file() else ""
+REL128 = ("- **Existing steps.** S110 is another scalar bound involving √2; S113 is a ground-energy bound that uses the "
+          "same constant 1 − 1/√2.")
+
+
+def rel128_ok(rec):
+    return REL128 in rec and "S110 and S113 are other scalar bounds" not in rec
+
+
+check("15. S128's record describes S113 as a ground-energy bound with the same constant, not a scalar bound",
+      rel128_ok(r128))
+neg128 = [("S128's earlier description of S113",
+           r128.replace(REL128, "- **Existing steps.** S110 and S113 are other scalar bounds involving √2.")),
+          ("the earlier description added beside the new one",
+           r128.replace(REL128, REL128 + "\n- S110 and S113 are other scalar bounds involving √2.")),
+          ("the Existing steps line removed", r128.replace(REL128 + "\n", ""))]
+check("15. negative controls: S128's record with the earlier, both or no description of S113 is refused",
+      all(r_ != r128 and not rel128_ok(r_) for _, r_ in neg128),
+      [n_ for n_, r_ in neg128 if r_ == r128 or rel128_ok(r_)])
 iss15 = {i: ci.body_for(by_id[i]) for i in DISCUSSION if i in by_id}
 check("15. each discussion step's issue text carries its record's class label (S121's names the maintainer's "
       "account); no other step's carries either form",
@@ -808,6 +908,63 @@ vol15 = (ROOT / "docs" / "volumes.html").read_text()
 check("15. the volumes page says some discussion-sourced steps cite its files, and links the decision",
       re.search(r'<li id="discussion-sources">Some discussion-sourced steps cite these files as a manuscript source; '
                 r'see the <a href="discussions-admissions-decision.html">', vol15) is not None)
+# Two public sentences on the discussion admissions, pinned whole (whitespace normalized), each with negative controls.
+STANDING15 = ('<p class="small sans"><b>Nothing in Discussions is a project result.</b> Notes and threads there are '
+              'unreviewed and are not counted or credited. The maintainer may admit a checked note\'s statement as a '
+              'step under the <a href="discussions-admissions-decision.html">discussion admissions decision</a>; the '
+              'note itself stays unreviewed. A post that claims to resolve the conjecture, or any open question, is '
+              '“received, not verified” until it has been checked.</p>')
+C51_LEDGER15 = ('<li id="continuation-51-ledger"><b>Not in any volumes ledger.</b> This file is not indexed in any '
+                'ledger, and no step has it as its <code>derivedFrom</code> source. Three discussion-sourced steps, '
+                + ", ".join(sorted(C51_SOURCED15)[:-1]) + " and " + sorted(C51_SOURCED15)[-1]
+                + ', cite it as a manuscript source; see the <a href="discussions-admissions-decision.html">discussion '
+                'admissions decision</a>.</li>')
+
+
+def flat15(page):
+    return re.sub(r"\s+", " ", page)
+
+
+def standing15_ok(page):
+    m_ = re.search(r'<div class="note" id="research-standing">\s*(.*?)\s*</div>', page, re.S)
+    return bool(m_) and flat15(m_.group(1)) == STANDING15
+
+
+def c51_ledger15_ok(page):
+    m_ = re.search(r'<li id="continuation-51-ledger">.*?</li>', page, re.S)
+    return bool(m_) and flat15(m_.group(0)) == C51_LEDGER15
+
+
+res15 = (ROOT / "docs" / "research.html").read_text()
+check("15. the research page's standing sentence: not counted or credited; the maintainer may admit a checked note's "
+      "statement under the linked decision; the note stays unreviewed", standing15_ok(res15))
+res15f = flat15(res15)
+neg_res15 = [("the earlier 'counted, credited or admitted' wording",
+              res15f.replace("not counted or credited.", "not counted, credited or admitted.")),
+             ("the decision link removed", res15f.replace('<a href="discussions-admissions-decision.html">discussion '
+                                                         'admissions decision</a>', "discussion admissions decision")),
+             ("'the note itself stays unreviewed' dropped", res15f.replace("; the note itself stays unreviewed", "")),
+             ("the note's standing raised", res15f.replace("the note itself stays unreviewed", "the note becomes reviewed"))]
+check("15. negative controls: each altered research standing sentence is refused",
+      all(r_ != res15f and not standing15_ok(r_) for _, r_ in neg_res15),
+      [n_ for n_, r_ in neg_res15 if r_ == res15f or standing15_ok(r_)])
+check("15. the volumes page's Continuation 51 ledger item: no derivedFrom step; exactly S121, S122 and S127 cite it, "
+      "with the decision linked", c51_ledger15_ok(vol15))
+vol15f = flat15(vol15)
+neg_vol15 = [("the earlier 'no step is derived from it' wording",
+              vol15f.replace("no step has it as its <code>derivedFrom</code> source. Three discussion-sourced steps, "
+                             "S121, S122 and S127, cite it as a manuscript source; see the <a "
+                             'href="discussions-admissions-decision.html">discussion admissions decision</a>.',
+                             "no step is derived from it.")),
+             ("a step that does not cite it named", vol15f.replace("S121, S122 and S127, cite it", "S121, S122 and S124, cite it")),
+             ("a citing step left out", vol15f.replace("Three discussion-sourced steps, S121, S122 and S127,",
+                                                       "Two discussion-sourced steps, S121 and S122,")),
+             ("the decision link removed", vol15f.replace('cite it as a manuscript source; see the <a href="discussions-'
+                                                          'admissions-decision.html">discussion admissions decision</a>',
+                                                          "cite it as a manuscript source"))]
+check("15. negative controls: each altered Continuation 51 ledger item is refused",
+      all(v_ != vol15f and not c51_ledger15_ok(v_) for _, v_ in neg_vol15),
+      [n_ for n_, v_ in neg_vol15 if v_ == vol15f or c51_ledger15_ok(v_)])
 check("15. the admitted kinds: 11 exercise, 12 library application, 21 program target; classes 29 lemma, "
       "15 program-step; 18 exercise-flagged; 104 steps",
       kinds == {"exercise": 11, "library-application": 12, "program-target": 21}
