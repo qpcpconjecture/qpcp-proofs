@@ -188,13 +188,14 @@ XLI = "qpcp_continuation_41.pdf"
 NOTE = "qpcp_continuation_40-1.pdf"
 XLII = "qpcp_continuation_42.pdf"
 UNCHANGED = {
-    # Re-pinned deliberately by discussion batch 1 (S121 to S128), under the discussion admissions decision
-    # (docs/discussions-admissions-decision.html): a founding batch, not a batch volume, changes these two files.
-    "steps.json": "598f50c67050a7940c90df34c13c526d25e4f3fdc4ff0d8c0e161341c0fd0813",
+    # Re-pinned deliberately by discussion batch 1 (S121 to S128) and again by discussion batch 2 (S129 to S133), under
+    # the discussion admissions decision (docs/discussions-admissions-decision.html): a founding batch, not a batch
+    # volume, changes these two files.
+    "steps.json": "d206329ea10eb9c53b8d62d4e9509aa76544e74c1cbaed9b9b51e7f827d2dc72",
     # Re-pinned deliberately by discussion batch 1's stage 3 map (S121 to S128 to issues #414 to #421): the staged
     # update's reviewed map pull request, not a batch volume, changes this file.
     "step-issues.json": "e6412fa8733fbf073ecb7eae81ede0f49b99308f2485b33187e9ff12dcf2abd9",
-    "QPCP/Statements.lean": "a195f05201f1a80cf95ca8e0fe941e678757c572b3457a2df5d7486b95960f08",
+    "QPCP/Statements.lean": "d193c504824856e05b677e52100e2e54847131c9dc336d82680570f602b9e702",
     "scripts/build_status.py": "c8fec5584ac2afad45b435a9009dd8b43c2d1fb55fda7d31111658a62b6247ae",
     "scripts/volumes_ledger.py": "7095705dd8e05892305fafd8d40db89a505edc2d4a3451646460d0862f6eb04d",
     "docs/volumes/ledger.csv": "ebb07ca0137f1f21ed1624f9b12639b479c9c822fd978ae82d4c31389fc52b7c",
@@ -541,7 +542,10 @@ watched = sorted({*[ROOT / f for f in UNCHANGED], *(ROOT / "scripts").glob("*"),
 # The discussion admissions decision (docs/discussions-admissions-decision.html) lets each record admitted under it
 # name its own manuscript source, and nothing else from the batch: exactly these records, each with its one file.
 DISCUSSION_SOURCES = {"admissions/S123.md": "qpcp_continuation_40-1.pdf", "admissions/S124.md": "qpcp_continuation_37.pdf",
-                      "admissions/S126.md": "qpcp_continuation_22.pdf", "admissions/S128.md": "qpcp_continuation_45.pdf"}
+                      "admissions/S126.md": "qpcp_continuation_22.pdf", "admissions/S128.md": "qpcp_continuation_45.pdf",
+                      # Discussion batch 2 (S129 to S133), under the same decision.
+                      "admissions/S129.md": "qpcp_continuation_39.pdf", "admissions/S130.md": "qpcp_continuation_17.pdf",
+                      "admissions/S131.md": "qpcp_continuation_19.pdf"}
 
 
 def batch_names(t):

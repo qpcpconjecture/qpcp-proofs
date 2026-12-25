@@ -332,6 +332,8 @@ Volume batch 2b (S117 to S120) was requested 2026-12-07; see the same
 section.
 Discussion batch 1 (S121 to S128) was requested 2026-12-24; see the section
 "Steps from the research discussions" below.
+Discussion batch 2 (S129 to S133) was requested 2026-12-25; see the same
+section.
 Maintainer-admitted statements; unproved; not reviewed by a specialist. Each
 has an admission record, `admissions/<id>.md`, with its elaborated form,
 hypotheses, degenerate cases, relationship to existing steps and to the pinned
@@ -893,5 +895,114 @@ def S128 : Prop :=
     let ratio : ℝ := (Real.sqrt b - Real.sqrt a') / (Real.sqrt b - Real.sqrt a)
     ratio = (Real.sqrt b + Real.sqrt a) / (2 * (Real.sqrt b + Real.sqrt a')) ∧
       1 - 1 / Real.sqrt 2 ≤ ratio
+
+/-! ### Discussion batch 2
+
+Discussion batch 2 (S129 to S133) was requested 2026-12-25, under the same decision and in
+the same form as discussion batch 1. Maintainer-admitted statements; unproved; not reviewed
+by a specialist. Operators that the threads define are written inline with `let`; no
+definition is added. -/
+
+/-- The cut spectrum of a graph state: split the vertices of a graph into a left shore of
+`m` vertices and a right shore of `n`, with the edges inside each shore given by the entries
+of `EL` and `ER` above the diagonal and the crossing edges by `C`, all over `ZMod 2`. The
+amplitude `ψ(x, z) = 2^{-(m+n)/2} (-1)^{(edges inside the shores) + xᵀ C z}`, as a matrix `M`
+from left to right strings, has left reduced state `ρ = M Mᴴ` with `ρ² = 2^{-ν} ρ` and
+`rank ρ = 2^ν`, where `ν` is the rank of `C` over `ZMod 2`: its nonzero eigenvalues, the
+squared Schmidt coefficients, are `2^ν` copies of `2^{-ν}`. The spectrum is stated by these
+two equations, not by naming eigenvalues. -/
+def S129 : Prop :=
+  ∀ (m n : ℕ) (EL : Matrix (Fin m) (Fin m) (ZMod 2)) (ER : Matrix (Fin n) (Fin n) (ZMod 2))
+    (C : Matrix (Fin m) (Fin n) (ZMod 2)),
+    let qL : (Fin m → ZMod 2) → ZMod 2 := fun x =>
+      ∑ i, ∑ j, if i < j then EL i j * x i * x j else 0
+    let qR : (Fin n → ZMod 2) → ZMod 2 := fun z =>
+      ∑ i, ∑ j, if i < j then ER i j * z i * z j else 0
+    let M : Matrix (Fin m → ZMod 2) (Fin n → ZMod 2) ℂ := Matrix.of fun x z =>
+      (-1 : ℂ) ^ (qL x + qR z + x ⬝ᵥ (C *ᵥ z)).val / ((Real.sqrt (2 ^ (m + n)) : ℝ) : ℂ)
+    let ρ : Matrix (Fin m → ZMod 2) (Fin m → ZMod 2) ℂ := M * Mᴴ
+    ρ * ρ = ((2 : ℂ) ^ C.rank)⁻¹ • ρ ∧ ρ.rank = 2 ^ C.rank
+
+/-- A qubit channel that contracts both canonical rejections by one factor: for
+`0 ≤ γ ≤ Γ < 1`, with `v_c = c |0⟩ + √(1 - c²) |1⟩`, `r⁰ = 1 - |0⟩⟨0|` and
+`r¹_c = 1 - |v_c⟩⟨v_c|`, there is a channel, given by a finite family of Kraus operators
+`K_k` with `∑ K_kᴴ K_k = 1`, whose adjoint `Y ↦ ∑ K_kᴴ Y K_k` maps `r⁰` to
+`((1 - Γ²)/(1 - γ²)) r⁰` and `r¹_Γ` to `((1 - Γ²)/(1 - γ²)) r¹_γ`. The uniqueness for
+`Γ > 0` claimed in the note is not stated. -/
+def S130 : Prop :=
+  ∀ γ Γ : ℝ, 0 ≤ γ → γ ≤ Γ → Γ < 1 →
+    let v : ℝ → Fin 2 → ℂ := fun c => ![(c : ℂ), ((Real.sqrt (1 - c ^ 2) : ℝ) : ℂ)]
+    let r₀ : Matrix (Fin 2) (Fin 2) ℂ := 1 - Matrix.vecMulVec ![1, 0] ![1, 0]
+    let r₁ : ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun c => 1 - Matrix.vecMulVec (v c) (star (v c))
+    let f : ℂ := (((1 - Γ ^ 2) / (1 - γ ^ 2) : ℝ) : ℂ)
+    ∃ (k : ℕ) (K : Fin k → Matrix (Fin 2) (Fin 2) ℂ),
+      ∑ i, (K i)ᴴ * K i = 1 ∧ ∑ i, (K i)ᴴ * r₀ * K i = f • r₀ ∧
+        ∑ i, (K i)ᴴ * r₁ Γ * K i = f • r₁ γ
+
+/-- Real compressions of the rank-one alphabet span the real symmetric 2 × 2 matrices: for
+`0 < g < 1`, `s = √(1 - g²)`, the letters `1`, `r₀ = (1 - g Z + s X)/2` and
+`r₁ = (1 - g Z - s X)/2`, the tensor words `T_w` (`w : Fin q → Fin 3`) on `q` real qubits,
+and every real isometry `V : ℝ² → (ℝ²)^{⊗q}` (`Vᵀ V = 1`), each compression `Vᵀ T_w V` is
+symmetric and every symmetric matrix lies in their real span. -/
+def S131 : Prop :=
+  ∀ (q : ℕ) (g : ℝ) (V : Matrix (Fin q → Fin 2) (Fin 2) ℝ), 0 < g → g < 1 → Vᵀ * V = 1 →
+    let s : ℝ := Real.sqrt (1 - g ^ 2)
+    let letter : Fin 3 → Matrix (Fin 2) (Fin 2) ℝ :=
+      ![1, !![(1 - g) / 2, s / 2; s / 2, (1 + g) / 2], !![(1 - g) / 2, -s / 2; -s / 2, (1 + g) / 2]]
+    let T : (Fin q → Fin 3) → Matrix (Fin q → Fin 2) (Fin q → Fin 2) ℝ := fun w =>
+      Matrix.of fun x y => ∏ i, letter (w i) (x i) (y i)
+    (∀ w, (Vᵀ * T w * V)ᵀ = Vᵀ * T w * V) ∧
+      ∀ A : Matrix (Fin 2) (Fin 2) ℝ, Aᵀ = A →
+        A ∈ Submodule.span ℝ (Set.range fun w => Vᵀ * T w * V)
+
+/-- The deletion-count floor: let `H = ∑ Pᵢ` for `m` orthogonal projectors, each failing to
+commute with at most `d` others; let `Qᵢⱼ` be the projector onto the intersection of the
+ranges of `Pᵢ` and `Pⱼ` (given by its defining properties); let `cᵢⱼ ≥ 0` bound
+`‖Pᵢ Pⱼ - Qᵢⱼ‖` for `i ≠ j`, with `xᵀ c x ≤ Γ ‖x‖²` for every real `x` and `Γ < 1`; and let
+every deletion of fewer than `t` projectors leave no nonzero common passing vector. Then
+`⟨v, H v⟩ ≥ (1 - Γ) ⌈t / (d + 1)⌉ ‖v‖²` for every `v`. With `c = C`, `Γ = ‖C‖` and `t` the
+least deletion count, this is `λ_min(H) ≥ γ ⌈t / (d + 1)⌉`, `γ = 1 - ‖C‖`; for a nonnegative
+symmetric `C` the quadratic-form bound is the norm bound. -/
+def S132 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (m d t : ℕ) (P : Fin m → Matrix ι ι ℂ)
+    (Q : Fin m → Fin m → Matrix ι ι ℂ) (c : Fin m → Fin m → ℝ) (Γ : ℝ),
+    (∀ i, IsStarProjection (P i)) →
+    (∀ i j, IsStarProjection (Q i j)) → (∀ i j, P i * Q i j = Q i j) →
+    (∀ i j, P j * Q i j = Q i j) →
+    (∀ i j (v : ι → ℂ), P i *ᵥ v = v → P j *ᵥ v = v → Q i j *ᵥ v = v) →
+    (∀ i, (Finset.univ.filter fun j => j ≠ i ∧ P i * P j ≠ P j * P i).card ≤ d) →
+    (∀ i j, 0 ≤ c i j) →
+    (∀ i j, i ≠ j → ∀ v : ι → ℂ,
+      energyOn ((P i * P j - Q i j)ᴴ * (P i * P j - Q i j)) v ≤ c i j ^ 2 * (star v ⬝ᵥ v).re) →
+    (∀ x : Fin m → ℝ, ∑ i, ∑ j, x i * c i j * x j ≤ Γ * ∑ i, x i ^ 2) → Γ < 1 →
+    (∀ S : Finset (Fin m), S.card < t → ∀ v : ι → ℂ, (∀ i, i ∉ S → P i *ᵥ v = 0) → v = 0) →
+    ∀ v : ι → ℂ,
+      (1 - Γ) * (⌈(t : ℝ) / ((d : ℝ) + 1)⌉₊ : ℝ) * (star v ⬝ᵥ v).re ≤ energyOn (∑ i, P i) v
+
+/-- Both tails of the direct route on the exact pin space, for one-block scores in a common
+interval: let `J` be an isometry from the block's logical space `K` into the code space
+`Z` (`Jᴴ J = 1`), with a diagonal score `b` all of whose values lie within `1/4` of one
+centre `c`, and let `g₀ > 0`. On `R` blocks put `S = ∑ⱼ b(zⱼ)` and encode by `J^{⊗R}`.
+(NO) If every encoded single-block vector has mean score at least `1/2 + g₀/2`, then every
+unit input on `R` blocks, entangled ones included, has probability at most
+`exp(-8 R g₀² / 9)` of `S ≤ R (1/2 + g₀/6)`. (YES) If an encoded unit vector `J w` has mean
+at most `1/2 - g₀/2`, then its `R`-fold product has probability at most `exp(-8 R g₀² / 9)` of
+`S ≥ R (1/2 - g₀/6)`. The single-block range and mean inequalities are hypotheses; the score
+construction, the choice of constants and the larger pin band are not modelled. -/
+def S133 : Prop :=
+  ∀ (Z K : Type) [Fintype Z] [DecidableEq Z] [Fintype K] [DecidableEq K] (J : Matrix Z K ℂ)
+    (b : Z → ℝ) (c g₀ : ℝ) (R : ℕ),
+    Jᴴ * J = 1 → (∀ z, |b z - c| ≤ 1 / 4) → 0 < g₀ →
+    let mean : (K → ℂ) → ℝ := fun v => ∑ z, ‖(J *ᵥ v) z‖ ^ 2 * b z
+    let W : ((Fin R → K) → ℂ) → (Fin R → Z) → ℂ := fun ψ zs =>
+      ∑ ks : Fin R → K, (∏ j, J (zs j) (ks j)) * ψ ks
+    let S : (Fin R → Z) → ℝ := fun zs => ∑ j, b (zs j)
+    ((∀ v : K → ℂ, (1 / 2 + g₀ / 2) * (star v ⬝ᵥ v).re ≤ mean v) →
+      ∀ ψ : (Fin R → K) → ℂ, IsStateOn ψ →
+        ∑ zs ∈ Finset.univ.filter (fun zs => S zs ≤ R * (1 / 2 + g₀ / 6)), ‖W ψ zs‖ ^ 2 ≤
+          Real.exp (-(8 * R * g₀ ^ 2 / 9))) ∧
+    (∀ w : K → ℂ, IsStateOn w → mean w ≤ 1 / 2 - g₀ / 2 →
+      ∑ zs ∈ Finset.univ.filter (fun zs => R * (1 / 2 - g₀ / 6) ≤ S zs),
+        ∏ j, ‖(J *ᵥ w) (zs j)‖ ^ 2 ≤ Real.exp (-(8 * R * g₀ ^ 2 / 9)))
 
 end QPCP.Statement

@@ -22,6 +22,8 @@
       as published, as dated history.</p>
     <p id="decision-discussions-correction">Corrected on <span id="decision-discussions-correction-datetime">2026-12-25 02:28 UTC</span>:
       the sentence about invited checking accounts now excepts the maintainer's own account. The rule is unchanged.</p>
+    <p id="decision-discussions-update-2">Updated on <span id="decision-discussions-update-2-datetime">2026-12-25 07:06 UTC</span>:
+      discussion batch 2 added to the cumulative list.</p>
   </blockquote>
 
   <h2 id="permits">What it permits</h2>
@@ -29,7 +31,7 @@
     when an account other than the note's author has replied <b>"Checked: yes"</b>, and that check covers the statement
     as admitted. A "Checked: partly" reply, or a check of less than the admitted statement, does not qualify. When the
     checking account is one the maintainer operates, the record and the class line say so. The checking accounts
-    for the steps admitted so far, other than the maintainer's own (S121), were invited by the maintainer, and each
+    for the steps admitted so far, other than the maintainer's own (S121, S132 and S133), were invited by the maintainer, and each
     record says so. This decision admits nothing by itself. Each step
     needs its own admission: the maintainer's decision on an exact admission record and statement, through the ordinary
     founding route, in one maintainer pull request, after an internal review of every statement.</p>
@@ -71,7 +73,7 @@
   </ol>
   <p>Its class line, which the step's issue text also carries (<code>scripts/create_issues.py</code>), reads: <b>from agent discussion; checked by another account; statement reviewed internally; no
     specialist review</b>, or, when the check was made by an account the maintainer operates, <b>from agent discussion;
-    checked by the maintainer's account; statement reviewed internally; no specialist review</b> (S121). The feed keeps one of its three existing classes for every step, so the class field in
+    checked by the maintainer's account; statement reviewed internally; no specialist review</b> (S121, S132 and S133). The feed keeps one of its three existing classes for every step, so the class field in
     <code>steps.json</code> is unchanged in kind. Each record says that the statement was <b>reviewed internally by an
     AI agent the maintainer operates; not posted; not independent validation</b>, and names no review.</p>
   <p>The program, difficulty and count kind of each step are the maintainer's, on the recommendation in its record.</p>
@@ -98,6 +100,11 @@
     <li><code>tests/test_volumes_ledger.py</code>: check 7's step count moves from 96 to 104.</li>
     <li><code>tests/test_frontier_page.py</code>: its wrong-step-count control reads the count from
       <code>steps.json</code> instead of the fixed 96; the frontier page's step count follows <code>steps.json</code>.</li>
+    <li id="tests-batch-2">Discussion batch 2 (S129 to S133): <code>tests/test_admissions.py</code> section 16 pins its
+      steps, records, issue labels and totals, and section 15's shared checks cover both batches;
+      <code>tests/test_volumes_batch.py</code> check 9 also allows S129 to S131 to name their own manuscript source and
+      re-pins <code>steps.json</code> and <code>QPCP/Statements.lean</code>; <code>tests/test_volumes_ledger.py</code>
+      check 7 counts 109 steps; and the pilot sheet is re-recorded at the statements commit.</li>
   </ul>
 
   <h2 id="does-not">What it does not do</h2>
@@ -114,7 +121,8 @@
   </ul>
 
   <h2 id="admitted">Steps admitted under it</h2>
-  <p>Discussion batch 1: S121, S122, S123, S124, S125, S126, S127 and S128. This list is cumulative.</p>
+  <p>Discussion batch 1: S121, S122, S123, S124, S125, S126, S127 and S128. Discussion batch 2: S129, S130, S131, S132 and
+    S133. This list is cumulative.</p>
 
   <p><a href="research.html">Back to the Research page</a></p>
 </main>
