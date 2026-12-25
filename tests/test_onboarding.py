@@ -730,9 +730,10 @@ def test_pilot(tmp):
 # Re-recorded whenever QPCP/Statements.lean changes: the sheet command's guard stops on any change to it.
 # First the volunteer's /out/base-commit (#167, bf22b09); then founding batch 1's statements commit (587dc37)
 # and batch 2's (f4143fd), batch 3's (8c691a2), the S082 comment fix's (f721783), founding batch 4's (074a9c8),
-# volume batch 1's (d939758), the S112 comment fix's (501703a), volume batch 2a's (4dc5a1a); now volume batch 2b's,
-# where the sheet's declarations are byte-identical (only new statements were added).
-SHEET_COMMIT = "0b2a4e7417244522d7be6a1105aa3d3690f39968"
+# volume batch 1's (d939758), the S112 comment fix's (501703a), volume batch 2a's (4dc5a1a), volume batch 2b's
+# (0b2a4e7); now discussion batch 1's, where the sheet's declarations are byte-identical (only new statements were
+# added).
+SHEET_COMMIT = "e1582b21fd7d90d513b404ee9c5dc2e7dbabe3c3"
 
 
 def test_sheet():

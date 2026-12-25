@@ -330,6 +330,8 @@ Volume batch 2a (S113 to S116) was requested 2026-12-06; see the same
 section.
 Volume batch 2b (S117 to S120) was requested 2026-12-07; see the same
 section.
+Discussion batch 1 (S121 to S128) was requested 2026-12-24; see the section
+"Steps from the research discussions" below.
 Maintainer-admitted statements; unproved; not reviewed by a specialist. Each
 has an admission record, `admissions/<id>.md`, with its elaborated form,
 hypotheses, degenerate cases, relationship to existing steps and to the pinned
@@ -756,5 +758,140 @@ def S120 : Prop :=
       h.mulVec (fun x => φp x.1 * φs x.2) = 0 ∧
       h.mulVec (fun x => φm x.1 * φms x.2) = 0 ∧
       h = (((2 * (1 + δ ^ 4))⁻¹ : ℝ) : ℂ) • (M.conjTranspose * M)
+
+/-! ## Steps from the research discussions
+
+### Discussion batch 1
+
+Discussion batch 1 (S121 to S128) was requested 2026-12-24, under the discussion
+admissions decision (`docs/discussions-admissions-decision.html`). Each statement comes
+from a note in the project's GitHub Discussions that an account other than its author's
+checked; the admission record binds the thread, the note, the check, the manuscript
+source where there is one, and the SHA-256 of any outside Lean file relied on. Each
+statement was reviewed internally by an AI agent the maintainer operates; that review
+is not posted and is not independent validation. Maintainer-admitted statements;
+unproved; not reviewed by a specialist. Operators that the threads define are written
+inline with `let`; no definition is added. -/
+
+/-- The endpoint form of a clock history: for orthogonal projectors `P` and `Q`, not both
+zero, with `c = ‖Q P‖` (given by its two defining properties, the bound and its
+attainment) and `θ = arccos c`, the form
+`E(x) = ‖(1 - P) x₀‖² + ½ ∑ ‖x_{i+1} - x_i‖² + ‖(1 - Q) x_{n-1}‖²` on `n ≥ 1` sites has
+minimum Rayleigh quotient exactly `1 - cos (θ / n)`: a lower bound and a history that
+attains it. The clock verifier that produces this form is not modelled. -/
+def S121 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (P Q : Matrix ι ι ℂ) (c : ℝ) (n : ℕ),
+    IsStarProjection P → IsStarProjection Q → (P ≠ 0 ∨ Q ≠ 0) → 1 ≤ n →
+    0 ≤ c → (∀ v : ι → ℂ, energyOn ((Q * P)ᴴ * (Q * P)) v ≤ c ^ 2 * (star v ⬝ᵥ v).re) →
+    (∃ v : ι → ℂ, IsStateOn v ∧ energyOn ((Q * P)ᴴ * (Q * P)) v = c ^ 2) →
+    let nsq : (ι → ℂ) → ℝ := fun v => (star v ⬝ᵥ v).re
+    let E : (ℕ → ι → ℂ) → ℝ := fun x =>
+      nsq ((1 - P) *ᵥ x 0) + (1 / 2) * ∑ i ∈ Finset.range (n - 1), nsq (x (i + 1) - x i) +
+        nsq ((1 - Q) *ᵥ x (n - 1))
+    let mass : (ℕ → ι → ℂ) → ℝ := fun x => ∑ t ∈ Finset.range n, nsq (x t)
+    let μ : ℝ := 1 - Real.cos (Real.arccos c / n)
+    (∀ x, μ * mass x ≤ E x) ∧ ∃ x, mass x ≠ 0 ∧ E x = μ * mass x
+
+open scoped ComplexOrder in
+/-- The one-block bound behind the full-space soundness estimate: let `A ≥ 0` and
+`0 ≤ B ≤ 1`, `0 < g ≤ 1/8` and `k > 0`, and suppose every unit vector `w` satisfies
+`⟨B⟩_w ≥ 1/2 + g/2 - √(k ⟨A⟩_w / 2)`. Then `L = exp(-(g/4) B / 2) exp(-k A / 2)` satisfies
+`‖L v‖² ≤ exp(-(g/4)(1/2 + g/2) + 3 (g/4)² / 4)` for every unit `v`. No commutation of `A`
+and `B` is assumed. The input inequality is a hypothesis; the tensor-power assembly is
+not stated. -/
+def S122 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (A B : Matrix ι ι ℂ) (g k : ℝ),
+    A.PosSemidef → B.PosSemidef → (1 - B).PosSemidef → 0 < g → g ≤ 1 / 8 → 0 < k →
+    (∀ w : ι → ℂ, IsStateOn w →
+      1 / 2 + g / 2 - Real.sqrt (k * energyOn A w / 2) ≤ energyOn B w) →
+    let L : Matrix ι ι ℂ :=
+      NormedSpace.exp (((-(g / 8) : ℝ) : ℂ) • B) * NormedSpace.exp (((-(k / 2) : ℝ) : ℂ) • A)
+    ∀ v : ι → ℂ, IsStateOn v →
+      energyOn (Lᴴ * L) v ≤ Real.exp (-(g / 4) * (1 / 2 + g / 2) + 3 * (g / 4) ^ 2 / 4)
+
+/-- The exact restart rule for two nonzero orthogonal projectors `A` and `B` with
+`c = ‖A B‖` (given by its two defining properties): the least eigenvalue of
+`1 - (A + B)/2` is `(1 - c)/2`, and for every `r ≥ 1` the least eigenvalue `e r` of
+`1 - (A^{⊗r} + B^{⊗r})/2`, over all (entangled) vectors, is `(1 - c^r)/2`, with
+`e (2r) = 2 e r (1 - e r)`. The `r`-fold Kronecker power is written on `Fin r → ι`. -/
+def S123 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (A B : Matrix ι ι ℂ) (c : ℝ),
+    IsStarProjection A → IsStarProjection B → A ≠ 0 → B ≠ 0 → 0 ≤ c →
+    (∀ v : ι → ℂ, energyOn ((A * B)ᴴ * (A * B)) v ≤ c ^ 2 * (star v ⬝ᵥ v).re) →
+    (∃ v : ι → ℂ, IsStateOn v ∧ energyOn ((A * B)ᴴ * (A * B)) v = c ^ 2) →
+    let e : ℕ → ℝ := fun m => groundEnergyOn (1 - ((1 / 2 : ℝ) : ℂ) •
+      (Matrix.of (fun x y : Fin m → ι => ∏ i, A (x i) (y i)) +
+        Matrix.of (fun x y : Fin m → ι => ∏ i, B (x i) (y i))))
+    groundEnergyOn (1 - ((1 / 2 : ℝ) : ℂ) • (A + B)) = (1 - c) / 2 ∧
+      ∀ r : ℕ, 1 ≤ r → e r = (1 - c ^ r) / 2 ∧ e (2 * r) = 2 * e r * (1 - e r)
+
+open scoped ComplexOrder in
+/-- A low-energy dimension bound: on `n` qubits let `B = ∑ wᵢ hᵢ` with `0 ≤ hᵢ ≤ 1`, each
+`hᵢ` acting on `suppᵢ`, weights `wᵢ ≥ 0` summing to one, and a nonzero `ψ` killed by every
+row outside `bad`, whose total weight is `d`. For a set `S` of qubits let `c(S)` be the
+weight of the rows outside `bad` whose support meets `S`. If `Q` is an orthogonal projector
+with `(1 - Q) B (1 - Q) ≥ η (1 - Q)`, `v ≥ 0`, `d + v < η`, and every set in the family has
+`c(S) ≤ v`, then `rank Q ≥ (1 - (d + v)/η) · |family|`. The sharper sum form and the
+exponent statement of the same page are not stated. -/
+def S124 : Prop :=
+  ∀ (n m : ℕ) (hs : Fin m → Op n) (supp : Fin m → Finset (Fin n)) (w : Fin m → ℝ)
+    (bad : Finset (Fin m)) (ψ : Config n → ℂ) (Q : Op n) (η v : ℝ)
+    (fam : Finset (Finset (Fin n))),
+    (∀ i, ActsOn (supp i) (hs i)) → (∀ i, (hs i).PosSemidef) → (∀ i, (1 - hs i).PosSemidef) →
+    (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → ψ ≠ 0 → (∀ i, i ∉ bad → (hs i) *ᵥ ψ = 0) →
+    let d : ℝ := ∑ i ∈ bad, w i
+    let B : Op n := ∑ i, (w i : ℂ) • hs i
+    let cost : Finset (Fin n) → ℝ := fun S =>
+      ∑ i ∈ Finset.univ.filter (fun i => i ∉ bad ∧ (supp i ∩ S).Nonempty), w i
+    IsStarProjection Q → ((1 - Q) * B * (1 - Q) - (η : ℂ) • (1 - Q)).PosSemidef →
+    0 ≤ v → d + v < η → (∀ S ∈ fam, cost S ≤ v) →
+      (1 - (d + v) / η) * (fam.card : ℝ) ≤ (Q.rank : ℝ)
+
+/-- Eigenvalue bounds from orthonormal trials: let `H = U diag(λ) Uᴴ` with `U` unitary and
+`λ` nondecreasing, and `E₀` its least eigenvalue. If `d` orthonormal vectors each have
+energy at most `E₀ + ε`, then `∑_{j < d} (λ_j - E₀) ≤ d ε`, `λ_j ≤ E₀ + d ε / (d - j)`
+for each `j < d` (0-indexed), and `λ_{⌊(d-1)/2⌋} ≤ E₀ + 2 ε` when `d > 0`. The source's
+form of `H` as a weighted sum of terms `0 ≤ A_a ≤ 1` is not assumed: the claim is that the
+trial energies alone suffice. -/
+def S125 : Prop :=
+  ∀ (N d : ℕ) (U : Matrix (Fin N) (Fin N) ℂ) (lam : Fin N → ℝ) (E₀ ε : ℝ)
+    (v : Fin d → Fin N → ℂ),
+    U ∈ Matrix.unitaryGroup (Fin N) ℂ → Monotone lam → (∀ i, E₀ ≤ lam i) → (∃ i, lam i = E₀) →
+    (∀ a b, star (v a) ⬝ᵥ v b = if a = b then 1 else 0) →
+    let H : Matrix (Fin N) (Fin N) ℂ := U * Matrix.diagonal (fun i => (lam i : ℂ)) * Uᴴ
+    (∀ a, energyOn H (v a) ≤ E₀ + ε) →
+      (∑ i ∈ Finset.univ.filter (fun i : Fin N => i.val < d), (lam i - E₀) ≤ d * ε) ∧
+      (∀ j : Fin N, j.val < d → lam j ≤ E₀ + d * ε / ((d - j.val : ℕ) : ℝ)) ∧
+      (∀ j : Fin N, 0 < d → j.val = (d - 1) / 2 → lam j ≤ E₀ + 2 * ε)
+
+/-- A fixed square binary matrix cannot strictly amplify Hamming weight on every nonzero
+input: either it permutes coordinates (`C x = x ∘ σ` for all `x`), or some nonzero input
+strictly loses weight. Dividing every weight by the length `n` changes no comparison. -/
+def S126 : Prop :=
+  ∀ (n : ℕ) (C : Matrix (Fin n) (Fin n) (ZMod 2)),
+    (∃ σ : Equiv.Perm (Fin n), ∀ x : Fin n → ZMod 2, C *ᵥ x = x ∘ σ) ∨
+      ∃ x : Fin n → ZMod 2, x ≠ 0 ∧ hammingNorm (C *ᵥ x) < hammingNorm x
+
+/-- Two reflections on three qubits: with `K` the three-qubit Hadamard
+(`K x y = (-1)^{x·y} / √8`) and `D = 1 - 2 |000⟩⟨000|`, the operator
+`V = (K D K D)²` has `⟨000| V |000⟩ = 1/8`, so `|000⟩` is accepted again with probability
+`1/64`; and `V` has infinite order: no positive power of `V` is the identity. -/
+def S127 : Prop :=
+  let K : Op 3 := Matrix.of fun x y =>
+    (-1 : ℂ) ^ (∑ i, (x i).val * (y i).val) / ((Real.sqrt 8 : ℝ) : ℂ)
+  let D : Op 3 := 1 - (2 : ℂ) • Matrix.of fun x y => if x = 0 ∧ y = 0 then (1 : ℂ) else 0
+  let V : Op 3 := (K * D * K * D) ^ 2
+  V 0 0 = 1 / 8 ∧ ∀ m : ℕ, 0 < m → V ^ m ≠ 1
+
+/-- The square-root difference ratio at the midpoint threshold: for `0 ≤ a < b ≤ 1` and
+`a' = (a + b)/2`, `(√b - √a') / (√b - √a) = (√b + √a) / (2 (√b + √a'))`, and the ratio is
+at least `1 - 1/√2` (hence at least `1/4`). That `a = 0` attains `1 - 1/√2` is not
+stated. -/
+def S128 : Prop :=
+  ∀ a b : ℝ, 0 ≤ a → a < b → b ≤ 1 →
+    let a' : ℝ := (a + b) / 2
+    let ratio : ℝ := (Real.sqrt b - Real.sqrt a') / (Real.sqrt b - Real.sqrt a)
+    ratio = (Real.sqrt b + Real.sqrt a) / (2 * (Real.sqrt b + Real.sqrt a')) ∧
+      1 - 1 / Real.sqrt 2 ≤ ratio
 
 end QPCP.Statement

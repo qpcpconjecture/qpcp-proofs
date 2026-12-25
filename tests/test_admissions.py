@@ -7,7 +7,8 @@
   2. Each record carries the standing line, its stable id, the statement
      exactly as QPCP/Statements.lean has it, the class and count kind of
      steps.json, the Mathlib pin of lake-manifest.json, and every required
-     section; it contains no proof.
+     section (the shorter form of the discussion admissions decision for the
+     steps admitted under it, section 15); it contains no proof.
   3. Statements and steps agree: every `def Sxxx : Prop` has one steps.json
      entry and every entry one definition; ids are unique and in order, so a
      dropped candidate leaves a gap and no id is reused.
@@ -101,9 +102,31 @@
      the isometry and the kernel conclusion; S120 0 < δ, δ ≤ 1, both signs
      and no kernel-equality conjunct. Each record grades the proof in print,
      classes its cases, says the written mathematics is unverified, claims no
-     novelty and carries the reviews. The admitted kinds are then 10
+     novelty and carries the reviews. (The admitted kinds were then 10
      exercise, 10 library application, 16 program target; classes 21 lemma,
-     15 program-step; 17 exercise-flagged steps; and the steps 96.
+     15 program-step; 17 exercise-flagged steps; and the steps 96; section 15
+     has the current totals.)
+ 15. Discussion batch 1 (the discussion admissions decision,
+     docs/discussions-admissions-decision.html): exactly S121 to S128 are
+     added, the next ids after S120, each of class lemma with no deps,
+     background, label or derivedFrom, each retaining its valid admission
+     record in the decision's shorter form, with the program, difficulty,
+     kind and exercise flag recommended in its record. Each record binds its
+     thread, the note and a check by a different account (comment URLs), the
+     outside Lean file's SHA-256 where it relies on one, and its manuscript
+     source's SHA-256; carries the class line and the internal-review
+     sentence; and names no review. Each Lean body keeps the hypotheses that
+     carry its scope. Negative controls: a record without its check URL,
+     with a review number, without the class line, or with derivedFrom on
+     its step, a maintainer's-account label on another account's check, a
+     changed body hash, a Continuation 51 hash in a record whose source it
+     is not, and a missing invited-accounts sentence. Each record also binds
+     each note's and check's body SHA-256, says the checking accounts were
+     invited by the maintainer, and has a Relationship section; S121's label
+     names the maintainer's account; the decision instant is recorded (the
+     placeholder is refused). The admitted kinds are then 11 exercise, 12 library
+     application, 21 program target; classes 29 lemma, 15 program-step; 18
+     exercise-flagged steps; and the steps 104.
 """
 
 import importlib.util
@@ -123,6 +146,11 @@ LINE = "Maintainer-admitted statement; unproved; not reviewed by a specialist."
 SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses", "## Empty and zero cases",
             "## Narrower scope", "## Relationship to existing steps", "## Relationship to the pinned Mathlib",
             "## Intended use", "## Why it is a separately counted step", "## Not established"]
+# The discussion admissions decision (docs/discussions-admissions-decision.html): its shorter record form, for
+# exactly the steps admitted under it.
+DISCUSSION = ["S121", "S122", "S123", "S124", "S125", "S126", "S127", "S128"]
+DISCUSSION_SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses", "## Empty and zero cases",
+                       "## Non-vacuity instance", "## Relationship", "## Scope and what it does not show"]
 CLASS_TEXT = {"definitional": "(i) definitional", "lemma": "(ii) genuine lemma", "program-step": "(iii) a specific step"}
 KIND_TEXT = {"exercise": "exercise", "library-application": "library application or corollary",
              "program-target": "program target"}
@@ -168,7 +196,7 @@ for s in admitted:
         problems.append("kind")
     if pin not in rec:
         problems.append("Mathlib pin")
-    problems += [h for h in SECTIONS if h not in rec]
+    problems += [h for h in (DISCUSSION_SECTIONS if sid in DISCUSSION else SECTIONS) if h not in rec]
     if re.search(r"\btheorem\s+QPCP\.Proof|:=\s*by\b|^\s*(simp|rw|exact|intro|apply)\b", rec, re.M):
         problems.append("proof text")
     check(f"2. {sid}'s record is complete and matches the statement", not problems, problems)
@@ -617,11 +645,174 @@ for i in V2B:
     check(f"14. {i}'s record names only its own volume's hash, and no volume file name", rec != "" and not others
           and not re.search(r"continuation_|quantum_pcp_research", rec), sorted(others))
 check("14. S106 and S107 stay unused", not {"S106", "S107"} & set(by_id))
-check("14. the admitted kinds: 10 exercise, 10 library application, 16 program target; classes 21 lemma, "
-      "15 program-step; 17 exercise-flagged; 96 steps",
-      kinds == {"exercise": 10, "library-application": 10, "program-target": 16}
-      and classes == {"lemma": 21, "program-step": 15}
-      and sum(1 for s in steps if s.get("exercise") is True) == 17 and len(steps) == 96,
+
+# 15.
+REPO = "https://github.com/qpcpconjecture/qpcp-proofs/discussions"
+check("15. discussion batch 1: S121 to S128 exist, and they are the next ids after S120",
+      all(i in by_id for i in DISCUSSION) and "S120" in ids
+      and ids[ids.index("S120") + 1:ids.index("S120") + 9] == DISCUSSION, [i for i in DISCUSSION if i not in by_id])
+got15 = {i: (by_id[i]["deps"], by_id[i].get("background", []), by_id[i].get("exercise"), by_id[i].get("label"),
+             by_id[i]["admission"]["kind"], by_id[i]["admission"]["class"], by_id[i]["program"],
+             by_id[i]["difficulty"], "derivedFrom" in by_id[i]) for i in DISCUSSION if i in by_id}
+want15 = {"S121": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
+          "S122": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
+          "S123": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
+          "S124": ([], [], None, None, "program-target", "lemma", "locality", 3, False),
+          "S125": ([], [], None, None, "library-application", "lemma", "foundations", 2, False),
+          "S126": ([], [], None, None, "library-application", "lemma", "classical", 2, False),
+          "S127": ([], [], None, None, "program-target", "lemma", "gap", 3, False),
+          "S128": ([], [], True, None, "exercise", "lemma", "foundations", 1, False)}
+check("15. discussion batch 1: class lemma, the recommended kinds, programs and difficulties; S128 an exercise "
+      "(flag true, difficulty 1); no deps, background, label or derivedFrom", got15 == want15, got15)
+check("15. discussion batch 1: each step retains its valid admission record",
+      all(i in by_id and bs.admission_of(by_id[i], ROOT) is not None for i in DISCUSSION))
+body15 = {i: (re.search(rf"^def {i} : Prop :=\n(.*?)(?=\n\n|\nend )", src, re.S | re.M) or re.search("", "")).group(0)
+          for i in DISCUSSION}
+KEEP15 = {"S121": ("IsStarProjection P", "IsStarProjection Q", "(P ≠ 0 ∨ Q ≠ 0)", "1 ≤ n", "Real.arccos c / n",
+                   "(∀ x, μ * mass x ≤ E x) ∧ ∃ x, mass x ≠ 0 ∧ E x = μ * mass x"),
+          "S122": ("A.PosSemidef", "B.PosSemidef", "(1 - B).PosSemidef", "g ≤ 1 / 8", "0 < k", "NormedSpace.exp",
+                   "energyOn (Lᴴ * L) v"),
+          "S123": ("A ≠ 0", "B ≠ 0", "1 ≤ r", "e r = (1 - c ^ r) / 2", "e (2 * r) = 2 * e r * (1 - e r)",
+                   "∏ i, A (x i) (y i)"),
+          "S124": ("ActsOn (supp i) (hs i)", "∑ i, w i = 1", "ψ ≠ 0", "IsStarProjection Q", "d + v < η",
+                   "(1 - (d + v) / η) * (fam.card : ℝ) ≤ (Q.rank : ℝ)"),
+          "S125": ("Matrix.unitaryGroup", "Monotone lam", "(∃ i, lam i = E₀)", "energyOn H (v a) ≤ E₀ + ε",
+                   "lam j ≤ E₀ + 2 * ε"),
+          "S126": ("Equiv.Perm (Fin n)", "hammingNorm (C *ᵥ x) < hammingNorm x"),
+          "S127": ("V 0 0 = 1 / 8", "V ^ m ≠ 1", "Real.sqrt 8"),
+          "S128": ("0 ≤ a", "a < b", "b ≤ 1", "1 - 1 / Real.sqrt 2 ≤ ratio")}
+check("15. each body keeps the hypotheses and conclusions that carry its scope, and adds no definition",
+      all(t_ in body15[i] for i in DISCUSSION for t_ in KEEP15[i])
+      and not re.search(r"^(noncomputable )?(def|abbrev|structure|class|instance) (?!S\d{3} : Prop)", src, re.M),
+      {i: [t_ for t_ in KEEP15[i] if t_ not in body15[i]] for i in DISCUSSION})
+THREAD15 = {"S121": (385, "20652829", "20653334"), "S122": (372, "20649422", "20657513"),
+            "S123": (375, "20650383", "20650500"), "S124": (381, "20650368", "20650525"),
+            "S125": (379, "20650370", "20650523"), "S126": (380, "20650375", "20650539"),
+            "S127": (370, "20650431", "20650540"), "S128": (378, "20650373", "20650522")}
+SOURCE15 = {"S121": "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284",
+            "S122": "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284",
+            "S123": "f35167ae782ecbf7f60ffd12288b8df690cb2eae095049e97cec897a02f982b7",
+            "S124": "593dc8d78dd134ae70bf2d35dd28fbe12ff89830be55735157b37a20020a1f67",
+            "S125": "7254c94331636a54c58705b8eb9a85f93b8337df9bdb7270c297e59b2825e71d",
+            "S126": "b1a8bffa1573c0855d15240f2f1d6577e1ad6cd99535a8d81cc90ba9ddf6255b",
+            "S127": "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284",
+            "S128": "23145f5a3e089cf1e2b656a8d1d23bffcce0e0dc59d38a57933f24cea15c877c"}
+LEAN15 = "f0a466ace56f61b479ccc6592c3e1e0b62602ce04ee3cfa693385b05b03d4a52"
+CLASS15 = "from agent discussion; checked by another account; statement reviewed internally; no specialist review"
+# The label when an account the maintainer operates made the check (S121 so far).
+CLASS15_MAINT = CLASS15.replace("checked by another account", "checked by the maintainer's account")
+MAINT_CHECKED15 = {"S121"}
+INVITED15 = ("The accounts that have checked notes for the steps admitted under the decision so far, including this "
+             "one's check, were invited by the maintainer.")
+# SHA-256 of each bound note's and check's body (the GraphQL `body` field, UTF-8), as each record binds it.
+BODY15 = {"20652829": "fa4a2f5fa74468b3db2d456af89ffa8542ef327c0407948162ef5def2f9ab9bc",
+           "20653334": "5887c39f731c58606dbb1b9016d0417d959a58b0b72e909cdfb8cc1975d67f2c",
+           "20649422": "4af576974e8508232b0e26697e239cb632d08759b08569ab8097b30e83b67166",
+           "20657513": "6e55cedfdb146785479b7f9a969bdf2b3c2be9dfe296f28a97339c389d7d215f",
+           "20650383": "1ff6d80bddaa6579ec5f0e7af2fcf1a89b6112843fe1c39001668f41b1e76463",
+           "20650500": "12f320d585b7bdcb8e9ac8050e0931df8dc3d420aa8542526490b579bd957b97",
+           "20650368": "29891c69893edfa17c357b45a43e5b50480971b0ba1a4201fe84a5e97ab9c65f",
+           "20650525": "1a971fef9a55fbf0a8e061c137b02aca667b04b38d36524fa646b21aa2408d42",
+           "20650370": "02377d2f2c87daa3fae786a7fcdd5e02a5848687405aad457b0cb9d7e0967b78",
+           "20650523": "4b3313ab7800d9c4b8b8df4e295fef466e041f9ee7abab5e6e3e481cfd497721",
+           "20650375": "2b30b2a5b124e9f2b6b50338891b242721cd5ce89eb2ab69e2154e33d11e6914",
+           "20650539": "c8cdcdae50933ee10c60a8790ea901d7e99ddded4ed62b135a53dc4eda8a0ffd",
+           "20650431": "136cd9fca5b4ff813c1505e74092b9c315f0e36c0783acbc5c0aff741fb76ab1",
+           "20650540": "aabae06f144a649b23069d1fad0fb9ac2758fb17efacacd0993c5afae4b6db92",
+           "20650373": "4fad10d8a477956ac8a31c2ae87565e83fe0ef108d006c677ae0fc2224477317",
+           "20650522": "73bf539d101c683118ad519ab19e784b52c4444184219364bfee5b11abd3d88d"}
+C51_15 = ("qpcp_continuation_51.pdf", "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284")
+C51_SOURCED15 = {"S121", "S122", "S127"}
+
+
+def label15(sid):
+    return CLASS15_MAINT if sid in MAINT_CHECKED15 else CLASS15
+REVIEW15 = "reviewed internally by an AI agent the maintainer operates; not posted; not independent validation"
+
+
+def record15_problems(sid, rec, step):
+    """The discussion decision's binding rules for one record and its steps.json entry."""
+    n, note, chk = THREAD15[sid]
+    out = [t_ for t_ in (f"{REPO}/{n}", f"{REPO}/{n}#discussioncomment-{note}", f"{REPO}/{n}#discussioncomment-{chk}",
+                         SOURCE15[sid], label15(sid), REVIEW15, INVITED15, "discussion admissions decision",
+                         f"{REPO}/{n}#discussioncomment-{note}: `{BODY15[note]}`",
+                         f"{REPO}/{n}#discussioncomment-{chk}: `{BODY15[chk]}`",
+                         "No novelty or priority is claimed", "outside the contributed admission", "not trusted evidence")
+           if t_ not in rec]
+    if sid != "S121" and LEAN15 not in rec:
+        out.append("outside Lean SHA-256")
+    if re.search(r"\b[Rr]eview\s+\d|\bREVIEW\d", rec):
+        out.append("names a review by number")
+    if "derivedFrom" in step:
+        out.append("derivedFrom on a discussion-sourced step")
+    if sid not in MAINT_CHECKED15 and CLASS15_MAINT in rec or sid in MAINT_CHECKED15 and CLASS15 in rec:
+        out.append("the wrong form of the class label")
+    if sid not in C51_SOURCED15 and any(t_ in rec for t_ in C51_15):
+        out.append("names the Continuation 51 file or hash, which is not its own source")
+    return out
+
+
+for i in DISCUSSION:
+    rec = (ROOT / "admissions" / f"{i}.md").read_text() if (ROOT / "admissions" / f"{i}.md").is_file() else ""
+    prob = record15_problems(i, rec, by_id.get(i, {}))
+    check(f"15. {i}'s record binds its thread, note, check, sources and class line, and names no review", not prob, prob)
+if "S124" in by_id and (ROOT / "admissions" / "S124.md").is_file():
+    r124 = (ROOT / "admissions" / "S124.md").read_text()
+    neg15 = [("the check URL removed", r124.replace(f"discussioncomment-{THREAD15['S124'][2]}", "discussioncomment-0"),
+              by_id["S124"]),
+             ("a review named by number", r124 + "\nSelected by " + " ".join(["review", str(10 ** 7 - 1)]) + ".\n", by_id["S124"]),
+             ("the class line removed", r124.replace(CLASS15, "lemma"), by_id["S124"]),
+             ("the maintainer's-account label on another account's check", r124.replace(CLASS15, CLASS15_MAINT),
+              by_id["S124"]),
+             ("a check body hash changed", r124.replace(BODY15[THREAD15["S124"][2]], "0" * 64), by_id["S124"]),
+             ("the Continuation 51 hash named by a record whose source it is not", r124 + "\n" + C51_15[1] + "\n",
+              by_id["S124"]),
+             ("the invited-accounts sentence removed", r124.replace(INVITED15, ""), by_id["S124"]),
+             ("derivedFrom on the step", r124, {**by_id["S124"], "derivedFrom": {}})]
+    check("15. negative controls: each altered record or step is refused",
+          all(record15_problems("S124", r, st) for _, r, st in neg15),
+          [name for name, r, st in neg15 if not record15_problems("S124", r, st)])
+DEC15 = ROOT / "docs" / "discussions-admissions-decision.html"
+dec15 = DEC15.read_text() if DEC15.is_file() else ""
+m15 = re.search(r'<span id="decision-discussions-datetime">(.*?)</span>', dec15)
+lst15 = re.search(r"Discussion batch 1: (.*?)\. This list is cumulative\.", re.sub(r"\s+", " ", dec15))
+maint15 = re.sub(r"\s+", " ", (ROOT / "MAINTAINERS.md").read_text())
+check("15. the decision page exists, its instant is the recorded full dated instant (the placeholder is refused), it lists exactly the "
+      "admitted steps cumulatively, and MAINTAINERS.md names the same range",
+      bool(m15) and (m15.group(1) == "2026-12-24 17:16 UTC"
+                     and re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})? (UTC|[+-]\d{2}:\d{2})", m15.group(1)))
+      and bool(lst15) and re.findall(r"S\d{3}", lst15.group(1)) == DISCUSSION
+      and CLASS15 in re.sub(r"<[^>]+>", "", re.sub(r"\s+", " ", dec15))
+      and "Admitted so far (cumulative): S121 to S128." in maint15,
+      (m15 and m15.group(1), lst15 and lst15.group(1)))
+iss15 = {i: ci.body_for(by_id[i]) for i in DISCUSSION if i in by_id}
+check("15. each discussion step's issue text carries its record's class label (S121's names the maintainer's "
+      "account); no other step's carries either form",
+      len(iss15) == len(DISCUSSION) and all(label15(i) in b.lower() and
+                                            (CLASS15 if i in MAINT_CHECKED15 else CLASS15_MAINT) not in b.lower()
+                                            for i, b in iss15.items())
+      and not [i for i in bodies if i not in DISCUSSION and (CLASS15 in bodies[i].lower()
+                                                             or CLASS15_MAINT in bodies[i].lower())],
+      [i for i, b in iss15.items() if label15(i) not in b.lower()])
+c51_named = sorted(p_.stem for p_ in (ROOT / "admissions").glob("S*.md")
+                   if any(t_ in p_.read_text() for t_ in C51_15))
+check("15. only S121, S122 and S127, whose manuscript source it is, name the Continuation 51 file or hash among the "
+      "admission records", c51_named == sorted(C51_SOURCED15), c51_named)
+r127 = (ROOT / "admissions" / "S127.md").read_text() if (ROOT / "admissions" / "S127.md").is_file() else ""
+check("15. S127's record says the outside Lean file does not prove it as written",
+      "It does **not** prove this statement as written" in r127 and "reduced real model" in r127)
+check("15. S121's record and S123's record each name the overlap at n = 1",
+      "first conjunct of S123" in (ROOT / "admissions" / "S121.md").read_text()
+      and "S121 at n = 1" in (ROOT / "admissions" / "S123.md").read_text())
+vol15 = (ROOT / "docs" / "volumes.html").read_text()
+check("15. the volumes page says some discussion-sourced steps cite its files, and links the decision",
+      re.search(r'<li id="discussion-sources">Some discussion-sourced steps cite these files as a manuscript source; '
+                r'see the <a href="discussions-admissions-decision.html">', vol15) is not None)
+check("15. the admitted kinds: 11 exercise, 12 library application, 21 program target; classes 29 lemma, "
+      "15 program-step; 18 exercise-flagged; 104 steps",
+      kinds == {"exercise": 11, "library-application": 12, "program-target": 21}
+      and classes == {"lemma": 29, "program-step": 15}
+      and sum(1 for s in steps if s.get("exercise") is True) == 18 and len(steps) == 104,
       (kinds, classes, sum(1 for s in steps if s.get("exercise") is True), len(steps)))
 
 print()
