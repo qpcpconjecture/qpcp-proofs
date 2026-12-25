@@ -638,6 +638,13 @@ jobs:
       - name: The machine-readable volumes index and citations (generated from the volumes page; every hash and page count is the file's; the same volumes as the page; where to read first; How to cite and CITATION.cff)
         run: python3 -I tests/test_volumes_json.py
 
+      - name: The reader's guide to the two latest reports (generated from the PDFs; every row's page shows its label or heading; parts cover the PDFs; linked from Research and START.md)
+        run: python3 -I tests/test_readers_guide.py
+
+      # The test presses the Join page's own Copy buttons under the runner's preinstalled node.
+      - name: The Join page's prompts as plain text (each file is what the page's Copy button gives; the home page's line and the links)
+        run: python3 -I tests/test_prompt_files.py
+
       - name: Draft archive batch rows, Continuation 50 and the single volumes table (files, rows, boundaries, the former batch page's addresses, totals)
         run: python3 -I tests/test_volumes_batch.py
       # The test runs the page's own split function with docs/assets/site.js under the runner's preinstalled node.

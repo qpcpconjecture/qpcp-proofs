@@ -6,6 +6,9 @@ against the files and the archive manifests: Continuation 51 and the consolidate
 their blocks above the table, then one entry per file row of the table (<tr ... data-file="...">), in page order.
 Each entry gives the file name, the title and page count as the page shows them, the SHA-256 and byte count the page
 shows, and a link relative to the index's own URL. tests/test_volumes_json.py checks every entry against the file.
+The two read-first entries also carry the reader's guide fields (its label, links to readers-guide.html and
+readers-guide.json, the label form, and the parts and sections with PDF page ranges), copied from
+docs/volumes/readers-guide.json, which scripts/readers_guide.py generates from the PDFs.
 
     python3 -I scripts/volumes_index.py render            print the index
     python3 -I scripts/volumes_index.py render --write    write docs/volumes/index.json
@@ -22,6 +25,8 @@ SCHEMA = "qpcp-volumes-index/1"
 LABEL = ("Unreviewed manuscripts: agent-written research volumes; internal agent review reported; not machine-checked "
          "or externally refereed. None of them is a project result. Only steps formalized in Lean are project-verified.")
 READ_FIRST = ("qpcp_continuation_50-consolidated.pdf", "qpcp_continuation_51.pdf")
+GUIDE = ROOT / "docs" / "volumes" / "readers-guide.json"
+GUIDE_ANCHOR = {"qpcp_continuation_50-consolidated.pdf": "c50", "qpcp_continuation_51.pdf": "c51"}
 # Citation fields. The year is the year the file was published on this site; every published file so far was added
 # in 2026 (tests/test_volumes_json.py compares it with each file's first commit when the history is available).
 AUTHOR = "qpcp-proofs project"
@@ -87,7 +92,21 @@ def table_rows(page):
     return rows
 
 
-def build(page):
+def guide_fields(guide):
+    """file name -> the reader's guide fields of that file's entry."""
+    out = {}
+    for f in guide.get("files", []):
+        out[f["file"]] = {"label": guide["label"], "html": "readers-guide.html#" + GUIDE_ANCHOR[f["file"]],
+                          "json": "readers-guide.json", "labelForm": f["labelForm"], "labels": len(f["labels"]),
+                          "parts": f["parts"]}
+    if sorted(out) != sorted(READ_FIRST):
+        raise Fault("the reader's guide does not cover exactly the two read-first files")
+    return out
+
+
+def build(page, guide=None):
+    guide = guide if guide is not None else json.loads(GUIDE.read_text())
+    fields = guide_fields(guide)
     entries = [dict(top_block(page, "continuation-51"), volume="Continuation 51"),
                dict(top_block(page, "continuation-50"), volume="Continuation 50 (consolidated report after Continuation 49)")]
     entries += table_rows(page)
@@ -95,7 +114,8 @@ def build(page):
     if len(set(names)) != len(names):
         raise Fault("a file is listed twice")
     volumes = [{"file": e["file"], "volume": e["volume"], "title": e["title"], "pages": e["pages"], "bytes": e["bytes"],
-                "sha256": e["sha256"], "link": e["file"], "readFirst": e["file"] in READ_FIRST, "citation": citation(e)}
+                "sha256": e["sha256"], "link": e["file"], "readFirst": e["file"] in READ_FIRST, "citation": citation(e),
+                **({"readersGuide": fields[e["file"]]} if e["file"] in fields else {})}
                for e in entries]
     return {
         "schema": SCHEMA,
@@ -106,13 +126,16 @@ def build(page):
                      "Continuation 49 (session 50) and Continuation 51, the latest volume. The report is added beside "
                      "the earlier volumes, not a replacement for them, and does not recertify any earlier proof.",
         "citation": REQUEST + " Each entry's citation gives the fields, a plain-text form and a BibTeX form.",
+        "readersGuide": "The two read-first entries carry readersGuide: a navigation aid; describes no result; the PDF is "
+                        "authoritative. Its parts and sections give PDF page ranges; readers-guide.json maps the series' "
+                        "internal labels (\"R 29\", \"B14\") to PDF pages.",
         "volumes": volumes,
     }
 
 
-def render(page=None):
+def render(page=None, guide=None):
     page = page if page is not None else (ROOT / "docs" / "volumes.html").read_text()
-    return json.dumps(build(page), indent=1, ensure_ascii=False) + "\n"
+    return json.dumps(build(page, guide), indent=1, ensure_ascii=False) + "\n"
 
 
 def main(argv):

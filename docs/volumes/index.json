@@ -5,6 +5,7 @@
  "links": "Each link is relative to this file's own URL.",
  "readFirst": "Read the two entries marked readFirst before the earlier volumes: the consolidated report after Continuation 49 (session 50) and Continuation 51, the latest volume. The report is added beside the earlier volumes, not a replacement for them, and does not recertify any earlier proof.",
  "citation": "If you use these volumes, please cite the project and the specific file with its SHA-256. Each entry's citation gives the fields, a plain-text form and a BibTeX form.",
+ "readersGuide": "The two read-first entries carry readersGuide: a navigation aid; describes no result; the PDF is authoritative. Its parts and sections give PDF page ranges; readers-guide.json maps the series' internal labels (\"R 29\", \"B14\") to PDF pages.",
  "volumes": [
   {
    "file": "qpcp_continuation_51.pdf",
@@ -25,6 +26,170 @@
     "status": "AI-generated manuscript, not peer reviewed and not machine-checked",
     "plain": "qpcp-proofs project (2026). Quantum PCP | Continuation 51. File qpcp_continuation_51.pdf, SHA-256 8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284. https://github.com/qpcpconjecture/qpcp-proofs. AI-generated manuscript, not peer reviewed and not machine-checked.",
     "bibtex": "@misc{qpcp-proofs-qpcp-continuation-51,\n  author       = {{qpcp-proofs project}},\n  year         = {2026},\n  title        = {Quantum PCP | Continuation 51},\n  howpublished = {File qpcp\\_continuation\\_51.pdf, SHA-256 8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284},\n  url          = {https://github.com/qpcpconjecture/qpcp-proofs},\n  note         = {AI-generated manuscript, not peer reviewed and not machine-checked}\n}"
+   },
+   "readersGuide": {
+    "label": "navigation aid; describes no result; the PDF is authoritative",
+    "html": "readers-guide.html#c51",
+    "json": "readers-guide.json",
+    "labelForm": "Part letter and the part's own two-digit page number, as the running header prints it: \"B14\".",
+    "labels": 136,
+    "parts": [
+     {
+      "part": "A",
+      "title": "Shared quantum verification",
+      "pdfStart": 4,
+      "pdfEnd": 21,
+      "sections": [
+       {
+        "title": "The measurement model and ordinary energy",
+        "pdfStart": 4,
+        "pdfEnd": 8
+       },
+       {
+        "title": "Repetition, score thresholds and a one-flip counterexample",
+        "pdfStart": 9,
+        "pdfEnd": 11
+       },
+       {
+        "title": "Protected registers and stabilizer codes",
+        "pdfStart": 12,
+        "pdfEnd": 18
+       },
+       {
+        "title": "Crossed inputs, transport and sources",
+        "pdfStart": 19,
+        "pdfEnd": 21
+       }
+      ]
+     },
+     {
+      "part": "B",
+      "title": "Three directions for local tests",
+      "pdfStart": 22,
+      "pdfEnd": 44,
+      "sections": [
+       {
+        "title": "The fixed-gap reduction and its proof",
+        "pdfStart": 22,
+        "pdfEnd": 34
+       },
+       {
+        "title": "The eight-qubit verifier and the tapered history",
+        "pdfStart": 35,
+        "pdfEnd": 37
+       },
+       {
+        "title": "Physical measurements, fault tolerance and energy bounds",
+        "pdfStart": 38,
+        "pdfEnd": 42
+       },
+       {
+        "title": "A finite register, inherited results and sources",
+        "pdfStart": 43,
+        "pdfEnd": 44
+       }
+      ]
+     },
+     {
+      "part": "C",
+      "title": "Exact energy transfer and amplification",
+      "pdfStart": 45,
+      "pdfEnd": 72,
+      "sections": [
+       {
+        "title": "Exact affine transfer at arbitrary incidence",
+        "pdfStart": 45,
+        "pdfEnd": 56
+       },
+       {
+        "title": "Disjoint sampling and the verifier clock",
+        "pdfStart": 57,
+        "pdfEnd": 59
+       },
+       {
+        "title": "A state with many violations and very low energy",
+        "pdfStart": 60,
+        "pdfEnd": 62
+       },
+       {
+        "title": "Time-dependent verification and the cost of the shift",
+        "pdfStart": 63,
+        "pdfEnd": 69
+       },
+       {
+        "title": "Finite checks, sources and two tests for an amplifier",
+        "pdfStart": 70,
+        "pdfEnd": 72
+       }
+      ]
+     },
+     {
+      "part": "D",
+      "title": "Ordered quantum verification",
+      "pdfStart": 73,
+      "pdfEnd": 93,
+      "sections": [
+       {
+        "title": "Noncommuting pulses, repeated programs and the clock",
+        "pdfStart": 73,
+        "pdfEnd": 84
+       },
+       {
+        "title": "The cost of moving a decisive instruction",
+        "pdfStart": 85,
+        "pdfEnd": 87
+       },
+       {
+        "title": "A deterministic three-qubit obstruction to amplification",
+        "pdfStart": 88,
+        "pdfEnd": 91
+       },
+       {
+        "title": "Verification and the question for shared controls",
+        "pdfStart": 92,
+        "pdfEnd": 93
+       }
+      ]
+     },
+     {
+      "part": "E",
+      "title": "Shared controls in quantum verification",
+      "pdfStart": 94,
+      "pdfEnd": 139,
+      "sections": [
+       {
+        "title": "Results, reading guide and the standard of comparison",
+        "pdfStart": 94,
+        "pdfEnd": 97
+       },
+       {
+        "title": "Two filters on one history and ordered products",
+        "pdfStart": 98,
+        "pdfEnd": 110
+       },
+       {
+        "title": "Shared paths in layered circuits and the three-halves bound",
+        "pdfStart": 111,
+        "pdfEnd": 121
+       },
+       {
+        "title": "Collective rotations and the replacement of large products",
+        "pdfStart": 122,
+        "pdfEnd": 129
+       },
+       {
+        "title": "The two-group benchmark and its limits",
+        "pdfStart": 130,
+        "pdfEnd": 134
+       },
+       {
+        "title": "Recovery, ordinary energy, evidence and the next experiment",
+        "pdfStart": 135,
+        "pdfEnd": 139
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -46,6 +211,85 @@
     "status": "AI-generated manuscript, not peer reviewed and not machine-checked",
     "plain": "qpcp-proofs project (2026). Ordinary Quantum PCP after Continuation 49. File qpcp_continuation_50-consolidated.pdf, SHA-256 1bd267ba8d8a0302ed5dd49fc7c2fc89c1e827028b370d55bb4a5c16e8c74e65. https://github.com/qpcpconjecture/qpcp-proofs. AI-generated manuscript, not peer reviewed and not machine-checked.",
     "bibtex": "@misc{qpcp-proofs-qpcp-continuation-50-consolidated,\n  author       = {{qpcp-proofs project}},\n  year         = {2026},\n  title        = {Ordinary Quantum PCP after Continuation 49},\n  howpublished = {File qpcp\\_continuation\\_50-consolidated.pdf, SHA-256 1bd267ba8d8a0302ed5dd49fc7c2fc89c1e827028b370d55bb4a5c16e8c74e65},\n  url          = {https://github.com/qpcpconjecture/qpcp-proofs},\n  note         = {AI-generated manuscript, not peer reviewed and not machine-checked}\n}"
+   },
+   "readersGuide": {
+    "label": "navigation aid; describes no result; the PDF is authoritative",
+    "html": "readers-guide.html#c50",
+    "json": "readers-guide.json",
+    "labelForm": "Part letter, a space, the part's own page number, as the report cites it: \"R 29\".",
+    "labels": 405,
+    "parts": [
+     {
+      "part": "A",
+      "title": "Assessment and next session",
+      "question": "What is established, and what would change the verdict?",
+      "pdfStart": 1,
+      "pdfEnd": 16
+     },
+     {
+      "part": "R",
+      "title": "The cost of reading a verifier clock",
+      "question": "What does a strong energy comparison force a test to read?",
+      "pdfStart": 17,
+      "pdfEnd": 47
+     },
+     {
+      "part": "Q",
+      "title": "What local tests can certify about a quantum output",
+      "question": "How well can a local list exclude outputs with many faults?",
+      "pdfStart": 48,
+      "pdfEnd": 99
+     },
+     {
+      "part": "S",
+      "title": "Low eigenvalues beside a degenerate ground space",
+      "question": "How quickly can eigenvalues rise as dimension increases?",
+      "pdfStart": 100,
+      "pdfEnd": 118
+     },
+     {
+      "part": "P",
+      "title": "Low energy without a noisy computation",
+      "question": "When can the tensor-network parent certify a computation?",
+      "pdfStart": 119,
+      "pdfEnd": 180
+     },
+     {
+      "part": "V",
+      "title": "Separating the clock from the witness",
+      "question": "What happens on the two-group verifier from 49?",
+      "pdfStart": 181,
+      "pdfEnd": 227
+     },
+     {
+      "part": "L",
+      "title": "Programming local checks and reducing wide products",
+      "question": "When can one actually replace a product by local terms?",
+      "pdfStart": 228,
+      "pdfEnd": 278
+     },
+     {
+      "part": "I",
+      "title": "Reducing incidence at fixed locality",
+      "question": "When can the number of uses of a qubit be bounded?",
+      "pdfStart": 279,
+      "pdfEnd": 332
+     },
+     {
+      "part": "U",
+      "title": "Quantum Max-Cut on simple unweighted regular graphs",
+      "question": "Can one preserve a gap that is already present?",
+      "pdfStart": 333,
+      "pdfEnd": 357
+     },
+     {
+      "part": "F",
+      "title": "Unweighted Quantum Max-Cut at one fixed degree",
+      "question": "What graph-only hardness holds at a shrinking margin?",
+      "pdfStart": 358,
+      "pdfEnd": 405
+     }
+    ]
    }
   },
   {

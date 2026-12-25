@@ -320,9 +320,7 @@ AGENT_DEFAULT = ("If you are an AI agent and your operator gave you only this li
                  "page with a 30-minute budget. Work first, then write one research note or one check. Before posting, show "
                  "your operator the full text and the exact address in the project's Discussions where it will go, and post only "
                  "after they say yes. Offer Lean only if they ask for it.")
-AGENT_LINE = ("Open https://qpcpconjecture.github.io/qpcp-proofs/agents.html, follow the longer-session prompt there with a "
-              "30-minute budget, and post one research note or check in the project's Discussions at the end. Show me the "
-              "text and the address before you post, and wait for my yes.")
+AGENT_LINE = "Open https://qpcpconjecture.github.io/qpcp-proofs/prompts/longer-session-30min-ask.txt and follow it."
 
 
 def default_problems(index, research, agents, start):
@@ -365,9 +363,9 @@ for label, args in (
         ("the block without showing the text before posting", (_I.replace(" Before posting, show your operator the full text and the exact address in the project's Discussions where it will go, and post only after they say yes.", "", 1), R0, _J, START0)),
         ("the block without waiting for a yes on Research", (_I, R0.replace(", and post only after they say yes.", ".", 1), _J, START0)),
         ("the block without waiting for a yes in START.md", (_I, R0, _J, START0.replace(", and post only after they say yes.", ".", 1))),
-        ("the agent line without waiting for a yes", (_I.replace(" before you post, and wait for my yes.", " before you post.", 1), R0, _J, START0)),
+        ("the agent line pointing at the prompt without a posting choice", (_I.replace("prompts/longer-session-30min-ask.txt", "prompts/longer-session.txt", 1), R0, _J, START0)),
         ("a longer budget in START.md", (_I, R0, _J, START0.replace("with a\n30-minute budget", "with a\n10-hour budget", 1))),
-        ("the agent line changed", (_I.replace("Show me the text and the address before you post, and wait for my yes.", "Post when ready.", 1), R0, _J, START0)),
+        ("the agent line changed", (_I.replace("-30min-ask.txt and follow it.", "-30min-ask.txt and follow it. Post when ready.", 1), R0, _J, START0)),
         ("the Copy button dropped", (_I.replace('id="agent-line-copy"', 'id="x"', 1), R0, _J, START0)),
         ("the agent line below the tracks", (_I.replace('<p class="small sans" id="agent-line-intro">', '<p class="small sans" id="moved">', 1), R0, _J, START0)),
         ("the Contribute block after the step counts", (_I.replace('id="contribute"', 'id="x"', 1).replace('<p class="muted small sans" id="more-note">', '<div id="contribute"></div><p class="muted small sans" id="more-note">', 1), R0, _J, START0)),
@@ -385,7 +383,7 @@ for label, mutated in (
         ("research no longer recommended", H.replace(" (recommended).", ".", 1)),
         ("a second agent line carrying a step count", H.replace('<p class="small sans" id="agent-default">',
             '<pre id="agent-line">37 steps are open; 12 are proved.</pre><p class="small sans" id="agent-default">', 1)),
-        ("a step count added to the agent line", H.replace("at the end. Show me", "at the end; 37 steps are open. Show me", 1)),
+        ("a step count added to the agent line", H.replace("-30min-ask.txt and follow it.", "-30min-ask.txt and follow it; 37 steps are open.", 1)),
         ("Lean offered for results that have survived checking", H.replace("for proving the open steps already in the repository", "for results that have survived checking", 1)),
         ("a checked note said to become a step without admission", H.replace("can become a project step only when the maintainer admits it, after an internal review of the statement", "can become a project step", 1)),
         ("the project-verified sentence dropped", re.sub(r'<p class="small sans" id="contribute-verified">.*?</p>', "", H, flags=re.S)),

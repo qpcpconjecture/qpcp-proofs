@@ -1,0 +1,2973 @@
+{
+ "schema": "qpcp-readers-guide/1",
+ "label": "navigation aid; describes no result; the PDF is authoritative",
+ "source": "Generated from the two PDFs' own contents pages and running headers and footers, by text extraction, by scripts/readers_guide.py. Every row was checked against the page it names.",
+ "links": "Each link is relative to this file's own URL. Open a PDF at a page with #page=N.",
+ "ranges": "A range such as \"V 42-44\" or \"B14-B15\" runs from the first label's page to the last label's page.",
+ "files": [
+  {
+   "file": "qpcp_continuation_50-consolidated.pdf",
+   "title": "Ordinary Quantum PCP after Continuation 49 (the consolidated report after Continuation 49, session 50)",
+   "link": "qpcp_continuation_50-consolidated.pdf",
+   "sha256": "1bd267ba8d8a0302ed5dd49fc7c2fc89c1e827028b370d55bb4a5c16e8c74e65",
+   "pages": 405,
+   "parts": [
+    {
+     "part": "A",
+     "title": "Assessment and next session",
+     "question": "What is established, and what would change the verdict?",
+     "pdfStart": 1,
+     "pdfEnd": 16
+    },
+    {
+     "part": "R",
+     "title": "The cost of reading a verifier clock",
+     "question": "What does a strong energy comparison force a test to read?",
+     "pdfStart": 17,
+     "pdfEnd": 47
+    },
+    {
+     "part": "Q",
+     "title": "What local tests can certify about a quantum output",
+     "question": "How well can a local list exclude outputs with many faults?",
+     "pdfStart": 48,
+     "pdfEnd": 99
+    },
+    {
+     "part": "S",
+     "title": "Low eigenvalues beside a degenerate ground space",
+     "question": "How quickly can eigenvalues rise as dimension increases?",
+     "pdfStart": 100,
+     "pdfEnd": 118
+    },
+    {
+     "part": "P",
+     "title": "Low energy without a noisy computation",
+     "question": "When can the tensor-network parent certify a computation?",
+     "pdfStart": 119,
+     "pdfEnd": 180
+    },
+    {
+     "part": "V",
+     "title": "Separating the clock from the witness",
+     "question": "What happens on the two-group verifier from 49?",
+     "pdfStart": 181,
+     "pdfEnd": 227
+    },
+    {
+     "part": "L",
+     "title": "Programming local checks and reducing wide products",
+     "question": "When can one actually replace a product by local terms?",
+     "pdfStart": 228,
+     "pdfEnd": 278
+    },
+    {
+     "part": "I",
+     "title": "Reducing incidence at fixed locality",
+     "question": "When can the number of uses of a qubit be bounded?",
+     "pdfStart": 279,
+     "pdfEnd": 332
+    },
+    {
+     "part": "U",
+     "title": "Quantum Max-Cut on simple unweighted regular graphs",
+     "question": "Can one preserve a gap that is already present?",
+     "pdfStart": 333,
+     "pdfEnd": 357
+    },
+    {
+     "part": "F",
+     "title": "Unweighted Quantum Max-Cut at one fixed degree",
+     "question": "What graph-only hardness holds at a shrinking margin?",
+     "pdfStart": 358,
+     "pdfEnd": 405
+    }
+   ],
+   "labels": [
+    {
+     "label": "A 1",
+     "pdf": 1,
+     "heading": "RESEARCH ASSESSMENT / 19 DECEMBER 2026"
+    },
+    {
+     "label": "A 2",
+     "pdf": 2,
+     "heading": "02 / READING GUIDE"
+    },
+    {
+     "label": "A 3",
+     "pdf": 3,
+     "heading": "03 / THE DECISION PROBLEM"
+    },
+    {
+     "label": "A 4",
+     "pdf": 4,
+     "heading": "04 / STRONGEST GENERAL GUARANTEES"
+    },
+    {
+     "label": "A 5",
+     "pdf": 5,
+     "heading": "05 / CONTINUATION 49"
+    },
+    {
+     "label": "A 6",
+     "pdf": 6,
+     "heading": "06 / CONTINUATION 49 AND PART V"
+    },
+    {
+     "label": "A 7",
+     "pdf": 7,
+     "heading": "07 / THE CONTROL EXPERIMENTS"
+    },
+    {
+     "label": "A 8",
+     "pdf": 8,
+     "heading": "08 / THE ACTUAL TWO-GROUP BENCHMARK"
+    },
+    {
+     "label": "A 9",
+     "pdf": 9,
+     "heading": "09 / PART R"
+    },
+    {
+     "label": "A 10",
+     "pdf": 10,
+     "heading": "10 / PARTS V, R AND S"
+    },
+    {
+     "label": "A 11",
+     "pdf": 11,
+     "heading": "11 / PART Q"
+    },
+    {
+     "label": "A 12",
+     "pdf": 12,
+     "heading": "12 / PART P"
+    },
+    {
+     "label": "A 13",
+     "pdf": 13,
+     "heading": "13 / PARTS L, I, U AND F"
+    },
+    {
+     "label": "A 14",
+     "pdf": 14,
+     "heading": "14 / DECISION LEDGER"
+    },
+    {
+     "label": "A 15",
+     "pdf": 15,
+     "heading": "15 / NEXT SESSION"
+    },
+    {
+     "label": "A 16",
+     "pdf": 16,
+     "heading": "16 / EVIDENCE AND ATTRIBUTION"
+    },
+    {
+     "label": "R 1",
+     "pdf": 17,
+     "heading": "ORDINARY QUANTUM PCP / VERIFICATION COSTS"
+    },
+    {
+     "label": "R 2",
+     "pdf": 18,
+     "heading": "02 / RESULTS"
+    },
+    {
+     "label": "R 3",
+     "pdf": 19,
+     "heading": "03 / SCOPE"
+    },
+    {
+     "label": "R 4",
+     "pdf": 20,
+     "heading": "04 / BENCHMARK"
+    },
+    {
+     "label": "R 5",
+     "pdf": 21,
+     "heading": "05 / BENCHMARK"
+    },
+    {
+     "label": "R 6",
+     "pdf": 22,
+     "heading": "06 / COMPARISON"
+    },
+    {
+     "label": "R 7",
+     "pdf": 23,
+     "heading": "07 / COMPARISON"
+    },
+    {
+     "label": "R 8",
+     "pdf": 24,
+     "heading": "08 / COMPARISON"
+    },
+    {
+     "label": "R 9",
+     "pdf": 25,
+     "heading": "09 / COMPARISON"
+    },
+    {
+     "label": "R 10",
+     "pdf": 26,
+     "heading": "10 / INTERFERENCE"
+    },
+    {
+     "label": "R 11",
+     "pdf": 27,
+     "heading": "11 / INTERFERENCE"
+    },
+    {
+     "label": "R 12",
+     "pdf": 28,
+     "heading": "12 / PHYSICAL ACCESS"
+    },
+    {
+     "label": "R 13",
+     "pdf": 29,
+     "heading": "13 / APPROXIMATE READINGS"
+    },
+    {
+     "label": "R 14",
+     "pdf": 30,
+     "heading": "14 / COMMUTATOR NORMS"
+    },
+    {
+     "label": "R 15",
+     "pdf": 31,
+     "heading": "15 / SHARPNESS"
+    },
+    {
+     "label": "R 16",
+     "pdf": 32,
+     "heading": "16 / COHERENT ACCESS"
+    },
+    {
+     "label": "R 17",
+     "pdf": 33,
+     "heading": "17 / QUERY LOWER BOUNDS"
+    },
+    {
+     "label": "R 18",
+     "pdf": 34,
+     "heading": "18 / QUERY UPPER BOUNDS"
+    },
+    {
+     "label": "R 19",
+     "pdf": 35,
+     "heading": "19 / SIMULTANEOUS UPPER BOUND"
+    },
+    {
+     "label": "R 20",
+     "pdf": 36,
+     "heading": "20 / SIMULTANEOUS UPPER BOUND"
+    },
+    {
+     "label": "R 21",
+     "pdf": 37,
+     "heading": "21 / SIMULTANEOUS UPPER BOUND"
+    },
+    {
+     "label": "R 22",
+     "pdf": 38,
+     "heading": "22 / SIMULTANEOUS UPPER BOUND"
+    },
+    {
+     "label": "R 23",
+     "pdf": 39,
+     "heading": "23 / A SEPARATE PROBLEM"
+    },
+    {
+     "label": "R 24",
+     "pdf": 40,
+     "heading": "24 / THE PRICE TRADEOFF"
+    },
+    {
+     "label": "R 25",
+     "pdf": 41,
+     "heading": "25 / THE PRICE TRADEOFF"
+    },
+    {
+     "label": "R 26",
+     "pdf": 42,
+     "heading": "26 / CONSTRUCTION"
+    },
+    {
+     "label": "R 27",
+     "pdf": 43,
+     "heading": "27 / CONSTRUCTION"
+    },
+    {
+     "label": "R 28",
+     "pdf": 44,
+     "heading": "28 / CONSTRUCTION"
+    },
+    {
+     "label": "R 29",
+     "pdf": 45,
+     "heading": "29 / THE EARLIER CYCLE TEST"
+    },
+    {
+     "label": "R 30",
+     "pdf": 46,
+     "heading": "30 / DIAGNOSIS"
+    },
+    {
+     "label": "R 31",
+     "pdf": 47,
+     "heading": "31 / SOURCES"
+    },
+    {
+     "label": "Q 1",
+     "pdf": 48,
+     "heading": "ORDINARY QUANTUM PCP / OUTPUT CERTIFICATION"
+    },
+    {
+     "label": "Q 2",
+     "pdf": 49,
+     "heading": "02 / DEFINITIONS"
+    },
+    {
+     "label": "Q 3",
+     "pdf": 50,
+     "heading": "03 / THEOREM 1"
+    },
+    {
+     "label": "Q 4",
+     "pdf": 51,
+     "heading": "04 / PROOF OF THEOREM 1"
+    },
+    {
+     "label": "Q 5",
+     "pdf": 52,
+     "heading": "05 / PROOF OF THEOREM 1"
+    },
+    {
+     "label": "Q 6",
+     "pdf": 53,
+     "heading": "06 / A SPECTRAL CONSEQUENCE"
+    },
+    {
+     "label": "Q 7",
+     "pdf": 54,
+     "heading": "07 / THEOREM 2"
+    },
+    {
+     "label": "Q 8",
+     "pdf": 55,
+     "heading": "08 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "Q 9",
+     "pdf": 56,
+     "heading": "09 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "Q 10",
+     "pdf": 57,
+     "heading": "10 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "Q 11",
+     "pdf": 58,
+     "heading": "11 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "Q 12",
+     "pdf": 59,
+     "heading": "12 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "Q 13",
+     "pdf": 60,
+     "heading": "13 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "Q 14",
+     "pdf": 61,
+     "heading": "14 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "Q 15",
+     "pdf": 62,
+     "heading": "15 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "Q 16",
+     "pdf": 63,
+     "heading": "16 / MATCHING EXAMPLES"
+    },
+    {
+     "label": "Q 17",
+     "pdf": 64,
+     "heading": "17 / MATCHING EXAMPLES"
+    },
+    {
+     "label": "Q 18",
+     "pdf": 65,
+     "heading": "18 / MATCHING EXAMPLES"
+    },
+    {
+     "label": "Q 19",
+     "pdf": 66,
+     "heading": "19 / APPLICATION"
+    },
+    {
+     "label": "Q 20",
+     "pdf": 67,
+     "heading": "20 / CONSTRUCTION"
+    },
+    {
+     "label": "Q 21",
+     "pdf": 68,
+     "heading": "21 / CONSTRUCTION"
+    },
+    {
+     "label": "Q 22",
+     "pdf": 69,
+     "heading": "22 / CONSTRUCTION"
+    },
+    {
+     "label": "Q 23",
+     "pdf": 70,
+     "heading": "23 / CONSTRUCTION"
+    },
+    {
+     "label": "Q 24",
+     "pdf": 71,
+     "heading": "24 / COUNTING SIGNS"
+    },
+    {
+     "label": "Q 25",
+     "pdf": 72,
+     "heading": "25 / COUNTING SIGNS"
+    },
+    {
+     "label": "Q 26",
+     "pdf": 73,
+     "heading": "26 / COUNTING SIGNS"
+    },
+    {
+     "label": "Q 27",
+     "pdf": 74,
+     "heading": "27 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 28",
+     "pdf": 75,
+     "heading": "28 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 29",
+     "pdf": 76,
+     "heading": "29 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 30",
+     "pdf": 77,
+     "heading": "30 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 31",
+     "pdf": 78,
+     "heading": "31 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 32",
+     "pdf": 79,
+     "heading": "32 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 33",
+     "pdf": 80,
+     "heading": "33 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 34",
+     "pdf": 81,
+     "heading": "34 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 35",
+     "pdf": 82,
+     "heading": "35 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "Q 36",
+     "pdf": 83,
+     "heading": "36 / CONVERSE"
+    },
+    {
+     "label": "Q 37",
+     "pdf": 84,
+     "heading": "37 / PROOF OF THEOREM 4"
+    },
+    {
+     "label": "Q 38",
+     "pdf": 85,
+     "heading": "38 / PROOF OF THEOREM 4"
+    },
+    {
+     "label": "Q 39",
+     "pdf": 86,
+     "heading": "39 / PROOF OF THEOREM 4"
+    },
+    {
+     "label": "Q 40",
+     "pdf": 87,
+     "heading": "40 / PROOF OF THEOREM 4"
+    },
+    {
+     "label": "Q 41",
+     "pdf": 88,
+     "heading": "41 / PHYSICAL TESTS"
+    },
+    {
+     "label": "Q 42",
+     "pdf": 89,
+     "heading": "42 / PHYSICAL TESTS"
+    },
+    {
+     "label": "Q 43",
+     "pdf": 90,
+     "heading": "43 / PHYSICAL TESTS"
+    },
+    {
+     "label": "Q 44",
+     "pdf": 91,
+     "heading": "44 / FULL-SPACE LOWER"
+    },
+    {
+     "label": "Q 45",
+     "pdf": 92,
+     "heading": "45 / FULL-SPACE LOWER"
+    },
+    {
+     "label": "Q 46",
+     "pdf": 93,
+     "heading": "46 / FULL-SPACE LOWER"
+    },
+    {
+     "label": "Q 47",
+     "pdf": 94,
+     "heading": "47 / FULL-SPACE LOWER"
+    },
+    {
+     "label": "Q 48",
+     "pdf": 95,
+     "heading": "48 / FULL-SPACE LOWER"
+    },
+    {
+     "label": "Q 49",
+     "pdf": 96,
+     "heading": "49 / FULL-SPACE LOWER"
+    },
+    {
+     "label": "Q 50",
+     "pdf": 97,
+     "heading": "50 / FULL-SPACE LOWER"
+    },
+    {
+     "label": "Q 51",
+     "pdf": 98,
+     "heading": "51 / APPLICATION BOUNDARY"
+    },
+    {
+     "label": "Q 52",
+     "pdf": 99,
+     "heading": "52 / NOTES"
+    },
+    {
+     "label": "S 1",
+     "pdf": 100,
+     "heading": "QUANTUM HAMILTONIANS / SPECTRAL ESTIMATES"
+    },
+    {
+     "label": "S 2",
+     "pdf": 101,
+     "heading": "02 / THEOREM"
+    },
+    {
+     "label": "S 3",
+     "pdf": 102,
+     "heading": "03 / MOTIVATION"
+    },
+    {
+     "label": "S 4",
+     "pdf": 103,
+     "heading": "04 / THE PATH"
+    },
+    {
+     "label": "S 5",
+     "pdf": 104,
+     "heading": "05 / POSITIVITY"
+    },
+    {
+     "label": "S 6",
+     "pdf": 105,
+     "heading": "06 / ENTROPY"
+    },
+    {
+     "label": "S 7",
+     "pdf": 106,
+     "heading": "07 / DIMENSION"
+    },
+    {
+     "label": "S 8",
+     "pdf": 107,
+     "heading": "08 / ENERGY"
+    },
+    {
+     "label": "S 9",
+     "pdf": 108,
+     "heading": "09 / THE MAIN ESTIMATE"
+    },
+    {
+     "label": "S 10",
+     "pdf": 109,
+     "heading": "10 / LITERAL TESTS"
+    },
+    {
+     "label": "S 11",
+     "pdf": 110,
+     "heading": "11 / SHARPNESS"
+    },
+    {
+     "label": "S 12",
+     "pdf": 111,
+     "heading": "12 / SHARPNESS"
+    },
+    {
+     "label": "S 13",
+     "pdf": 112,
+     "heading": "13 / FROM RANKS TO ENERGIES"
+    },
+    {
+     "label": "S 14",
+     "pdf": 113,
+     "heading": "14 / RELATION TO EARLIER WORK"
+    },
+    {
+     "label": "S 15",
+     "pdf": 114,
+     "heading": "15 / ENERGY COMPARISONS"
+    },
+    {
+     "label": "S 16",
+     "pdf": 115,
+     "heading": "16 / ENERGY COMPARISONS"
+    },
+    {
+     "label": "S 17",
+     "pdf": 116,
+     "heading": "17 / SCOPE"
+    },
+    {
+     "label": "S 18",
+     "pdf": 117,
+     "heading": "18 / A COMPLEMENTARY ESTIMATE"
+    },
+    {
+     "label": "S 19",
+     "pdf": 118,
+     "heading": "19 / SOURCES AND LIMITS"
+    },
+    {
+     "label": "P 1",
+     "pdf": 119,
+     "heading": "QUANTUM PCP / CIRCUIT HAMILTONIANS"
+    },
+    {
+     "label": "P 2",
+     "pdf": 120,
+     "heading": "02 / OVERVIEW"
+    },
+    {
+     "label": "P 3",
+     "pdf": 121,
+     "heading": "03 / OVERVIEW"
+    },
+    {
+     "label": "P 4",
+     "pdf": 122,
+     "heading": "04 / THE PHYSICAL MODEL"
+    },
+    {
+     "label": "P 5",
+     "pdf": 123,
+     "heading": "05 / THE PHYSICAL MODEL"
+    },
+    {
+     "label": "P 6",
+     "pdf": 124,
+     "heading": "06 / A POSITIVE THEOREM"
+    },
+    {
+     "label": "P 7",
+     "pdf": 125,
+     "heading": "07 / PROOF OF THEOREM 1"
+    },
+    {
+     "label": "P 8",
+     "pdf": 126,
+     "heading": "08 / PROOF OF THEOREM 1"
+    },
+    {
+     "label": "P 9",
+     "pdf": 127,
+     "heading": "09 / PROOF OF THEOREM 1"
+    },
+    {
+     "label": "P 10",
+     "pdf": 128,
+     "heading": "10 / PROOF OF THEOREM 1"
+    },
+    {
+     "label": "P 11",
+     "pdf": 129,
+     "heading": "11 / OUTPUT GUARANTEE"
+    },
+    {
+     "label": "P 12",
+     "pdf": 130,
+     "heading": "12 / VARIANTS OF THE POSITIVE BOUND"
+    },
+    {
+     "label": "P 13",
+     "pdf": 131,
+     "heading": "13 / VARIANTS OF THE POSITIVE BOUND"
+    },
+    {
+     "label": "P 14",
+     "pdf": 132,
+     "heading": "14 / VARIANTS OF THE POSITIVE BOUND"
+    },
+    {
+     "label": "P 15",
+     "pdf": 133,
+     "heading": "15 / THE OPPOSITE BOUND"
+    },
+    {
+     "label": "P 16",
+     "pdf": 134,
+     "heading": "16 / CIRCUIT DESIGN"
+    },
+    {
+     "label": "P 17",
+     "pdf": 135,
+     "heading": "17 / CIRCUIT DESIGN"
+    },
+    {
+     "label": "P 18",
+     "pdf": 136,
+     "heading": "18 / CIRCUIT DESIGN"
+    },
+    {
+     "label": "P 19",
+     "pdf": 137,
+     "heading": "19 / ADVERSARIAL DISTANCE"
+    },
+    {
+     "label": "P 20",
+     "pdf": 138,
+     "heading": "20 / THE PHASE CONSTRUCTION"
+    },
+    {
+     "label": "P 21",
+     "pdf": 139,
+     "heading": "21 / THE PHASE CONSTRUCTION"
+    },
+    {
+     "label": "P 22",
+     "pdf": 140,
+     "heading": "22 / THE PHASE CONSTRUCTION"
+    },
+    {
+     "label": "P 23",
+     "pdf": 141,
+     "heading": "23 / THE PHASE CONSTRUCTION"
+    },
+    {
+     "label": "P 24",
+     "pdf": 142,
+     "heading": "24 / THE PHASE CONSTRUCTION"
+    },
+    {
+     "label": "P 25",
+     "pdf": 143,
+     "heading": "25 / THE PHASE CONSTRUCTION"
+    },
+    {
+     "label": "P 26",
+     "pdf": 144,
+     "heading": "26 / THE PHASE CONSTRUCTION"
+    },
+    {
+     "label": "P 27",
+     "pdf": 145,
+     "heading": "27 / A SPECTRAL CONSEQUENCE"
+    },
+    {
+     "label": "P 28",
+     "pdf": 146,
+     "heading": "28 / EXACT ERASURE CORRECTION"
+    },
+    {
+     "label": "P 29",
+     "pdf": 147,
+     "heading": "29 / EXACT ERASURE CORRECTION"
+    },
+    {
+     "label": "P 30",
+     "pdf": 148,
+     "heading": "30 / EXACT ERASURE CORRECTION"
+    },
+    {
+     "label": "P 31",
+     "pdf": 149,
+     "heading": "31 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "P 32",
+     "pdf": 150,
+     "heading": "32 / UNIFORM IMPLEMENTATION"
+    },
+    {
+     "label": "P 33",
+     "pdf": 151,
+     "heading": "33 / UNIFORM IMPLEMENTATION"
+    },
+    {
+     "label": "P 34",
+     "pdf": 152,
+     "heading": "34 / UNIFORM IMPLEMENTATION"
+    },
+    {
+     "label": "P 35",
+     "pdf": 153,
+     "heading": "35 / LIMITS OF LOCAL CERTIFICATION"
+    },
+    {
+     "label": "P 36",
+     "pdf": 154,
+     "heading": "36 / AN OBSERVABLE DISCREPANCY"
+    },
+    {
+     "label": "P 37",
+     "pdf": 155,
+     "heading": "37 / PROOF OF THEOREM 5"
+    },
+    {
+     "label": "P 38",
+     "pdf": 156,
+     "heading": "38 / PROOF OF THEOREM 5"
+    },
+    {
+     "label": "P 39",
+     "pdf": 157,
+     "heading": "39 / A DIFFERENT READOUT"
+    },
+    {
+     "label": "P 40",
+     "pdf": 158,
+     "heading": "40 / A SEPARATE ROUTE"
+    },
+    {
+     "label": "P 41",
+     "pdf": 159,
+     "heading": "41 / DISTRIBUTED INPUTS"
+    },
+    {
+     "label": "P 42",
+     "pdf": 160,
+     "heading": "42 / DISTRIBUTED OUTPUTS"
+    },
+    {
+     "label": "P 43",
+     "pdf": 161,
+     "heading": "43 / CHECKING THE PREMISE"
+    },
+    {
+     "label": "P 44",
+     "pdf": 162,
+     "heading": "44 / DISTRIBUTED CHECKS"
+    },
+    {
+     "label": "P 45",
+     "pdf": 163,
+     "heading": "45 / PROOF OF THEOREM 6"
+    },
+    {
+     "label": "P 46",
+     "pdf": 164,
+     "heading": "46 / A FIXED-DIMENSIONAL EXAMPLE"
+    },
+    {
+     "label": "P 47",
+     "pdf": 165,
+     "heading": "47 / A FIXED-DIMENSIONAL EXAMPLE"
+    },
+    {
+     "label": "P 48",
+     "pdf": 166,
+     "heading": "48 / RELATION TO THE LITERATURE"
+    },
+    {
+     "label": "P 49",
+     "pdf": 167,
+     "heading": "49 / A CONDITIONAL EXTENSION"
+    },
+    {
+     "label": "P 50",
+     "pdf": 168,
+     "heading": "50 / ADDITIONAL CHECKS"
+    },
+    {
+     "label": "P 51",
+     "pdf": 169,
+     "heading": "51 / ADDITIONAL CHECKS"
+    },
+    {
+     "label": "P 52",
+     "pdf": 170,
+     "heading": "52 / ADDITIONAL CHECKS"
+    },
+    {
+     "label": "P 53",
+     "pdf": 171,
+     "heading": "53 / SUPPLEMENT"
+    },
+    {
+     "label": "P 54",
+     "pdf": 172,
+     "heading": "54 / PROOF OF THEOREM 8"
+    },
+    {
+     "label": "P 55",
+     "pdf": 173,
+     "heading": "55 / FIXED FILTER STRENGTH"
+    },
+    {
+     "label": "P 56",
+     "pdf": 174,
+     "heading": "56 / PROOF OF THEOREM 9"
+    },
+    {
+     "label": "P 57",
+     "pdf": 175,
+     "heading": "57 / FIXED FILTER STRENGTH"
+    },
+    {
+     "label": "P 58",
+     "pdf": 176,
+     "heading": "58 / ONE-WIRE CIRCUITS"
+    },
+    {
+     "label": "P 59",
+     "pdf": 177,
+     "heading": "59 / ONE-WIRE CIRCUITS"
+    },
+    {
+     "label": "P 60",
+     "pdf": 178,
+     "heading": "60 / ONE-WIRE CIRCUITS"
+    },
+    {
+     "label": "P 61",
+     "pdf": 179,
+     "heading": "61 / ONE-WIRE CIRCUITS"
+    },
+    {
+     "label": "P 62",
+     "pdf": 180,
+     "heading": "62 / CONCLUSIONS"
+    },
+    {
+     "label": "V 1",
+     "pdf": 181,
+     "heading": "ASSESSMENT AND NEW RESULTS / ORDINARY HAMILTONIAN FORMULATION"
+    },
+    {
+     "label": "V 2",
+     "pdf": 182,
+     "heading": "02 / ASSESSMENT"
+    },
+    {
+     "label": "V 3",
+     "pdf": 183,
+     "heading": "03 / EVIDENCE ACROSS CONTINUATIONS"
+    },
+    {
+     "label": "V 4",
+     "pdf": 184,
+     "heading": "04 / MAIN THEOREM"
+    },
+    {
+     "label": "V 5",
+     "pdf": 185,
+     "heading": "05 / INPUT SPECIFICATION"
+    },
+    {
+     "label": "V 6",
+     "pdf": 186,
+     "heading": "06 / BENCHMARK DEFINITIONS"
+    },
+    {
+     "label": "V 7",
+     "pdf": 187,
+     "heading": "07 / FIRST REDUCTION"
+    },
+    {
+     "label": "V 8",
+     "pdf": 188,
+     "heading": "08 / STORAGE"
+    },
+    {
+     "label": "V 9",
+     "pdf": 189,
+     "heading": "09 / ONE COPY"
+    },
+    {
+     "label": "V 10",
+     "pdf": 190,
+     "heading": "10 / THE LOW SUBSPACE"
+    },
+    {
+     "label": "V 11",
+     "pdf": 191,
+     "heading": "11 / THE OTHER MODES"
+    },
+    {
+     "label": "V 12",
+     "pdf": 192,
+     "heading": "12 / CLOCK DIAGONALIZATION"
+    },
+    {
+     "label": "V 13",
+     "pdf": 193,
+     "heading": "13 / REVERSIBLE COMPRESSION"
+    },
+    {
+     "label": "V 14",
+     "pdf": 194,
+     "heading": "14 / IMPLEMENTATION"
+    },
+    {
+     "label": "V 15",
+     "pdf": 195,
+     "heading": "15 / COSTS AND AUXILIARIES"
+    },
+    {
+     "label": "V 16",
+     "pdf": 196,
+     "heading": "16 / LOWER BOUND"
+    },
+    {
+     "label": "V 17",
+     "pdf": 197,
+     "heading": "17 / CONSEQUENCES"
+    },
+    {
+     "label": "V 18",
+     "pdf": 198,
+     "heading": "18 / ONE-SIDED COMPARISON"
+    },
+    {
+     "label": "V 19",
+     "pdf": 199,
+     "heading": "19 / THE PHYSICAL LIST"
+    },
+    {
+     "label": "V 20",
+     "pdf": 200,
+     "heading": "20 / EVERY PHYSICAL STATE"
+    },
+    {
+     "label": "V 21",
+     "pdf": 201,
+     "heading": "21 / ONE-SIDED COMPARISON"
+    },
+    {
+     "label": "V 22",
+     "pdf": 202,
+     "heading": "22 / A FIXED-LOCAL RESULT"
+    },
+    {
+     "label": "V 23",
+     "pdf": 203,
+     "heading": "23 / THE DECODER"
+    },
+    {
+     "label": "V 24",
+     "pdf": 204,
+     "heading": "24 / A WORKED CONSTRUCTION"
+    },
+    {
+     "label": "V 25",
+     "pdf": 205,
+     "heading": "25 / THE ORDINARY ENERGY"
+    },
+    {
+     "label": "V 26",
+     "pdf": 206,
+     "heading": "26 / THE PHYSICAL REPLACEMENT"
+    },
+    {
+     "label": "V 27",
+     "pdf": 207,
+     "heading": "27 / SCOPE OF THE GROUP METHOD"
+    },
+    {
+     "label": "V 28",
+     "pdf": 208,
+     "heading": "28 / AN OBSTRUCTION FOR THE ACTUAL VERIFIER"
+    },
+    {
+     "label": "V 29",
+     "pdf": 209,
+     "heading": "29 / ALL LOW-ENERGY STATES"
+    },
+    {
+     "label": "V 30",
+     "pdf": 210,
+     "heading": "30 / ALL LOW-ENERGY STATES"
+    },
+    {
+     "label": "V 31",
+     "pdf": 211,
+     "heading": "31 / ONE CHEAP TRIAL"
+    },
+    {
+     "label": "V 32",
+     "pdf": 212,
+     "heading": "32 / ONE CHEAP TRIAL"
+    },
+    {
+     "label": "V 33",
+     "pdf": 213,
+     "heading": "33 / RECOVERABLE INPUTS"
+    },
+    {
+     "label": "V 34",
+     "pdf": 214,
+     "heading": "34 / RECOVERABLE INPUTS"
+    },
+    {
+     "label": "V 35",
+     "pdf": 215,
+     "heading": "35 / RANDOMIZED DECODERS"
+    },
+    {
+     "label": "V 36",
+     "pdf": 216,
+     "heading": "36 / RANDOMIZED DECODERS"
+    },
+    {
+     "label": "V 37",
+     "pdf": 217,
+     "heading": "37 / RANDOMIZED DECODERS"
+    },
+    {
+     "label": "V 38",
+     "pdf": 218,
+     "heading": "38 / RANDOMIZED DECODERS"
+    },
+    {
+     "label": "V 39",
+     "pdf": 219,
+     "heading": "39 / THE CYCLE MECHANISM ON THE VERIFIER"
+    },
+    {
+     "label": "V 40",
+     "pdf": 220,
+     "heading": "40 / THE CYCLE MECHANISM ON THE VERIFIER"
+    },
+    {
+     "label": "V 41",
+     "pdf": 221,
+     "heading": "41 / THE CYCLE MECHANISM ON THE VERIFIER"
+    },
+    {
+     "label": "V 42",
+     "pdf": 222,
+     "heading": "42 / ROUTING IS ESSENTIAL"
+    },
+    {
+     "label": "V 43",
+     "pdf": 223,
+     "heading": "43 / ROUTING IS ESSENTIAL"
+    },
+    {
+     "label": "V 44",
+     "pdf": 224,
+     "heading": "44 / ROUTING IS ESSENTIAL"
+    },
+    {
+     "label": "V 45",
+     "pdf": 225,
+     "heading": "45 / NEW RESULTS ACROSS THE REPORTS"
+    },
+    {
+     "label": "V 46",
+     "pdf": 226,
+     "heading": "46 / WHAT IS STILL MISSING"
+    },
+    {
+     "label": "V 47",
+     "pdf": 227,
+     "heading": "47 / NEXT SESSION"
+    },
+    {
+     "label": "L 1",
+     "pdf": 228,
+     "heading": "RESEARCH REPORT / ORDINARY QUANTUM PCP"
+    },
+    {
+     "label": "L 2",
+     "pdf": 229,
+     "heading": "02 / MAIN STATEMENTS"
+    },
+    {
+     "label": "L 3",
+     "pdf": 230,
+     "heading": "03 / MAIN APPLICATION"
+    },
+    {
+     "label": "L 4",
+     "pdf": 231,
+     "heading": "04 / A TOOL FROM CONTINUATION 45"
+    },
+    {
+     "label": "L 5",
+     "pdf": 232,
+     "heading": "05 / THE GRAPH"
+    },
+    {
+     "label": "L 6",
+     "pdf": 233,
+     "heading": "06 / THE ASSIGNMENT IDENTITY"
+    },
+    {
+     "label": "L 7",
+     "pdf": 234,
+     "heading": "07 / A THREE-QUBIT CONSTRUCTION"
+    },
+    {
+     "label": "L 8",
+     "pdf": 235,
+     "heading": "08 / THE TRIAL"
+    },
+    {
+     "label": "L 9",
+     "pdf": 236,
+     "heading": "09 / SCALAR PROGRAMS"
+    },
+    {
+     "label": "L 10",
+     "pdf": 237,
+     "heading": "10 / SCALED ENDPOINTS"
+    },
+    {
+     "label": "L 11",
+     "pdf": 238,
+     "heading": "11 / RESOURCE ACCOUNTING"
+    },
+    {
+     "label": "L 12",
+     "pdf": 239,
+     "heading": "12 / FROM DIGITS TO VECTORS"
+    },
+    {
+     "label": "L 13",
+     "pdf": 240,
+     "heading": "13 / THE RANK-ONE CONSTRUCTION"
+    },
+    {
+     "label": "L 14",
+     "pdf": 241,
+     "heading": "14 / THEOREM 1, FIRST VERSION"
+    },
+    {
+     "label": "L 15",
+     "pdf": 242,
+     "heading": "15 / SMALL RELATIVE LOSS"
+    },
+    {
+     "label": "L 16",
+     "pdf": 243,
+     "heading": "16 / A SUBSPACE MEASUREMENT"
+    },
+    {
+     "label": "L 17",
+     "pdf": 244,
+     "heading": "17 / COMBINING OVERLAPPING TESTS"
+    },
+    {
+     "label": "L 18",
+     "pdf": 245,
+     "heading": "18 / UNRESTRICTED LOWER BOUND"
+    },
+    {
+     "label": "L 19",
+     "pdf": 246,
+     "heading": "19 / NONPROJECTIVE INPUTS"
+    },
+    {
+     "label": "L 20",
+     "pdf": 247,
+     "heading": "20 / THE RESIDUAL MEASUREMENT"
+    },
+    {
+     "label": "L 21",
+     "pdf": 248,
+     "heading": "21 / THEOREM 1, SECOND VERSION"
+    },
+    {
+     "label": "L 22",
+     "pdf": 249,
+     "heading": "22 / OPTIMAL SUPPORT"
+    },
+    {
+     "label": "L 23",
+     "pdf": 250,
+     "heading": "23 / SHARPNESS"
+    },
+    {
+     "label": "L 24",
+     "pdf": 251,
+     "heading": "24 / A CLASSICAL INPUT REGISTER"
+    },
+    {
+     "label": "L 25",
+     "pdf": 252,
+     "heading": "25 / UNTRUSTED CONTROLS"
+    },
+    {
+     "label": "L 26",
+     "pdf": 253,
+     "heading": "26 / THEOREM 2"
+    },
+    {
+     "label": "L 27",
+     "pdf": 254,
+     "heading": "27 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "L 28",
+     "pdf": 255,
+     "heading": "28 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "L 29",
+     "pdf": 256,
+     "heading": "29 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "L 30",
+     "pdf": 257,
+     "heading": "30 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "L 31",
+     "pdf": 258,
+     "heading": "31 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "L 32",
+     "pdf": 259,
+     "heading": "32 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "L 33",
+     "pdf": 260,
+     "heading": "33 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "L 34",
+     "pdf": 261,
+     "heading": "34 / LIMITS OF THE SUBSPACE RULE"
+    },
+    {
+     "label": "L 35",
+     "pdf": 262,
+     "heading": "35 / LIMITS OF THE SUBSPACE RULE"
+    },
+    {
+     "label": "L 36",
+     "pdf": 263,
+     "heading": "36 / A CLASS OF CROSSING PRODUCTS"
+    },
+    {
+     "label": "L 37",
+     "pdf": 264,
+     "heading": "37 / A CLASS OF CROSSING PRODUCTS"
+    },
+    {
+     "label": "L 38",
+     "pdf": 265,
+     "heading": "38 / A CLASS OF CROSSING PRODUCTS"
+    },
+    {
+     "label": "L 39",
+     "pdf": 266,
+     "heading": "39 / A CLASS OF CROSSING PRODUCTS"
+    },
+    {
+     "label": "L 40",
+     "pdf": 267,
+     "heading": "40 / A CLASS OF CROSSING PRODUCTS"
+    },
+    {
+     "label": "L 41",
+     "pdf": 268,
+     "heading": "41 / BOUNDED INCIDENCE"
+    },
+    {
+     "label": "L 42",
+     "pdf": 269,
+     "heading": "42 / BOUNDED INCIDENCE"
+    },
+    {
+     "label": "L 43",
+     "pdf": 270,
+     "heading": "43 / BOUNDED INCIDENCE"
+    },
+    {
+     "label": "L 44",
+     "pdf": 271,
+     "heading": "44 / BOUNDED INCIDENCE"
+    },
+    {
+     "label": "L 45",
+     "pdf": 272,
+     "heading": "45 / THEOREM 4"
+    },
+    {
+     "label": "L 46",
+     "pdf": 273,
+     "heading": "46 / AN INHERITED CONSEQUENCE"
+    },
+    {
+     "label": "L 47",
+     "pdf": 274,
+     "heading": "47 / APPLICATION TO THE EARLIER SERIES"
+    },
+    {
+     "label": "L 48",
+     "pdf": 275,
+     "heading": "48 / APPLICATION TO THE EARLIER SERIES"
+    },
+    {
+     "label": "L 49",
+     "pdf": 276,
+     "heading": "49 / ACCOUNTING FOR THE EARLIER SYNTAX"
+    },
+    {
+     "label": "L 50",
+     "pdf": 277,
+     "heading": "50 / ACCOUNTING FOR THE EARLIER SYNTAX"
+    },
+    {
+     "label": "L 51",
+     "pdf": 278,
+     "heading": "51 / ACCOUNTING FOR THE EARLIER SYNTAX"
+    },
+    {
+     "label": "I 1",
+     "pdf": 279,
+     "heading": "RESEARCH REPORT / ORDINARY QUANTUM PCP"
+    },
+    {
+     "label": "I 2",
+     "pdf": 280,
+     "heading": "02 / FRAMEWORK"
+    },
+    {
+     "label": "I 3",
+     "pdf": 281,
+     "heading": "03 / FIRST THEOREM"
+    },
+    {
+     "label": "I 4",
+     "pdf": 282,
+     "heading": "04 / PROOF OF THEOREM 1"
+    },
+    {
+     "label": "I 5",
+     "pdf": 283,
+     "heading": "05 / CONDITIONAL INDEPENDENCE"
+    },
+    {
+     "label": "I 6",
+     "pdf": 284,
+     "heading": "06 / THE PHYSICAL LOWER"
+    },
+    {
+     "label": "I 7",
+     "pdf": 285,
+     "heading": "07 / CLASSICAL CONTROLS"
+    },
+    {
+     "label": "I 8",
+     "pdf": 286,
+     "heading": "08 / CLASSICAL CONTROLS"
+    },
+    {
+     "label": "I 9",
+     "pdf": 287,
+     "heading": "09 / A TRIAL AT THE NEW PRICES"
+    },
+    {
+     "label": "I 10",
+     "pdf": 288,
+     "heading": "10 / TRIAL AND NORMALIZATION"
+    },
+    {
+     "label": "I 11",
+     "pdf": 289,
+     "heading": "11 / TRIAL AND NORMALIZATION"
+    },
+    {
+     "label": "I 12",
+     "pdf": 290,
+     "heading": "12 / THE MATRIX TOOL"
+    },
+    {
+     "label": "I 13",
+     "pdf": 291,
+     "heading": "13 / THE MATRIX TOOL"
+    },
+    {
+     "label": "I 14",
+     "pdf": 292,
+     "heading": "14 / BOUNDING QUANTUM INCIDENCE"
+    },
+    {
+     "label": "I 15",
+     "pdf": 293,
+     "heading": "15 / BOUNDING QUANTUM INCIDENCE"
+    },
+    {
+     "label": "I 16",
+     "pdf": 294,
+     "heading": "16 / BOUNDING QUANTUM INCIDENCE"
+    },
+    {
+     "label": "I 17",
+     "pdf": 295,
+     "heading": "17 / BOUNDING CLASSICAL INCIDENCE"
+    },
+    {
+     "label": "I 18",
+     "pdf": 296,
+     "heading": "18 / PROOF OF THEOREM 1"
+    },
+    {
+     "label": "I 19",
+     "pdf": 297,
+     "heading": "19 / A SHARPER THEOREM"
+    },
+    {
+     "label": "I 20",
+     "pdf": 298,
+     "heading": "20 / A LOCAL MAJORANT"
+    },
+    {
+     "label": "I 21",
+     "pdf": 299,
+     "heading": "21 / A LOCAL MAJORANT"
+    },
+    {
+     "label": "I 22",
+     "pdf": 300,
+     "heading": "22 / LIMITS OF THE LOCAL INEQUALITY"
+    },
+    {
+     "label": "I 23",
+     "pdf": 301,
+     "heading": "23 / A COMMON SPARSE SUPPORT"
+    },
+    {
+     "label": "I 24",
+     "pdf": 302,
+     "heading": "24 / A COMMON SPARSE SUPPORT"
+    },
+    {
+     "label": "I 25",
+     "pdf": 303,
+     "heading": "25 / A COMMON SPARSE SUPPORT"
+    },
+    {
+     "label": "I 26",
+     "pdf": 304,
+     "heading": "26 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "I 27",
+     "pdf": 305,
+     "heading": "27 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "I 28",
+     "pdf": 306,
+     "heading": "28 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "I 29",
+     "pdf": 307,
+     "heading": "29 / A PAID CLASSICAL PROOF"
+    },
+    {
+     "label": "I 30",
+     "pdf": 308,
+     "heading": "30 / A PAID CLASSICAL PROOF"
+    },
+    {
+     "label": "I 31",
+     "pdf": 309,
+     "heading": "31 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "I 32",
+     "pdf": 310,
+     "heading": "32 / A RESULT AT ARBITRARY YES ENERGY"
+    },
+    {
+     "label": "I 33",
+     "pdf": 311,
+     "heading": "33 / PROOF OF THEOREM 3"
+    },
+    {
+     "label": "I 34",
+     "pdf": 312,
+     "heading": "34 / EXTRACTING MEASUREMENTS"
+    },
+    {
+     "label": "I 35",
+     "pdf": 313,
+     "heading": "35 / EXTRACTING MEASUREMENTS"
+    },
+    {
+     "label": "I 36",
+     "pdf": 314,
+     "heading": "36 / COMBINING OVERLAPPING SUBSETS"
+    },
+    {
+     "label": "I 37",
+     "pdf": 315,
+     "heading": "37 / COMBINING OVERLAPPING SUBSETS"
+    },
+    {
+     "label": "I 38",
+     "pdf": 316,
+     "heading": "38 / COMBINING OVERLAPPING SUBSETS"
+    },
+    {
+     "label": "I 39",
+     "pdf": 317,
+     "heading": "39 / COMBINING OVERLAPPING SUBSETS"
+    },
+    {
+     "label": "I 40",
+     "pdf": 318,
+     "heading": "40 / THE INCIDENCE BOUND"
+    },
+    {
+     "label": "I 41",
+     "pdf": 319,
+     "heading": "41 / PAYMENT ON ARBITRARY LABELS"
+    },
+    {
+     "label": "I 42",
+     "pdf": 320,
+     "heading": "42 / KEEPING WIDTH AT MOST K"
+    },
+    {
+     "label": "I 43",
+     "pdf": 321,
+     "heading": "43 / FROM CONTROLS TO QUBITS"
+    },
+    {
+     "label": "I 44",
+     "pdf": 322,
+     "heading": "44 / AN ADAPTIVE TRIAL"
+    },
+    {
+     "label": "I 45",
+     "pdf": 323,
+     "heading": "45 / AN ADAPTIVE TRIAL"
+    },
+    {
+     "label": "I 46",
+     "pdf": 324,
+     "heading": "46 / QUANTITATIVE CHOICES"
+    },
+    {
+     "label": "I 47",
+     "pdf": 325,
+     "heading": "47 / PRINTING THE PAID LIST"
+    },
+    {
+     "label": "I 48",
+     "pdf": 326,
+     "heading": "48 / PRINTING THE PAID LIST"
+    },
+    {
+     "label": "I 49",
+     "pdf": 327,
+     "heading": "49 / APPLICATIONS"
+    },
+    {
+     "label": "I 50",
+     "pdf": 328,
+     "heading": "50 / AN OBSTRUCTION TO A SHORTCUT"
+    },
+    {
+     "label": "I 51",
+     "pdf": 329,
+     "heading": "51 / A CONDITIONAL ENDPOINT"
+    },
+    {
+     "label": "I 52",
+     "pdf": 330,
+     "heading": "52 / A CONDITIONAL ENDPOINT"
+    },
+    {
+     "label": "I 53",
+     "pdf": 331,
+     "heading": "53 / A CONDITIONAL ENDPOINT"
+    },
+    {
+     "label": "I 54",
+     "pdf": 332,
+     "heading": "54 / A CONDITIONAL ENDPOINT"
+    },
+    {
+     "label": "U 1",
+     "pdf": 333,
+     "heading": "RESEARCH REPORT / HAMILTONIAN COMPLEXITY"
+    },
+    {
+     "label": "U 2",
+     "pdf": 334,
+     "heading": "02 / DEFINITIONS"
+    },
+    {
+     "label": "U 3",
+     "pdf": 335,
+     "heading": "03 / THE SPIN CALCULATION"
+    },
+    {
+     "label": "U 4",
+     "pdf": 336,
+     "heading": "04 / THE SPIN CALCULATION"
+    },
+    {
+     "label": "U 5",
+     "pdf": 337,
+     "heading": "05 / ACTUAL EDGE LISTS"
+    },
+    {
+     "label": "U 6",
+     "pdf": 338,
+     "heading": "06 / ALL PHYSICAL STATES"
+    },
+    {
+     "label": "U 7",
+     "pdf": 339,
+     "heading": "07 / ONE TRIAL"
+    },
+    {
+     "label": "U 8",
+     "pdf": 340,
+     "heading": "08 / ONE TRIAL"
+    },
+    {
+     "label": "U 9",
+     "pdf": 341,
+     "heading": "09 / ENCODING SIGNED WEIGHTS"
+    },
+    {
+     "label": "U 10",
+     "pdf": 342,
+     "heading": "10 / REGULARIZATION"
+    },
+    {
+     "label": "U 11",
+     "pdf": 343,
+     "heading": "11 / A FIXED DECISION THRESHOLD"
+    },
+    {
+     "label": "U 12",
+     "pdf": 344,
+     "heading": "12 / A FIXED DECISION THRESHOLD"
+    },
+    {
+     "label": "U 13",
+     "pdf": 345,
+     "heading": "13 / THE UNCONDITIONAL THEOREM"
+    },
+    {
+     "label": "U 14",
+     "pdf": 346,
+     "heading": "14 / THE UNCONDITIONAL THEOREM"
+    },
+    {
+     "label": "U 15",
+     "pdf": 347,
+     "heading": "15 / FROM LOCAL HAMILTONIANS TO EXCHANGE"
+    },
+    {
+     "label": "U 16",
+     "pdf": 348,
+     "heading": "16 / AN EXTENSIVE ESTIMATE"
+    },
+    {
+     "label": "U 17",
+     "pdf": 349,
+     "heading": "17 / FOUR TRANSFORMATIONS"
+    },
+    {
+     "label": "U 18",
+     "pdf": 350,
+     "heading": "18 / FOUR TRANSFORMATIONS"
+    },
+    {
+     "label": "U 19",
+     "pdf": 351,
+     "heading": "19 / SCALING THE LAYERS"
+    },
+    {
+     "label": "U 20",
+     "pdf": 352,
+     "heading": "20 / REALIZING FIELDS"
+    },
+    {
+     "label": "U 21",
+     "pdf": 353,
+     "heading": "21 / REALIZING FIELDS"
+    },
+    {
+     "label": "U 22",
+     "pdf": 354,
+     "heading": "22 / REALIZING FIELDS"
+    },
+    {
+     "label": "U 23",
+     "pdf": 355,
+     "heading": "23 / REALIZING FIELDS"
+    },
+    {
+     "label": "U 24",
+     "pdf": 356,
+     "heading": "24 / EQUALIZING ARBITRARY PRICES"
+    },
+    {
+     "label": "U 25",
+     "pdf": 357,
+     "heading": "25 / CONSEQUENCES"
+    },
+    {
+     "label": "F 1",
+     "pdf": 358,
+     "heading": "HAMILTONIAN COMPLEXITY / RESEARCH MANUSCRIPT"
+    },
+    {
+     "label": "F 2",
+     "pdf": 359,
+     "heading": "02 / STATEMENT AND PROOF GUIDE"
+    },
+    {
+     "label": "F 3",
+     "pdf": 360,
+     "heading": "03 / SPIN RULES"
+    },
+    {
+     "label": "F 4",
+     "pdf": 361,
+     "heading": "04 / THE PHYSICAL GRAPH"
+    },
+    {
+     "label": "F 5",
+     "pdf": 362,
+     "heading": "05 / THE FREE HAMILTONIAN"
+    },
+    {
+     "label": "F 6",
+     "pdf": 363,
+     "heading": "06 / THE PORTS"
+    },
+    {
+     "label": "F 7",
+     "pdf": 364,
+     "heading": "07 / THE LOCAL EXPANSION"
+    },
+    {
+     "label": "F 8",
+     "pdf": 365,
+     "heading": "08 / THE LOCAL EXPANSION"
+    },
+    {
+     "label": "F 9",
+     "pdf": 366,
+     "heading": "09 / THE LOCAL EXPANSION"
+    },
+    {
+     "label": "F 10",
+     "pdf": 367,
+     "heading": "10 / THE LOCAL EXPANSION"
+    },
+    {
+     "label": "F 11",
+     "pdf": 368,
+     "heading": "11 / THE LOCAL EXPANSION"
+    },
+    {
+     "label": "F 12",
+     "pdf": 369,
+     "heading": "12 / THE LOCAL EXPANSION"
+    },
+    {
+     "label": "F 13",
+     "pdf": 370,
+     "heading": "13 / EXCITED SECTORS"
+    },
+    {
+     "label": "F 14",
+     "pdf": 371,
+     "heading": "14 / EXCITED SECTORS"
+    },
+    {
+     "label": "F 15",
+     "pdf": 372,
+     "heading": "15 / THE VACUUM MAP"
+    },
+    {
+     "label": "F 16",
+     "pdf": 373,
+     "heading": "16 / THE VACUUM MAP"
+    },
+    {
+     "label": "F 17",
+     "pdf": 374,
+     "heading": "17 / ONE MORE COEFFICIENT ESTIMATE"
+    },
+    {
+     "label": "F 18",
+     "pdf": 375,
+     "heading": "18 / A CALIBRATED INTERACTION"
+    },
+    {
+     "label": "F 19",
+     "pdf": 376,
+     "heading": "19 / A CALIBRATED INTERACTION"
+    },
+    {
+     "label": "F 20",
+     "pdf": 377,
+     "heading": "20 / A CALIBRATED INTERACTION"
+    },
+    {
+     "label": "F 21",
+     "pdf": 378,
+     "heading": "21 / FINITE STARTING LENGTHS"
+    },
+    {
+     "label": "F 22",
+     "pdf": 379,
+     "heading": "22 / FINITE STARTING LENGTHS"
+    },
+    {
+     "label": "F 23",
+     "pdf": 380,
+     "heading": "23 / FINITE STARTING LENGTHS"
+    },
+    {
+     "label": "F 24",
+     "pdf": 381,
+     "heading": "24 / TRANSMISSION AT FIXED DEGREE"
+    },
+    {
+     "label": "F 25",
+     "pdf": 382,
+     "heading": "25 / TRANSMISSION AT FIXED DEGREE"
+    },
+    {
+     "label": "F 26",
+     "pdf": 383,
+     "heading": "26 / TRANSMISSION AT FIXED DEGREE"
+    },
+    {
+     "label": "F 27",
+     "pdf": 384,
+     "heading": "27 / CALIBRATION"
+    },
+    {
+     "label": "F 28",
+     "pdf": 385,
+     "heading": "28 / MANY CHAINS"
+    },
+    {
+     "label": "F 29",
+     "pdf": 386,
+     "heading": "29 / MANY CHAINS"
+    },
+    {
+     "label": "F 30",
+     "pdf": 387,
+     "heading": "30 / MANY CHAINS"
+    },
+    {
+     "label": "F 31",
+     "pdf": 388,
+     "heading": "31 / THE CUBIC GRAPH"
+    },
+    {
+     "label": "F 32",
+     "pdf": 389,
+     "heading": "32 / THE CUBIC GRAPH"
+    },
+    {
+     "label": "F 33",
+     "pdf": 390,
+     "heading": "33 / THE CUBIC GRAPH"
+    },
+    {
+     "label": "F 34",
+     "pdf": 391,
+     "heading": "34 / THE CUBIC GRAPH"
+    },
+    {
+     "label": "F 35",
+     "pdf": 392,
+     "heading": "35 / THEOREM B"
+    },
+    {
+     "label": "F 36",
+     "pdf": 393,
+     "heading": "36 / A GRAPH WITH NO NUMERICAL INPUT"
+    },
+    {
+     "label": "F 37",
+     "pdf": 394,
+     "heading": "37 / THE RESERVOIRS"
+    },
+    {
+     "label": "F 38",
+     "pdf": 395,
+     "heading": "38 / A UNIFORM LOCAL ESTIMATE"
+    },
+    {
+     "label": "F 39",
+     "pdf": 396,
+     "heading": "39 / THE RESERVOIR ESTIMATE"
+    },
+    {
+     "label": "F 40",
+     "pdf": 397,
+     "heading": "40 / CONNECTING AN ACTIVE GRAPH"
+    },
+    {
+     "label": "F 41",
+     "pdf": 398,
+     "heading": "41 / EXACT SHIELDING"
+    },
+    {
+     "label": "F 42",
+     "pdf": 399,
+     "heading": "42 / THE THRESHOLD"
+    },
+    {
+     "label": "F 43",
+     "pdf": 400,
+     "heading": "43 / THE THRESHOLD"
+    },
+    {
+     "label": "F 44",
+     "pdf": 401,
+     "heading": "44 / COMPLEXITY"
+    },
+    {
+     "label": "F 45",
+     "pdf": 402,
+     "heading": "45 / SCOPE AND INTERNAL CHECKS"
+    },
+    {
+     "label": "F 46",
+     "pdf": 403,
+     "heading": "46 / APPENDIX / LIMITS OF AMPLIFICATION"
+    },
+    {
+     "label": "F 47",
+     "pdf": 404,
+     "heading": "47 / LIMITS OF AMPLIFICATION"
+    },
+    {
+     "label": "F 48",
+     "pdf": 405,
+     "heading": "48 / LIMITS OF AMPLIFICATION"
+    }
+   ],
+   "omitted": [],
+   "labelForm": "Part letter, a space, the part's own page number, as the report cites it: \"R 29\".",
+   "contentsPage": 2,
+   "sectionsNote": "The report's contents (page 2) list its parts only. Each label row gives the page's own running heading."
+  },
+  {
+   "file": "qpcp_continuation_51.pdf",
+   "title": "Quantum PCP | Continuation 51",
+   "link": "qpcp_continuation_51.pdf",
+   "sha256": "8675258f386d58ba66b3b39a2230c3ebf38301cd8ae13310fc19317833a73284",
+   "pages": 139,
+   "parts": [
+    {
+     "part": "A",
+     "title": "Shared quantum verification",
+     "pdfStart": 4,
+     "pdfEnd": 21,
+     "sections": [
+      {
+       "title": "The measurement model and ordinary energy",
+       "pdfStart": 4,
+       "pdfEnd": 8
+      },
+      {
+       "title": "Repetition, score thresholds and a one-flip counterexample",
+       "pdfStart": 9,
+       "pdfEnd": 11
+      },
+      {
+       "title": "Protected registers and stabilizer codes",
+       "pdfStart": 12,
+       "pdfEnd": 18
+      },
+      {
+       "title": "Crossed inputs, transport and sources",
+       "pdfStart": 19,
+       "pdfEnd": 21
+      }
+     ]
+    },
+    {
+     "part": "B",
+     "title": "Three directions for local tests",
+     "pdfStart": 22,
+     "pdfEnd": 44,
+     "sections": [
+      {
+       "title": "The fixed-gap reduction and its proof",
+       "pdfStart": 22,
+       "pdfEnd": 34
+      },
+      {
+       "title": "The eight-qubit verifier and the tapered history",
+       "pdfStart": 35,
+       "pdfEnd": 37
+      },
+      {
+       "title": "Physical measurements, fault tolerance and energy bounds",
+       "pdfStart": 38,
+       "pdfEnd": 42
+      },
+      {
+       "title": "A finite register, inherited results and sources",
+       "pdfStart": 43,
+       "pdfEnd": 44
+      }
+     ]
+    },
+    {
+     "part": "C",
+     "title": "Exact energy transfer and amplification",
+     "pdfStart": 45,
+     "pdfEnd": 72,
+     "sections": [
+      {
+       "title": "Exact affine transfer at arbitrary incidence",
+       "pdfStart": 45,
+       "pdfEnd": 56
+      },
+      {
+       "title": "Disjoint sampling and the verifier clock",
+       "pdfStart": 57,
+       "pdfEnd": 59
+      },
+      {
+       "title": "A state with many violations and very low energy",
+       "pdfStart": 60,
+       "pdfEnd": 62
+      },
+      {
+       "title": "Time-dependent verification and the cost of the shift",
+       "pdfStart": 63,
+       "pdfEnd": 69
+      },
+      {
+       "title": "Finite checks, sources and two tests for an amplifier",
+       "pdfStart": 70,
+       "pdfEnd": 72
+      }
+     ]
+    },
+    {
+     "part": "D",
+     "title": "Ordered quantum verification",
+     "pdfStart": 73,
+     "pdfEnd": 93,
+     "sections": [
+      {
+       "title": "Noncommuting pulses, repeated programs and the clock",
+       "pdfStart": 73,
+       "pdfEnd": 84
+      },
+      {
+       "title": "The cost of moving a decisive instruction",
+       "pdfStart": 85,
+       "pdfEnd": 87
+      },
+      {
+       "title": "A deterministic three-qubit obstruction to amplification",
+       "pdfStart": 88,
+       "pdfEnd": 91
+      },
+      {
+       "title": "Verification and the question for shared controls",
+       "pdfStart": 92,
+       "pdfEnd": 93
+      }
+     ]
+    },
+    {
+     "part": "E",
+     "title": "Shared controls in quantum verification",
+     "pdfStart": 94,
+     "pdfEnd": 139,
+     "sections": [
+      {
+       "title": "Results, reading guide and the standard of comparison",
+       "pdfStart": 94,
+       "pdfEnd": 97
+      },
+      {
+       "title": "Two filters on one history and ordered products",
+       "pdfStart": 98,
+       "pdfEnd": 110
+      },
+      {
+       "title": "Shared paths in layered circuits and the three-halves bound",
+       "pdfStart": 111,
+       "pdfEnd": 121
+      },
+      {
+       "title": "Collective rotations and the replacement of large products",
+       "pdfStart": 122,
+       "pdfEnd": 129
+      },
+      {
+       "title": "The two-group benchmark and its limits",
+       "pdfStart": 130,
+       "pdfEnd": 134
+      },
+      {
+       "title": "Recovery, ordinary energy, evidence and the next experiment",
+       "pdfStart": 135,
+       "pdfEnd": 139
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "label": "A01",
+     "pdf": 4,
+     "heading": "A01 / THE MEASUREMENT MODEL"
+    },
+    {
+     "label": "A02",
+     "pdf": 5,
+     "heading": "A02 / READING GUIDE"
+    },
+    {
+     "label": "A03",
+     "pdf": 6,
+     "heading": "A03 / A FIXED ENCODING"
+    },
+    {
+     "label": "A04",
+     "pdf": 7,
+     "heading": "A04 / A PHYSICAL HAMILTONIAN"
+    },
+    {
+     "label": "A05",
+     "pdf": 8,
+     "heading": "A05 / FAULT MODEL"
+    },
+    {
+     "label": "A06",
+     "pdf": 9,
+     "heading": "A06 / REPETITION"
+    },
+    {
+     "label": "A07",
+     "pdf": 10,
+     "heading": "A07 / EQUIVALENT TARGET"
+    },
+    {
+     "label": "A08",
+     "pdf": 11,
+     "heading": "A08 / A COUNTEREXAMPLE"
+    },
+    {
+     "label": "A09",
+     "pdf": 12,
+     "heading": "A09 / GENERIC VERIFICATION"
+    },
+    {
+     "label": "A10",
+     "pdf": 13,
+     "heading": "A10 / ENCODING AND NOISE"
+    },
+    {
+     "label": "A11",
+     "pdf": 14,
+     "heading": "A11 / ANY DISTANCE CODE"
+    },
+    {
+     "label": "A12",
+     "pdf": 15,
+     "heading": "A12 / THE CORRECTION LIMIT"
+    },
+    {
+     "label": "A13",
+     "pdf": 16,
+     "heading": "A13 / PROOF OF THEOREM 7"
+    },
+    {
+     "label": "A14",
+     "pdf": 17,
+     "heading": "A14 / PROOF OF THEOREM 7"
+    },
+    {
+     "label": "A15",
+     "pdf": 18,
+     "heading": "A15 / PROOF OF THEOREM 7"
+    },
+    {
+     "label": "A16",
+     "pdf": 19,
+     "heading": "A16 / AN OBSTRUCTION FOR MINIMA"
+    },
+    {
+     "label": "A17",
+     "pdf": 20,
+     "heading": "A17 / NEGATIVE CONTROL"
+    },
+    {
+     "label": "A18",
+     "pdf": 21,
+     "heading": "A18 / EVIDENCE AND SOURCES"
+    },
+    {
+     "label": "B01",
+     "pdf": 22,
+     "heading": "B01 / THE VERIFIER BENCHMARK"
+    },
+    {
+     "label": "B02",
+     "pdf": 23,
+     "heading": "B02 / STATEMENTS"
+    },
+    {
+     "label": "B03",
+     "pdf": 24,
+     "heading": "B03 / PROOF MAP"
+    },
+    {
+     "label": "B04",
+     "pdf": 25,
+     "heading": "B04 / UNEQUAL INCIDENCES"
+    },
+    {
+     "label": "B05",
+     "pdf": 26,
+     "heading": "B05 / PROOF OF THE BAND LEMMA"
+    },
+    {
+     "label": "B06",
+     "pdf": 27,
+     "heading": "B06 / REAL ARITHMETIC"
+    },
+    {
+     "label": "B07",
+     "pdf": 28,
+     "heading": "B07 / AGREEMENT"
+    },
+    {
+     "label": "B08",
+     "pdf": 29,
+     "heading": "B08 / LOCAL CONSTRUCTION"
+    },
+    {
+     "label": "B09",
+     "pdf": 30,
+     "heading": "B09 / LINEAR EQUATIONS"
+    },
+    {
+     "label": "B10",
+     "pdf": 31,
+     "heading": "B10 / EXACT READOUT"
+    },
+    {
+     "label": "B11",
+     "pdf": 32,
+     "heading": "B11 / SHARING THE DATA"
+    },
+    {
+     "label": "B12",
+     "pdf": 33,
+     "heading": "B12 / SOUNDNESS"
+    },
+    {
+     "label": "B13",
+     "pdf": 34,
+     "heading": "B13 / NORMALIZATION"
+    },
+    {
+     "label": "B14",
+     "pdf": 35,
+     "heading": "B14 / THE VERIFIER"
+    },
+    {
+     "label": "B15",
+     "pdf": 36,
+     "heading": "B15 / THE ACTUAL GAP"
+    },
+    {
+     "label": "B16",
+     "pdf": 37,
+     "heading": "B16 / THEOREM B"
+    },
+    {
+     "label": "B17",
+     "pdf": 38,
+     "heading": "B17 / FOUR-OUTCOME FORMULATION"
+    },
+    {
+     "label": "B18",
+     "pdf": 39,
+     "heading": "B18 / PHYSICAL VERIFICATION"
+    },
+    {
+     "label": "B19",
+     "pdf": 40,
+     "heading": "B19 / FAULT TOLERANCE"
+    },
+    {
+     "label": "B20",
+     "pdf": 41,
+     "heading": "B20 / AN INDEPENDENT COMPARISON"
+    },
+    {
+     "label": "B21",
+     "pdf": 42,
+     "heading": "B21 / TWO LIMITS"
+    },
+    {
+     "label": "B22",
+     "pdf": 43,
+     "heading": "B22 / EVIDENCE"
+    },
+    {
+     "label": "B23",
+     "pdf": 44,
+     "heading": "B23 / EVIDENCE AND SOURCES"
+    },
+    {
+     "label": "C01",
+     "pdf": 45,
+     "heading": "C01 / EXACT ENERGY TRANSFER"
+    },
+    {
+     "label": "C02",
+     "pdf": 46,
+     "heading": "C02 / STATEMENT"
+    },
+    {
+     "label": "C03",
+     "pdf": 47,
+     "heading": "C03 / CONSTRUCTION"
+    },
+    {
+     "label": "C04",
+     "pdf": 48,
+     "heading": "C04 / LOAD LEVELS"
+    },
+    {
+     "label": "C05",
+     "pdf": 49,
+     "heading": "C05 / CONDITIONAL MEASUREMENT"
+    },
+    {
+     "label": "C06",
+     "pdf": 50,
+     "heading": "C06 / PROOF OF THE LEMMA"
+    },
+    {
+     "label": "C07",
+     "pdf": 51,
+     "heading": "C07 / COMPARISON ACROSS LEVELS"
+    },
+    {
+     "label": "C08",
+     "pdf": 52,
+     "heading": "C08 / REAL MATRICES"
+    },
+    {
+     "label": "C09",
+     "pdf": 53,
+     "heading": "C09 / LOCAL REGISTERS"
+    },
+    {
+     "label": "C10",
+     "pdf": 54,
+     "heading": "C10 / INVARIANCE"
+    },
+    {
+     "label": "C11",
+     "pdf": 55,
+     "heading": "C11 / PAYING FOR INVALID STATES"
+    },
+    {
+     "label": "C12",
+     "pdf": 56,
+     "heading": "C12 / FINAL ACCOUNTING"
+    },
+    {
+     "label": "C13",
+     "pdf": 57,
+     "heading": "C13 / A COMMON GRAPH"
+    },
+    {
+     "label": "C14",
+     "pdf": 58,
+     "heading": "C14 / AN ACTUAL GAIN"
+    },
+    {
+     "label": "C15",
+     "pdf": 59,
+     "heading": "C15 / THE VERIFIER BENCHMARK"
+    },
+    {
+     "label": "C16",
+     "pdf": 60,
+     "heading": "C16 / A DIFFERENT OBSTRUCTION"
+    },
+    {
+     "label": "C17",
+     "pdf": 61,
+     "heading": "C17 / SELECTING THE INSTANCE"
+    },
+    {
+     "label": "C18",
+     "pdf": 62,
+     "heading": "C18 / PROOF OF THEOREM 2"
+    },
+    {
+     "label": "C19",
+     "pdf": 63,
+     "heading": "C19 / A VERIFICATION THEOREM"
+    },
+    {
+     "label": "C20",
+     "pdf": 64,
+     "heading": "C20 / THE BASE OPERATOR"
+    },
+    {
+     "label": "C21",
+     "pdf": 65,
+     "heading": "C21 / RECONSTRUCTION"
+    },
+    {
+     "label": "C22",
+     "pdf": 66,
+     "heading": "C22 / TIME DEPENDENCE"
+    },
+    {
+     "label": "C23",
+     "pdf": 67,
+     "heading": "C23 / STABILITY AND LOCALITY"
+    },
+    {
+     "label": "C24",
+     "pdf": 68,
+     "heading": "C24 / NORMALIZED THRESHOLDS"
+    },
+    {
+     "label": "C25",
+     "pdf": 69,
+     "heading": "C25 / A NECESSARY SHIFT"
+    },
+    {
+     "label": "C26",
+     "pdf": 70,
+     "heading": "C26 / EVIDENCE"
+    },
+    {
+     "label": "C27",
+     "pdf": 71,
+     "heading": "C27 / RESEARCH DECISION"
+    },
+    {
+     "label": "C28",
+     "pdf": 72,
+     "heading": "C28 / FROM PART C TO PART D"
+    },
+    {
+     "label": "D01",
+     "pdf": 73,
+     "heading": "D01 / PULSE PROGRAMS"
+    },
+    {
+     "label": "D02",
+     "pdf": 74,
+     "heading": "D02 / RESEARCH OUTCOME / ORDINARY QUANTUM PCP"
+    },
+    {
+     "label": "D03",
+     "pdf": 75,
+     "heading": "D03 / THEOREM 1 / MODEL AND THRESHOLDS"
+    },
+    {
+     "label": "D04",
+     "pdf": 76,
+     "heading": "D04 / PROOF / CHRONOLOGY"
+    },
+    {
+     "label": "D05",
+     "pdf": 77,
+     "heading": "D05 / PROOF / LOCAL EQUATIONS"
+    },
+    {
+     "label": "D06",
+     "pdf": 78,
+     "heading": "D06 / PROOF / A COMPLETE PERIOD"
+    },
+    {
+     "label": "D07",
+     "pdf": 79,
+     "heading": "D07 / PROOF / INHERITED COMPARISON"
+    },
+    {
+     "label": "D08",
+     "pdf": 80,
+     "heading": "D08 / PROOF / RECONSTRUCTION"
+    },
+    {
+     "label": "D09",
+     "pdf": 81,
+     "heading": "D09 / PROOF / PHYSICAL REALIZATION"
+    },
+    {
+     "label": "D10",
+     "pdf": 82,
+     "heading": "D10 / PROOF / JOINT SOUNDNESS"
+    },
+    {
+     "label": "D11",
+     "pdf": 83,
+     "heading": "D11 / PROOF / CLOSING THE BILL"
+    },
+    {
+     "label": "D12",
+     "pdf": 84,
+     "heading": "D12 / CONSEQUENCES / VERIFIER BENCHMARK"
+    },
+    {
+     "label": "D13",
+     "pdf": 85,
+     "heading": "D13 / THEOREM 2 / A DECISIVE INSTRUCTION"
+    },
+    {
+     "label": "D14",
+     "pdf": 86,
+     "heading": "D14 / PROOF / DISCRETE ROTATIONS"
+    },
+    {
+     "label": "D15",
+     "pdf": 87,
+     "heading": "D15 / SHARPNESS / FULL PHYSICAL SPACE"
+    },
+    {
+     "label": "D16",
+     "pdf": 88,
+     "heading": "D16 / THEOREM 3 / A DETERMINISTIC EXAMPLE"
+    },
+    {
+     "label": "D17",
+     "pdf": 89,
+     "heading": "D17 / PROOF / AN EXPLICIT LOCAL CONSTRUCTION"
+    },
+    {
+     "label": "D18",
+     "pdf": 90,
+     "heading": "D18 / PROOF / FINITE CERTIFICATE"
+    },
+    {
+     "label": "D19",
+     "pdf": 91,
+     "heading": "D19 / PROOF / SIMULTANEOUS CANCELLATION"
+    },
+    {
+     "label": "D20",
+     "pdf": 92,
+     "heading": "D20 / CHECKS / SCOPE AND PRIOR EXPOSURE"
+    },
+    {
+     "label": "D21",
+     "pdf": 93,
+     "heading": "D21 / FROM PART D TO PART E"
+    },
+    {
+     "label": "E01",
+     "pdf": 94,
+     "heading": "E01 / NONCOMMUTING CONTROLS"
+    },
+    {
+     "label": "E02",
+     "pdf": 95,
+     "heading": "E02 / PRINCIPAL FINDINGS"
+    },
+    {
+     "label": "E03",
+     "pdf": 96,
+     "heading": "E03 / READER’S GUIDE / LINKED CONTENTS"
+    },
+    {
+     "label": "E04",
+     "pdf": 97,
+     "heading": "E04 / DEFINITIONS / PRICES AND QUANTIFIERS"
+    },
+    {
+     "label": "E05",
+     "pdf": 98,
+     "heading": "E05 / THEOREM 1 / ONE PUBLIC INSTRUCTION"
+    },
+    {
+     "label": "E06",
+     "pdf": 99,
+     "heading": "E06 / THEOREM 1 / INPUT CONVENTION"
+    },
+    {
+     "label": "E07",
+     "pdf": 100,
+     "heading": "E07 / THEOREM 1 / A COMMON ISOMETRY"
+    },
+    {
+     "label": "E08",
+     "pdf": 101,
+     "heading": "E08 / THEOREM 1 / ONE PERIOD"
+    },
+    {
+     "label": "E09",
+     "pdf": 102,
+     "heading": "E09 / THEOREM 1 / REPEATED VERIFICATION"
+    },
+    {
+     "label": "E10",
+     "pdf": 103,
+     "heading": "E10 / THEOREM 1 / THE MARKED BRIDGE"
+    },
+    {
+     "label": "E11",
+     "pdf": 104,
+     "heading": "E11 / THEOREM 1 / A GENUINE PROGRAM"
+    },
+    {
+     "label": "E12",
+     "pdf": 105,
+     "heading": "E12 / THEOREM 1 / CORRECTNESS"
+    },
+    {
+     "label": "E13",
+     "pdf": 106,
+     "heading": "E13 / THEOREM 1 / ALL PHYSICAL STATES"
+    },
+    {
+     "label": "E14",
+     "pdf": 107,
+     "heading": "E14 / THEOREM 1 / CONTROLS AND RESOURCE AUDIT"
+    },
+    {
+     "label": "E15",
+     "pdf": 108,
+     "heading": "E15 / EXTENSION / NONCOMMUTING OPERATORS"
+    },
+    {
+     "label": "E16",
+     "pdf": 109,
+     "heading": "E16 / PRINTING LEMMA / AUXILIARY AMPLITUDES"
+    },
+    {
+     "label": "E17",
+     "pdf": 110,
+     "heading": "E17 / PRINTING LEMMA / THE PHYSICAL LABELS"
+    },
+    {
+     "label": "E18",
+     "pdf": 111,
+     "heading": "E18 / THEOREM 2 / CIRCUIT DEPTH"
+    },
+    {
+     "label": "E19",
+     "pdf": 112,
+     "heading": "E19 / THEOREM 2 / STEP 1"
+    },
+    {
+     "label": "E20",
+     "pdf": 113,
+     "heading": "E20 / THEOREM 2 / STEP 2"
+    },
+    {
+     "label": "E21",
+     "pdf": 114,
+     "heading": "E21 / THEOREM 2 / STEP 3"
+    },
+    {
+     "label": "E22",
+     "pdf": 115,
+     "heading": "E22 / THEOREM 2 / STEP 4"
+    },
+    {
+     "label": "E23",
+     "pdf": 116,
+     "heading": "E23 / THEOREM 2 / STEP 5"
+    },
+    {
+     "label": "E24",
+     "pdf": 117,
+     "heading": "E24 / THEOREM 2 / STEP 6"
+    },
+    {
+     "label": "E25",
+     "pdf": 118,
+     "heading": "E25 / THEOREM 2 / STEP 7"
+    },
+    {
+     "label": "E26",
+     "pdf": 119,
+     "heading": "E26 / THEOREM 2 / STEP 8"
+    },
+    {
+     "label": "E27",
+     "pdf": 120,
+     "heading": "E27 / THEOREM 2 / STEP 9"
+    },
+    {
+     "label": "E28",
+     "pdf": 121,
+     "heading": "E28 / THEOREM 2 / STEP 10"
+    },
+    {
+     "label": "E29",
+     "pdf": 122,
+     "heading": "E29 / THEOREM 3 / A GLOBAL ENCODING"
+    },
+    {
+     "label": "E30",
+     "pdf": 123,
+     "heading": "E30 / THEOREM 3 / FINITE MATRIX COORDINATES"
+    },
+    {
+     "label": "E31",
+     "pdf": 124,
+     "heading": "E31 / THEOREM 3 / ALL AUXILIARY QUBITS"
+    },
+    {
+     "label": "E32",
+     "pdf": 125,
+     "heading": "E32 / A COMPLEMENTARY COMPRESSION / NOTES 27 TO 29"
+    },
+    {
+     "label": "E33",
+     "pdf": 126,
+     "heading": "E33 / THEOREM 4 / FINITE PROJECTIVE ACTIONS"
+    },
+    {
+     "label": "E34",
+     "pdf": 127,
+     "heading": "E34 / THEOREM 4 / EXACT ALGEBRA"
+    },
+    {
+     "label": "E35",
+     "pdf": 128,
+     "heading": "E35 / THEOREM 4 / CONSTRUCTION"
+    },
+    {
+     "label": "E36",
+     "pdf": 129,
+     "heading": "E36 / EXTENSIONS / SCOPE OF THE APPROXIMATION"
+    },
+    {
+     "label": "E37",
+     "pdf": 130,
+     "heading": "E37 / CONTINUATION 49 / THE TEST THAT REMAINS"
+    },
+    {
+     "label": "E38",
+     "pdf": 131,
+     "heading": "E38 / THEOREM 5 / A RESTRICTED OBSTRUCTION"
+    },
+    {
+     "label": "E39",
+     "pdf": 132,
+     "heading": "E39 / THEOREM 5 / PROOF OF THE RATE"
+    },
+    {
+     "label": "E40",
+     "pdf": 133,
+     "heading": "E40 / THEOREM 5 / THE ALL-STATE CONCLUSION"
+    },
+    {
+     "label": "E41",
+     "pdf": 134,
+     "heading": "E41 / A SHARP SPECIAL CASE / BEFORE LOCALIZATION"
+    },
+    {
+     "label": "E42",
+     "pdf": 135,
+     "heading": "E42 / RECOVERY COMPARISON / TWO ACTUAL SCHEDULES"
+    },
+    {
+     "label": "E43",
+     "pdf": 136,
+     "heading": "E43 / A TEST FOR AMPLIFICATION / LOCAL IMPLICATIONS"
+    },
+    {
+     "label": "E44",
+     "pdf": 137,
+     "heading": "E44 / EVIDENCE / WHAT WAS TESTED"
+    },
+    {
+     "label": "E45",
+     "pdf": 138,
+     "heading": "E45 / PROVENANCE / READING THE EVIDENCE"
+    },
+    {
+     "label": "E46",
+     "pdf": 139,
+     "heading": "E46 / OUTLOOK / PROPOSED EXPERIMENT"
+    }
+   ],
+   "omitted": [],
+   "unlabelled": [
+    1,
+    2,
+    3
+   ],
+   "labelForm": "Part letter and the part's own two-digit page number, as the running header prints it: \"B14\".",
+   "contentsPage": 2
+  }
+ ]
+}
