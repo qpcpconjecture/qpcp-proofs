@@ -1,9 +1,9 @@
 {
- "commit": "d62671ad358d78702fb67a9b12904b238ad70b63",
- "record": "records/d62671ad358d78702fb67a9b12904b238ad70b63.json",
+ "commit": "c3c2e85fe4e6177e4e645354c25afdb70d49651e",
+ "record": "records/c3c2e85fe4e6177e4e645354c25afdb70d49651e.json",
  "run": {
   "attempt": 1,
-  "url": "https://github.com/qpcpconjecture/qpcp-proofs/actions/runs/51739288554/attempts/1"
+  "url": "https://github.com/qpcpconjecture/qpcp-proofs/actions/runs/51798251112/attempts/1"
  },
- "verifiedAt": "2026-12-25T07:08:16Z"
+ "verifiedAt": "2026-12-25T14:57:18Z"
 }
