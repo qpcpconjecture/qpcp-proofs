@@ -8,7 +8,9 @@
 Data only. Nothing is fetched or executed: card and record text is escaped and shown inertly. The board is outside
 every proved/refuted count and every credit; build_status.py does not read the catalogue. A card is `ready` only
 when its locator and printed text were confirmed on the page; everything else is `candidate`. Lane D stays
-candidate until its runner exists. The page shows only mechanical facts (not open, available, claimed, report
+candidate until its runner exists. A card in state `moved` was posted as an Open sub-problems thread: it keeps only
+its id, revision, lane, policy, draft activity and a pointer to the thread (`movedTo`), and no task text; the page
+lists it as a link to its thread. The page shows only mechanical facts (not open, available, claimed, report
 published, cross-check received, reported agreement / disagreement / unknown) and never an outcome such as
 "proved".
 """
@@ -37,6 +39,10 @@ EXCLUDING_ACTIONS = ("withdraws", "refutes", "supersedes")
 # This catalogue is a DRAFT: the only activity a card may carry is this one. The operational states (available,
 # claimed, reports, cross-checks) arrive deliberately with the first activation change, with record validation.
 DRAFT_ACTIVITY = {"activation": "not open", "issue": None, "reports": [], "crossChecks": []}
+# A card moved to a Discussions thread: exactly these keys, so no task text can stay beside the pointer.
+MOVED_KEYS = {"id", "revision", "lane", "state", "policy", "movedTo", "activity"}
+THREAD_URL = "https://github.com/qpcpconjecture/qpcp-proofs/discussions/{}"
+DATE = re.compile(r"^\d{4}-\d\d-\d\d$")
 KINDS = ("Theorem", "Lemma", "Proposition", "Corollary")
 REF_RE = re.compile(r"\b(Theorem|Lemma|Proposition|Corollary)\s+(\d+(?:\.\d+)*)\b")
 NUMBER = re.compile(r"^\d+(?:\.\d+)*$")
@@ -70,6 +76,32 @@ def ref_key(r):
     return (r["volume"], r["kind"], r["number"])
 
 
+def moved_problems(c, m):
+    """A moved card is a pointer and nothing else."""
+    cid, p = c["id"], []
+    if set(c) != MOVED_KEYS:
+        p.append(f"{cid}: a moved card has exactly {sorted(MOVED_KEYS)} (no task text); it has {sorted(set(c) ^ MOVED_KEYS)} "
+                 "extra or missing")
+    if c.get("state") != "moved":
+        p.append(f"{cid}: a card with movedTo has state moved")
+    if m.group(1) != c.get("lane"):
+        p.append(f"{cid}: lane {c.get('lane')!r} does not match its id")
+    if not (isinstance(c.get("revision"), int) and not isinstance(c.get("revision"), bool) and c["revision"] >= 1):
+        p.append(f"{cid}: revision must be an integer >= 1")
+    if c.get("policy") != POLICY:
+        p.append(f"{cid}: policy must be {POLICY}")
+    if c.get("activity") != DRAFT_ACTIVITY:
+        p.append(f"{cid}: a moved card stays not open, with no issue, no report and no cross-check")
+    to = c.get("movedTo")
+    n = to.get("discussion") if isinstance(to, dict) else None
+    if not (isinstance(to, dict) and set(to) == {"discussion", "url", "on"} and isinstance(n, int)
+            and not isinstance(n, bool) and n >= 1 and to["url"] == THREAD_URL.format(n)
+            and isinstance(to["on"], str) and DATE.match(to["on"])):
+        p.append(f"{cid}: movedTo needs exactly discussion (a number), url ({THREAD_URL.format('<number>')}) and on "
+                 "(YYYY-MM-DD)")
+    return p
+
+
 def card_problems(c, cat):
     """Problems with one card (strings). An empty list means the card is well formed for its state."""
     p = []
@@ -77,6 +109,8 @@ def card_problems(c, cat):
     m = ID.match(cid or "") if isinstance(cid, str) else None
     if not m:
         return [f"{cid!r}: bad task id"]
+    if "movedTo" in c or c.get("state") == "moved":
+        return moved_problems(c, m)
     if m.group(1) != c.get("lane"):
         p.append(f"{cid}: lane {c.get('lane')!r} does not match its id")
     if not (isinstance(c.get("revision"), int) and not isinstance(c.get("revision"), bool) and c["revision"] >= 1):
@@ -212,7 +246,7 @@ def problems(cat):
         p.append("the standing label differs from the policy's")
     if cat.get("activated") is not False:
         p.append("this catalogue activates nothing (activated must be false)")
-    for k in ("asOf", "searchNote", "readyMeans"):
+    for k in ("asOf", "searchNote", "readyMeans", "movedNote"):
         if not _text(cat.get(k)):
             p.append(f"the catalogue needs {k}")
     for f, s in (cat.get("sources") or {}).items():
@@ -231,6 +265,10 @@ def problems(cat):
         if not (isinstance(e, dict) and re.match(r"^C\d{2,4}$", e.get("claimNumber") or "") and e.get("corrections")
                 and _text(e.get("versionNote"))):
             p.append("excludedClaimNumbers: each entry needs the claim number, its corrections and a version note")
+    threads = [c["movedTo"]["discussion"] for c in cat.get("cards") or []
+               if isinstance(c.get("movedTo"), dict) and isinstance(c["movedTo"].get("discussion"), int)]
+    if len(threads) != len(set(threads)):
+        p.append("two moved cards point to the same thread")
     seen = set()
     for c in cat.get("cards") or []:
         key = c.get("id")
@@ -390,7 +428,19 @@ def render(cat):
                     "</tr>")
             rows.append("    </tbody>")
             rows.append("  </table>")
-    totals = "; ".join(f"lane {l}: {n.get((l, 'ready'), 0)} ready, {n.get((l, 'candidate'), 0)} candidate" for l in ("C", "E", "D"))
+    totals = "; ".join(f"lane {l}: {n.get((l, 'ready'), 0)} ready, {n.get((l, 'candidate'), 0)} candidate"
+                       + (f", {n[(l, 'moved')]} moved" if n.get((l, "moved")) else "") for l in ("C", "E", "D"))
+    moved = [c for c in cat["cards"] if c["state"] == "moved"]
+    if moved:
+        rows.append(f'  <h2 id="moved">Moved to Discussions ({len(moved)})</h2>')
+        rows.append(f'  <p class="small sans" id="moved-note">{_e(cat["movedNote"])}</p>')
+        rows.append('  <ul id="moved-list">')
+        for c in moved:
+            to = c["movedTo"]
+            rows.append(f'    <li id="{_e(c["id"])}"><span class="mono">{_e(c["id"])} r{_e(c["revision"])}</span>: now '
+                        f'<a href="{_e(THREAD_URL.format(int(to["discussion"])))}">Open sub-problems thread '
+                        f'#{_e(to["discussion"])}</a> (posted {_e(to["on"])}).</li>')
+        rows.append("  </ul>")
     excluded = len(cat.get("excludedTargets") or [])
     return "\n".join([
         "<!DOCTYPE html>",
@@ -408,7 +458,8 @@ def render(cat):
         '  <p class="note" id="task-moved"><b>The tasks are now discussion threads.</b> Open questions are posted one '
         'per thread in the <a href="https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems">'
         'Open sub-problems</a> category of the project’s GitHub Discussions; see <a href="research.html#sub-problems">'
-        'Research</a>. This board stays as a record of the draft catalogue; nothing on it is open.</p>',
+        'Research</a> and <a href="subproblems.html">the index of the threads</a>. This board stays as a record of the '
+        'draft catalogue; nothing on it is open.</p>',
         f'  <p class="small sans" id="task-totals">Catalogue version {_e(cat["catalogueVersion"])}, policy <span class="mono">{_e(cat["policy"])}</span> (draft, not in force). '
         f"{total} cards: {_e(totals)}. {excluded} archive statements are excluded because a later volume withdraws, refutes or supersedes them. "
         "These are inventory and workload totals, not results.</p>",

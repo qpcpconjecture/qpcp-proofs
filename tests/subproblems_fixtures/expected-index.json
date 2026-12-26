@@ -1,0 +1,105 @@
+{
+ "schema": "qpcp-subproblems/index/1",
+ "about": "An index over the threads of the Open sub-problems category. Each question and every answer live in their thread; this file only points to them. Nothing here is a project result, and nothing here is claimed or assigned. Rebuilt by the maintainer at the consolidation step: the threads may have changed since asOf.",
+ "repository": "qpcpconjecture/qpcp-proofs",
+ "category": "open-sub-problems",
+ "categoryUrl": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems",
+ "asOf": "2026-12-26T06:00:00Z",
+ "threads": [
+  {
+   "number": 501,
+   "title": "Does the bound hold on page 6?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/501",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [
+    "C"
+   ],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 502,
+   "title": "Which hypothesis fails?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/502",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [],
+   "replies": 0,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 503,
+   "title": "Is the floor 1/(4n²) & <exact>?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/503",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [
+    "B",
+    "E"
+   ],
+   "replies": 2,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 504,
+   "title": "Does the trial reach the gap?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/504",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 505,
+   "title": "A thread with two status labels",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/505",
+   "closed": false,
+   "status": "conflicting status labels",
+   "statusLabels": [
+    "open",
+    "refuted"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": null
+  },
+  {
+   "number": 506,
+   "title": "A closed thread with no status label",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/506",
+   "closed": true,
+   "status": "status label not set",
+   "statusLabels": [],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 507,
+   "title": "A thread whose author's account was deleted",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/507",
+   "closed": false,
+   "status": "formalized in Lean",
+   "statusLabels": [
+    "formalized in Lean"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": null
+  }
+ ]
+}
