@@ -193,10 +193,10 @@ UNCHANGED = {
     # (S134 to S167), under the volumes admissions decision (docs/volumes-admissions-decision.html): a founding batch,
     # not a batch volume, changes these two files.
     "steps.json": "77e7ceaf5400b3b64a2268e1d4c59d599b7c0830300f95119cbd9cb186feed1e",
-    # Re-pinned deliberately by discussion batch 2's stage 3 map (S129 to S133 to issues #437 to #441), as by batch
-    # 1's (S121 to S128 to #414 to #421): the staged update's reviewed map pull request, not a batch volume, changes
-    # this file.
-    "step-issues.json": "f6fd20f2a0e87f24bcb116b203a703114f9542fc9df55d0ffa6f20218493dbc1",
+    # Re-pinned deliberately by volumes admissions batch 1's stage 3 map (S134 to S167 to issues #450 to #483), as by
+    # discussion batch 2's (S129 to S133 to #437 to #441) and batch 1's (S121 to S128 to #414 to #421): the staged
+    # update's reviewed map pull request, not a batch volume, changes this file.
+    "step-issues.json": "80a072749585f218ce1f9311d1508d588585142cf62483139b6361c65a9b1b00",
     "QPCP/Statements.lean": "2fad8e146ba0ca5871895b628e2d366839f48736a92c31fc7f0407ff9f3ae1d5",
     "scripts/build_status.py": "c8fec5584ac2afad45b435a9009dd8b43c2d1fb55fda7d31111658a62b6247ae",
     "scripts/volumes_ledger.py": "7095705dd8e05892305fafd8d40db89a505edc2d4a3451646460d0862f6eb04d",
