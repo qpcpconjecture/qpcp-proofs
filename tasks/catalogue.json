@@ -1,7 +1,7 @@
 {
  "schema": "qpcp-tasks/catalogue/2",
- "catalogueVersion": 2,
- "asOf": "2026-12-20",
+ "catalogueVersion": 3,
+ "asOf": "2026-12-26",
  "status": "draft package for review; nothing activated",
  "activated": false,
  "policy": "qpcp-tasks/1-archival",
@@ -1304,106 +1304,19 @@
    "id": "C-XXII-01",
    "revision": 3,
    "lane": "C",
-   "state": "ready",
-   "title": "A fixed square binary map cannot strictly amplify normalized Hamming weight for every nonzero vector (subclaim a)",
-   "source": {
-    "file": "qpcp_continuation_22.pdf",
-    "sha256": "b1a8bffa1573c0855d15240f2f1d6577e1ad6cd99535a8d81cc90ba9ddf6255b",
-    "volume": "XXII",
-    "pdfPages": [
-     67
-    ],
-    "printedPages": [
-     "67"
-    ],
-    "locator": "§18.8 (unnumbered), square-map statement"
-   },
-   "laneBRank": 19,
-   "claim": {
-    "quote": "A fixed square binary matrix C cannot strictly amplify normalized Hamming weight for every nonzero vector. If singular it kills one; if invertible, x = C−1ej has wt(Cx) = 1 ≤wt(x).",
-    "quotePdfPage": 67,
-    "scope": "subclaim (a) only, with its printed two-case argument (singular C; invertible C with x = C^{-1}e_j). The Hamiltonian realization, the rectangular sampler and later bounds on PDF 67 are out of scope.",
-    "formulaTranscription": {
-     "text": "Transcription from the page image: x = C^{-1} e_j has wt(Cx) = 1 <= wt(x).",
-     "kind": "transcription from the rendered page, not a quote"
-    }
-   },
-   "subclaims": [
-    {
-     "id": "a",
-     "quote": "A fixed square binary matrix C cannot strictly amplify normalized Hamming weight for every nonzero vector.",
-     "pdfPage": 67
-    }
-   ],
-   "hypotheses": [
-    {
-     "kind": "literal",
-     "text": "The graph is fixed before selecting the counterexample. Input-dependent transforms are outside this claim.",
-     "pdfPage": 67
-    },
-    {
-     "kind": "paraphrase",
-     "text": "C is a square matrix over GF(2) fixed independently of x; weights are normalized by the common length M (f = wt(x)/M).",
-     "where": "§18.8, PDF p. 67"
-    }
-   ],
-   "definitions": [
-    {
-     "term": "wt (Hamming weight), normalized weight f = wt(x)/M",
-     "where": "§18.8, PDF p. 67 (f defined in the next paragraph)",
-     "status": "located"
-    }
-   ],
-   "proof": {
-    "pdfPages": [
-     67
-    ],
-    "dependencies": []
-   },
-   "reuse": "No reuse recorded in the pack; later-volume search found no reuse of the square-map statement.",
-   "expectedOutput": "A lane-C report (tasks/templates/c-report.json): each step of the scope marked support, gap, error or unable-to-assess, with the reason; what was left out; and, if a counterexample is offered, each hypothesis tested against it.",
-   "stop": {
-    "minutes": 60,
-    "rule": "Stop at the limit. Report the scope actually completed; list everything else as unresolved (partial is a legitimate result)."
-   },
+   "state": "moved",
    "policy": "qpcp-tasks/1-archival",
-   "confirmation": {
-    "locatorConfirmed": true,
-    "quoteVerified": true,
-    "imageChecked": true,
-    "method": "Located in the extracted page text and read on the rendered page image by a maintainer-operated agent (internal transcription); every literal quote re-verified against the page text of the bound PDF by the assembler.",
-    "date": "2026-12-19"
-   },
-   "correctionsScreen": {
-    "searched": "In-file correction PDF 82 (four-phase Cayley-chart argument for two-qubit gates). Later volumes XXIII-XLIX and CN searched for 'square (binary) matrix/map/parity', 'square-map', 'Hamming weight', 'parity sampler', and 'XXII' within 300 characters of withdraw/retract/supersede/correct/erratum/error/refute/false.",
-    "result": "nothing found"
+   "movedTo": {
+    "discussion": 380,
+    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/380",
+    "on": "2026-12-22"
    },
    "activity": {
     "activation": "not open",
     "issue": null,
     "reports": [],
     "crossChecks": []
-   },
-   "target": null,
-   "relatedTargets": [],
-   "scopeChange": {
-    "fromRevision": 2,
-    "date": "2026-12-20",
-    "change": "cleanup, no change of task: the Hamiltonian realization (A_i, B_i) left the formula transcription; it is kept as excluded source context.",
-    "history": [
-     {
-      "fromRevision": 1,
-      "date": "2026-12-20",
-      "change": "subclaim (b), the Hamiltonian realization, was removed from the scope: its mass and parity conventions ('declared mass 2M', 'separately transformed parities') were not located in this reading. No hypothesis was added."
-     }
-    ]
-   },
-   "excludedContext": [
-    {
-     "text": "A_i = (I − (−1)^{x_i} Z_i)/2, B_i = (I − Z_i)/2 (the Hamiltonian realization)",
-     "why": "subclaim (b), out of scope since revision 2"
-    }
-   ]
+   }
   },
   {
    "id": "C-XXVII-01",
@@ -1990,201 +1903,37 @@
    "id": "C-XXXIX-01",
    "revision": 1,
    "lane": "C",
-   "state": "ready",
-   "title": "Schmidt spectrum of a graph-state amplitude across a bipartition",
-   "source": {
-    "file": "qpcp_continuation_39.pdf",
-    "sha256": "f279a461beabdc5331c80931eccb903a53d2bb6dadf49fc7327b1a71536cdbff",
-    "volume": "XXXIX",
-    "pdfPages": [
-     97
-    ],
-    "printedPages": [
-     "97"
-    ],
-    "locator": "Lemma 12.1"
-   },
-   "laneBRank": null,
-   "claim": {
-    "quote": "let C be its matrix of crossing edges between the two shores of any bipartition, with entries over F2. If ν = rankF2 C, there are 2ν equal nonzero squared Schmidt coefficients 2−ν.",
-    "quotePdfPage": 97,
-    "scope": "whole statement",
-    "formulaTranscription": {
-     "text": "Transcription from the page image: amplitudes 2^{-k/2} (-1)^{Σ_{{i,j}∈E} x_i x_j}; 2^ν equal nonzero squared Schmidt coefficients 2^{-ν}.",
-     "kind": "transcription from the rendered page, not a quote"
-    }
-   },
-   "subclaims": [],
-   "hypotheses": [
-    {
-     "kind": "literal",
-     "text": "Lemma 12.1 (Cut spectrum). For a graph on binary vertices with sign amplitudes",
-     "pdfPage": 97
-    },
-    {
-     "kind": "paraphrase",
-     "text": "k binary vertices; the state is normalized; any bipartition of the vertices into two shores.",
-     "where": "Lemma 12.1, PDF p. 97"
-    }
-   ],
-   "definitions": [
-    {
-     "term": "crossing-edge matrix C over F2",
-     "where": "Lemma 12.1, PDF p. 97",
-     "status": "located"
-    },
-    {
-     "term": "Schmidt coefficients",
-     "where": "standard",
-     "status": "standard convention"
-    }
-   ],
-   "proof": {
-    "pdfPages": [
-     98
-    ],
-    "dependencies": []
-   },
-   "reuse": "Used in Theorem 12.2 (C872, PDF 98); C872 is reused in XL PDF 76-84.",
-   "expectedOutput": "A lane-C report (tasks/templates/c-report.json): each step of the scope marked support, gap, error or unable-to-assess, with the reason; what was left out; and, if a counterexample is offered, each hypothesis tested against it.",
-   "stop": {
-    "minutes": 60,
-    "rule": "Stop at the limit. Report the scope actually completed; list everything else as unresolved (partial is a legitimate result)."
-   },
+   "state": "moved",
    "policy": "qpcp-tasks/1-archival",
-   "confirmation": {
-    "locatorConfirmed": true,
-    "quoteVerified": true,
-    "imageChecked": true,
-    "method": "Located in the extracted page text and read on the rendered page image by a maintainer-operated agent (internal transcription); every literal quote re-verified against the page text of the bound PDF by the assembler.",
-    "date": "2026-12-19"
-   },
-   "correctionsScreen": {
-    "searched": "In-file corrections PDF 1, 4, 10, 246, 252. Pack item XL PDF 5 (targets §37.3). Later volumes searched for 'Cut spectrum', 'C872', 'C873' near correction words.",
-    "result": "nothing found"
+   "movedTo": {
+    "discussion": 374,
+    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/374",
+    "on": "2026-12-22"
    },
    "activity": {
     "activation": "not open",
     "issue": null,
     "reports": [],
     "crossChecks": []
-   },
-   "target": {
-    "volume": "XXXIX",
-    "kind": "Lemma",
-    "number": "12.1",
-    "pdfPage": 97
-   },
-   "relatedTargets": []
+   }
   },
   {
    "id": "C-CN-01",
    "revision": 1,
    "lane": "C",
-   "state": "ready",
-   "title": "Least eigenvalue of I - (A+B)/2 for two projections and its tensor-power rule",
-   "source": {
-    "file": "qpcp_continuation_40-1.pdf",
-    "sha256": "f35167ae782ecbf7f60ffd12288b8df690cb2eae095049e97cec897a02f982b7",
-    "volume": "CN",
-    "pdfPages": [
-     3
-    ],
-    "printedPages": [
-     "3"
-    ],
-    "locator": "§1, exact restart rule (1) after Theorem 1.1"
-   },
-   "laneBRank": 23,
-   "claim": {
-    "quote": "The exact restart rule. Given the pair above, replace it by 𝐴⊗𝑟, 𝐵⊗𝑟. For all nonzero 𝐴, 𝐵, write 𝑒= 𝐸(𝐽) and 𝑒𝑟for the new minimum. Then",
-    "quotePdfPage": 3,
-    "scope": "the three identities of (1); Theorem 1.1's hardness statement is out of scope",
-    "formulaTranscription": {
-     "text": "Transcription of (1) from the page image: e = (1 - ||AB||)/2, e_r = (1 - (1 - 2e)^r)/2, e_{2r} = 2 e_r (1 - e_r).",
-     "kind": "transcription from the rendered page, not a quote"
-    }
-   },
-   "subclaims": [
-    {
-     "id": "a",
-     "paraphrase": "e = (1 - ||AB||)/2 for nonzero projections A, B and J = I - (A+B)/2."
-    },
-    {
-     "id": "b",
-     "paraphrase": "e_r = (1 - (1-2e)^r)/2 for the pair A^{⊗r}, B^{⊗r}, optimized over entangled states."
-    },
-    {
-     "id": "c",
-     "paraphrase": "e_{2r} = 2 e_r (1 - e_r)."
-    }
-   ],
-   "hypotheses": [
-    {
-     "kind": "literal",
-     "text": "Here 𝐸always denotes the least eigenvalue of the normalized cost. The factors in 𝐴, 𝐵are passing projections.",
-     "pdfPage": 3
-    },
-    {
-     "kind": "literal",
-     "text": "𝐽= 𝐼−1 2(𝐴+ 𝐵)",
-     "pdfPage": 3
-    },
-    {
-     "kind": "paraphrase",
-     "text": "A, B are nonzero orthogonal projections on a finite-dimensional space (tensor products of catalogue projectors).",
-     "where": "§1, PDF p. 3"
-    }
-   ],
-   "definitions": [
-    {
-     "term": "E (least eigenvalue of the normalized cost)",
-     "where": "§1, PDF p. 3",
-     "status": "located"
-    }
-   ],
-   "proof": {
-    "pdfPages": [
-     3
-    ],
-    "dependencies": [
-     "norm of the map into im A ⊕ im B and its adjoint",
-     "multiplicativity of the operator norm under tensor products"
-    ]
-   },
-   "reuse": "CN PDF 44 (Theorem 8.1 cites Theorem 1.1), per the pack.",
-   "expectedOutput": "A lane-C report (tasks/templates/c-report.json): each step of the scope marked support, gap, error or unable-to-assess, with the reason; what was left out; and, if a counterexample is offered, each hypothesis tested against it.",
-   "stop": {
-    "minutes": 60,
-    "rule": "Stop at the limit. Report the scope actually completed; list everything else as unresolved (partial is a legitimate result)."
-   },
+   "state": "moved",
    "policy": "qpcp-tasks/1-archival",
-   "confirmation": {
-    "locatorConfirmed": true,
-    "quoteVerified": true,
-    "imageChecked": true,
-    "method": "Located in the extracted page text and read on the rendered page image by a maintainer-operated agent (internal transcription); every literal quote re-verified against the page text of the bound PDF by the assembler.",
-    "date": "2026-12-19"
-   },
-   "correctionsScreen": {
-    "searched": "No corrections in this file or targeting it (pack). Later volumes (XLI-XLIX) searched for 'restart rule', 'Two disjoint families', 'disjoint layers', 'REPEATING THE GAIN' and the printed formulas.",
-    "result": "nothing found"
+   "movedTo": {
+    "discussion": 375,
+    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/375",
+    "on": "2026-12-22"
    },
    "activity": {
     "activation": "not open",
     "issue": null,
     "reports": [],
     "crossChecks": []
-   },
-   "target": null,
-   "relatedTargets": [
-    {
-     "volume": "CN",
-     "kind": "Theorem",
-     "number": "1.1",
-     "pdfPage": 3
-    }
-   ]
+   }
   },
   {
    "id": "C-XLVIII-01",
@@ -4806,205 +4555,37 @@
    "id": "C-XVII-01",
    "revision": 1,
    "lane": "C",
-   "state": "ready",
-   "title": "A qubit channel contracting both canonical rejections by the same scalar",
-   "source": {
-    "file": "qpcp_continuation_17.pdf",
-    "sha256": "9b2b10240d10bb94b37739e949bee0b6db2ba74dce4e4304597e8f712541c813",
-    "volume": "XVII",
-    "pdfPages": [
-     148
-    ],
-    "printedPages": [
-     "147"
-    ],
-    "locator": "Lemma 49.1"
-   },
-   "laneBRank": null,
-   "claim": {
-    "quote": "Lemma 49.1 (Two-state rejection contraction). For 0 ≤γ ≤Γ < 1 there is an explicit CPTP channel Eγ→Γ on a qubit such that, for both a = 0, 1,",
-    "quotePdfPage": 148,
-    "scope": "whole statement",
-    "formulaTranscription": {
-     "text": "(209) E*_{γ→Γ}(r^a_Γ) = ((1−Γ^2)/(1−γ^2)) · r^a_γ, for a = 0, 1; with r^0_γ = I − |0⟩⟨0|, r^1_γ = I − |v_γ⟩⟨v_γ| (transcribed from the page image).",
-     "kind": "transcription from the rendered page, not a quote"
-    }
-   },
-   "subclaims": [
-    {
-     "id": "a",
-     "paraphrase": "For 0 ≤ γ ≤ Γ < 1 there is an explicit CPTP qubit channel whose adjoint maps r^a_Γ to ((1−Γ^2)/(1−γ^2)) r^a_γ for both a = 0 and a = 1 (equation (209))."
-    },
-    {
-     "id": "b",
-     "quote": "For γ = Γ the channel may be identity.",
-     "pdfPage": 148
-    }
-   ],
-   "hypotheses": [
-    {
-     "kind": "literal",
-     "text": "Write the canonical rejection pair as",
-     "pdfPage": 148
-    },
-    {
-     "kind": "paraphrase",
-     "text": "0 ≤ γ ≤ Γ < 1 (in the statement); v_γ is the unit vector γ|0⟩ + sqrt(1−γ^2)|1⟩ from the two-projector decomposition.",
-     "where": "§49.1–49.2, PDF p. 147–148"
-    }
-   ],
-   "definitions": [
-    {
-     "term": "v_γ",
-     "where": "§49.1, PDF p. 147 (printed 146): where vγ = γ|0⟩+ sqrt(1−γ^2)|1⟩",
-     "status": "located"
-    },
-    {
-     "term": "r^0_γ, r^1_γ (canonical rejection pair)",
-     "where": "§49.2, PDF p. 148 (printed 147)",
-     "status": "located"
-    },
-    {
-     "term": "E* (adjoint channel)",
-     "where": "standard; not separately defined",
-     "status": "standard convention"
-    }
-   ],
-   "proof": {
-    "pdfPages": [
-     148
-    ],
-    "dependencies": []
-   },
-   "reuse": "Used by Lemma 49.2 and Theorem 49.3 (extremal-overlap compiler) on PDF p. 149; cited in the status table PDF p. 9 (printed 8); XVIII §7 (qpcp_continuation_18.pdf PDF p. 26) studies the target of this compiler.",
-   "expectedOutput": "A lane-C report (tasks/templates/c-report.json): each step of the scope marked support, gap, error or unable-to-assess, with the reason; what was left out; and, if a counterexample is offered, each hypothesis tested against it.",
-   "stop": {
-    "minutes": 60,
-    "rule": "Stop at the limit. Report the scope actually completed; list everything else as unresolved (partial is a legitimate result)."
-   },
+   "state": "moved",
    "policy": "qpcp-tasks/1-archival",
-   "confirmation": {
-    "locatorConfirmed": true,
-    "quoteVerified": true,
-    "imageChecked": true,
-    "method": "Located in the extracted page text and read on the rendered page image by a maintainer-operated agent (internal transcription); every literal quote re-verified against the page text of the bound PDF by the assembler.",
-    "date": "2026-12-19"
-   },
-   "correctionsScreen": {
-    "searched": "XVII correction list (pp. 3, 11, 163, 206; none at §49); correctionsTargetingThisVolume (XXXVIII refutation concerns XXXVII p67, unrelated); later volumes XVIII–XLIX for 'Two-state rejection contraction', 'Lemma 49.1', 'Theorem 49.3', 'extremal-overlap', 'maximal-overlap' near withdraw|retract|supersed|correct|erratum|error|refut|false",
-    "result": "nothing found"
+   "movedTo": {
+    "discussion": 376,
+    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/376",
+    "on": "2026-12-22"
    },
    "activity": {
     "activation": "not open",
     "issue": null,
     "reports": [],
     "crossChecks": []
-   },
-   "target": null,
-   "relatedTargets": [
-    {
-     "volume": "XVII",
-     "kind": "Lemma",
-     "number": "49.1",
-     "pdfPage": 148
-    }
-   ]
+   }
   },
   {
    "id": "C-XIX-01",
    "revision": 1,
    "lane": "C",
-   "state": "ready",
-   "title": "Real two-dimensional compressions of the rank-one alphabet words span all real symmetric 2x2 matrices",
-   "source": {
-    "file": "qpcp_continuation_19.pdf",
-    "sha256": "98aec3c5ebd786f5ae18677537877745f34073f8ebd58d4aaa7e48764e625f70",
-    "volume": "XIX",
-    "pdfPages": [
-     42
-    ],
-    "printedPages": [
-     "36"
-    ],
-    "locator": "Lemma 8.1"
-   },
-   "laneBRank": null,
-   "claim": {
-    "quote": "Lemma 8.1 (Real compression span). For every real isometry V : R2 −→(R2)⊗q,",
-    "quotePdfPage": 42,
-    "scope": "whole statement",
-    "formulaTranscription": {
-     "text": "(79) span_R{ V^T T_w V : w ∈ {I,0,1}^q } = Sym_2(R), where T_w ranges over tensor words in {I, r0, r1}, r0 = (I − gZ + sX)/2, r1 = (I − gZ − sX)/2, 0 < g < 1, s = sqrt(1 − g^2).",
-     "kind": "transcription from the rendered page, not a quote"
-    }
-   },
-   "subclaims": [],
-   "hypotheses": [
-    {
-     "kind": "literal",
-     "text": "Fix the real rank-one alphabet",
-     "pdfPage": 42
-    },
-    {
-     "kind": "paraphrase",
-     "text": "0 < g < 1 and s = sqrt(1 − g^2) (displayed with the alphabet); V is a real isometry from R^2 into (R^2)^{⊗q}.",
-     "where": "§8.1–8.2, PDF p. 42"
-    }
-   ],
-   "definitions": [
-    {
-     "term": "T_w (tensor words)",
-     "where": "§8.1, PDF p. 42: On a fixed q-qubit block, let Tw range over the 3q tensor words in {I, r0, r1}.",
-     "status": "located"
-    },
-    {
-     "term": "Sym_2(R)",
-     "where": "standard (real symmetric 2x2 matrices)",
-     "status": "standard convention"
-    },
-    {
-     "term": "index set {I,0,1}^q in (79)",
-     "where": "§8.1, PDF p. 42 (0,1 index r0, r1)",
-     "status": "located"
-    }
-   ],
-   "proof": {
-    "pdfPages": [
-     42
-    ],
-    "dependencies": []
-   },
-   "reuse": "First step of the §8 finite positive-cone ground-block analysis in XIX (later uses not traced). Ledger citation count 0 in this volume.",
-   "expectedOutput": "A lane-C report (tasks/templates/c-report.json): each step of the scope marked support, gap, error or unable-to-assess, with the reason; what was left out; and, if a counterexample is offered, each hypothesis tested against it.",
-   "stop": {
-    "minutes": 60,
-    "rule": "Stop at the limit. Report the scope actually completed; list everything else as unresolved (partial is a legitimate result)."
-   },
+   "state": "moved",
    "policy": "qpcp-tasks/1-archival",
-   "confirmation": {
-    "locatorConfirmed": true,
-    "quoteVerified": true,
-    "imageChecked": true,
-    "method": "Located in the extracted page text and read on the rendered page image by a maintainer-operated agent (internal transcription); every literal quote re-verified against the page text of the bound PDF by the assembler.",
-    "date": "2026-12-19"
-   },
-   "correctionsScreen": {
-    "searched": "XIX correction list (p7: g = 7/25 instance not claimed solved; concerns XVIII's alphabet, not this lemma); correctionsTargetingThisVolume (XXX on XXIX C36–C37; XL on XXXIX; unrelated); later volumes XX–XLIX for 'Real compression span' and 'Lemma 8.1' near withdraw|retract|supersed|correct|erratum|error|refut|false",
-    "result": "nothing found"
+   "movedTo": {
+    "discussion": 377,
+    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/377",
+    "on": "2026-12-22"
    },
    "activity": {
     "activation": "not open",
     "issue": null,
     "reports": [],
     "crossChecks": []
-   },
-   "target": {
-    "volume": "XIX",
-    "kind": "Lemma",
-    "number": "8.1",
-    "pdfPage": 42
-   },
-   "relatedTargets": []
+   }
   },
   {
    "id": "C-XXI-01",
@@ -5127,97 +4708,19 @@
    "id": "C-XXXVII-01",
    "revision": 1,
    "lane": "C",
-   "state": "ready",
-   "title": "Rank lower bound on the low-energy dimension from a family of supports with small incident price",
-   "source": {
-    "file": "qpcp_continuation_37.pdf",
-    "sha256": "593dc8d78dd134ae70bf2d35dd28fbe12ff89830be55735157b37a20020a1f67",
-    "volume": "XXXVII",
-    "pdfPages": [
-     58
-    ],
-    "printedPages": [
-     "58"
-    ],
-    "locator": "C755"
-   },
-   "laneBRank": null,
-   "claim": {
-    "quote": "Take any family A of distinct subsets with c(S) ≤v, v ≥0. For h > d + v, let D be the dimension of the spectral subspace of B strictly below h. More generally, D can be the rank of any projection Q satisfying (I −Q)B(I −Q) ≥h(I −Q). Then",
-    "quotePdfPage": 58,
-    "scope": "inequality (4) only; the optimal-exponent statement (5) on the same page is excluded",
-    "formulaTranscription": {
-     "text": "B = Σ_i w_i h_i (price one); c(S) = Σ_{i good, supp h_i ∩ S ≠ ∅} w_i; (4) D ≥ (1 − (d+v)/h) |A|.",
-     "kind": "transcription from the rendered page, not a quote"
-    }
-   },
-   "subclaims": [],
-   "hypotheses": [
-    {
-     "kind": "literal",
-     "text": "be one price-one list on n qubits, 0 ≤hi ≤I.",
-     "pdfPage": 58
-    },
-    {
-     "kind": "literal",
-     "text": "Some nonzero vector ψ is annihilated by every row except a family of total price d. Call the other rows good.",
-     "pdfPage": 58
-    },
-    {
-     "kind": "paraphrase",
-     "text": "A is a family of distinct subsets S ⊆ [n] with c(S) ≤ v; h > d + v.",
-     "where": "§18 C755, PDF p. 58"
-    }
-   ],
-   "definitions": [
-    {
-     "term": "c(S)",
-     "where": "§18 C755, PDF p. 58 (displayed)",
-     "status": "located"
-    },
-    {
-     "term": "good rows",
-     "where": "§18 C755, PDF p. 58",
-     "status": "located"
-    },
-    {
-     "term": "price-one list",
-     "where": "§1, PDF p. 3 (normalized list with weights)",
-     "status": "located"
-    }
-   ],
-   "proof": {
-    "pdfPages": [
-     58
-    ],
-    "dependencies": []
-   },
-   "reuse": "Restated in XXXIX §35.5 (qpcp_continuation_39.pdf PDF p. 248, 'C755–756') and XL §47.10 (qpcp_continuation_40.pdf PDF p. 301).",
-   "expectedOutput": "A lane-C report (tasks/templates/c-report.json): each step of the scope marked support, gap, error or unable-to-assess, with the reason; what was left out; and, if a counterexample is offered, each hypothesis tested against it.",
-   "stop": {
-    "minutes": 60,
-    "rule": "Stop at the limit. Report the scope actually completed; list everything else as unresolved (partial is a legitimate result)."
-   },
+   "state": "moved",
    "policy": "qpcp-tasks/1-archival",
-   "confirmation": {
-    "locatorConfirmed": true,
-    "quoteVerified": true,
-    "imageChecked": true,
-    "method": "Located in the extracted page text and read on the rendered page image by a maintainer-operated agent (internal transcription); every literal quote re-verified against the page text of the bound PDF by the assembler.",
-    "date": "2026-12-19"
-   },
-   "correctionsScreen": {
-    "searched": "XXXVII correction list (p3 C630 sign; p12 supersedes XXXV/XXXVI items); correctionsTargetingThisVolume (XXXVIII p160 refutes the §23 next experiment on p67; unrelated to §18); later volumes XXXVIII–XLIX for 'C755' near withdraw|retract|supersed|correct|erratum|error|refut|false",
-    "result": "nothing found"
+   "movedTo": {
+    "discussion": 381,
+    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/381",
+    "on": "2026-12-22"
    },
    "activity": {
     "activation": "not open",
     "issue": null,
     "reports": [],
     "crossChecks": []
-   },
-   "target": null,
-   "relatedTargets": []
+   }
   },
   {
    "id": "C-XXXVIII-01",
@@ -5444,104 +4947,19 @@
    "id": "C-XLV-01",
    "revision": 1,
    "lane": "C",
-   "state": "ready",
-   "title": "Square-root difference ratio at the midpoint threshold is at least 1/4",
-   "source": {
-    "file": "qpcp_continuation_45.pdf",
-    "sha256": "23145f5a3e089cf1e2b656a8d1d23bffcce0e0dc59d38a57933f24cea15c877c",
-    "volume": "XLV",
-    "pdfPages": [
-     12
-    ],
-    "printedPages": [
-     "12"
-    ],
-    "locator": "Theorem 3 proof, square-root ratio (unnumbered display)"
-   },
-   "laneBRank": 21,
-   "claim": {
-    "quote": "In general the square-root difference ratio is",
-    "quotePdfPage": 12,
-    "scope": "the displayed identity and inequality only (not the rest of the Theorem 3 proof)",
-    "quote2": {
-     "pdfPage": 12,
-     "text": "This yields the stated fixed lower bound."
-    },
-    "formulaTranscription": {
-     "text": "(√b − √a*)/(√b − √a) = (√b + √a)/(2(√b + √a*)) ≥ 1/4, with a* = (a + b)/2.",
-     "kind": "transcription from the rendered page, not a quote"
-    }
-   },
-   "subclaims": [
-    {
-     "id": "a",
-     "paraphrase": "Identity: (√b − √a*)/(√b − √a) = (√b + √a)/(2(√b + √a*))."
-    },
-    {
-     "id": "b",
-     "paraphrase": "The ratio is at least 1/4."
-    }
-   ],
-   "hypotheses": [
-    {
-     "kind": "literal",
-     "text": "Given fixed rational thresholds 0 ≤𝑎< 𝑏≤1,",
-     "pdfPage": 2
-    },
-    {
-     "kind": "literal",
-     "text": "On YES, 𝑉carries the entire spectral subspace of average copy energy at most 𝑎∗= (𝑎+ 𝑏)/2",
-     "pdfPage": 11
-    }
-   ],
-   "definitions": [
-    {
-     "term": "a* (midpoint threshold)",
-     "where": "Theorem 3, PDF p. 11 (printed 11)",
-     "status": "located"
-    }
-   ],
-   "proof": {
-    "pdfPages": [
-     12
-    ],
-    "dependencies": [
-     "Theorem 1 NO estimate c(√b − √a*)^2 (PDF p. 12, as its immediate form)"
-    ]
-   },
-   "reuse": "Converts the NO constant of Theorem 3 to c(√b − √a)^2/16 as stated on PDF p. 11; no later reuse found.",
-   "expectedOutput": "A lane-C report (tasks/templates/c-report.json): each step of the scope marked support, gap, error or unable-to-assess, with the reason; what was left out; and, if a counterexample is offered, each hypothesis tested against it.",
-   "stop": {
-    "minutes": 60,
-    "rule": "Stop at the limit. Report the scope actually completed; list everything else as unresolved (partial is a legitimate result)."
-   },
+   "state": "moved",
    "policy": "qpcp-tasks/1-archival",
-   "confirmation": {
-    "locatorConfirmed": true,
-    "quoteVerified": true,
-    "imageChecked": true,
-    "method": "Located in the extracted page text and read on the rendered page image by a maintainer-operated agent (internal transcription); every literal quote re-verified against the page text of the bound PDF by the assembler.",
-    "date": "2026-12-19"
-   },
-   "correctionsScreen": {
-    "searched": "XLV correction list (none); correctionsTargetingThisVolume (XLVI p14 refutes an attempted nonlinear redesign of the signed interface; XLVI p56 bibliographic note); later volumes XLVI–XLIX for 'square-root difference' and '(√b−√a)'",
-    "result": "nothing found"
+   "movedTo": {
+    "discussion": 378,
+    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/378",
+    "on": "2026-12-22"
    },
    "activity": {
     "activation": "not open",
     "issue": null,
     "reports": [],
     "crossChecks": []
-   },
-   "target": null,
-   "relatedTargets": [
-    {
-     "volume": "XLV",
-     "kind": "Theorem",
-     "number": "3",
-     "pdfPage": 11
-    }
-   ]
+   }
   },
   {
    "id": "C-XLVI-01",
@@ -5777,112 +5195,19 @@
    "id": "C-XI-01",
    "revision": 1,
    "lane": "C",
-   "state": "ready",
-   "title": "Ky Fan bound forcing many eigenvalues near an exact ground energy",
-   "source": {
-    "file": "quantum_pcp_continuation_XI_codex_agents.pdf",
-    "sha256": "7254c94331636a54c58705b8eb9a85f93b8337df9bdb7270c297e59b2825e71d",
-    "volume": "XI",
-    "pdfPages": [
-     34
-    ],
-    "printedPages": [
-     "27"
-    ],
-    "locator": "§7.4 (7.8)–(7.10)"
-   },
-   "laneBRank": 25,
-   "claim": {
-    "quote": "Since every λj ≥E0, for each 1 ≤j ≤d,",
-    "quotePdfPage": 34,
-    "scope": "the abstract spectral statements (7.8)–(7.10) given d orthonormal trials of energy ≤ E0 + ε; the λ2 bound and the derivation of ε from (7.6) are excluded",
-    "quote2": {
-     "pdfPage": 34,
-     "text": "In particular,"
-    },
-    "formulaTranscription": {
-     "text": "(7.8) Σ_{j=1}^{d} (λ_j − E0) ≤ dε;  (7.9) λ_j ≤ E0 + dε/(d − j + 1) for 1 ≤ j ≤ d;  (7.10) λ_{⌈d/2⌉} ≤ E0 + 2ε.",
-     "kind": "transcription from the rendered page, not a quote"
-    }
-   },
-   "subclaims": [
-    {
-     "id": "a",
-     "paraphrase": "(7.8): the sum over the lowest d eigenvalues of (λ_j − E0) is at most dε."
-    },
-    {
-     "id": "b",
-     "paraphrase": "(7.9): λ_j ≤ E0 + dε/(d − j + 1) for each 1 ≤ j ≤ d."
-    },
-    {
-     "id": "c",
-     "paraphrase": "(7.10): λ_{⌈d/2⌉} ≤ E0 + 2ε."
-    }
-   ],
-   "hypotheses": [
-    {
-     "kind": "literal",
-     "text": "Suppose its honest state is an exact ground state of H with energy E0.",
-     "pdfPage": 34
-    },
-    {
-     "kind": "literal",
-     "text": "Every one has energy at most E0+ε.",
-     "pdfPage": 34
-    },
-    {
-     "kind": "paraphrase",
-     "text": "H = Σ_a w_a A_a with w_a ≥ 0, Σ w_a = 1, 0 ⪯ A_a ⪯ I; d mutually orthonormal trials; eigenvalues λ_1 ≤ λ_2 ≤ … with multiplicity.",
-     "where": "§7.4, PDF p. 34"
-    }
-   ],
-   "definitions": [
-    {
-     "term": "protected-sector trials, d = 2^n (or 2^{nR})",
-     "where": "§7.4, PDF p. 34; trials from §7.2, PDF p. 33",
-     "status": "located"
-    },
-    {
-     "term": "ε",
-     "where": "§7.4, PDF p. 34 (ε = sqrt(τ_H) or k sqrt(τ_H)), from (7.6) PDF p. 33",
-     "status": "located"
-    }
-   ],
-   "proof": {
-    "pdfPages": [
-     34
-    ],
-    "dependencies": [
-     "Ky Fan variational principle",
-     "(7.6) for the trial energy bound (excluded from scope)"
-    ]
-   },
-   "reuse": "XI §29 (29.12)–(29.13), PDF p. 101, per the lane-B shortlist.",
-   "expectedOutput": "A lane-C report (tasks/templates/c-report.json): each step of the scope marked support, gap, error or unable-to-assess, with the reason; what was left out; and, if a counterexample is offered, each hypothesis tested against it.",
-   "stop": {
-    "minutes": 60,
-    "rule": "Stop at the limit. Report the scope actually completed; list everything else as unresolved (partial is a legitimate result)."
-   },
+   "state": "moved",
    "policy": "qpcp-tasks/1-archival",
-   "confirmation": {
-    "locatorConfirmed": true,
-    "quoteVerified": true,
-    "imageChecked": true,
-    "method": "Located in the extracted page text and read on the rendered page image by a maintainer-operated agent (internal transcription); every literal quote re-verified against the page text of the bound PDF by the assembler.",
-    "date": "2026-12-19"
-   },
-   "correctionsScreen": {
-    "searched": "XI correction list (p22 ABN improvement refuted; p146, p175 supersede open-interface listings; none at §7); correctionsTargetingThisVolume (XXXII on XXXI C283; unrelated); later volumes XII–XLIX for 'Ky Fan', '(7.9)', '(7.10)', 'protected-sector trials' near withdraw|retract|supersed|correct|erratum|error|refut|false",
-    "result": "nothing found"
+   "movedTo": {
+    "discussion": 379,
+    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/379",
+    "on": "2026-12-22"
    },
    "activity": {
     "activation": "not open",
     "issue": null,
     "reports": [],
     "crossChecks": []
-   },
-   "target": null,
-   "relatedTargets": []
+   }
   },
   {
    "id": "C-XXIV-02",
@@ -10513,5 +9838,6 @@
   }
  ],
  "searchNote": "Correction and later-answer searches covered the local text set of Volumes IX–XLIX and the companion note, except Volume XLII, which is outside the search. 'No hit' is a dated search result, not proof that a claim is uncorrected or a question still open.",
- "readyMeans": "Ready means a located, sufficiently specified checking target. It does not mean the claim is true, or that anyone has checked it. Finding a gap in a claim whose printed statement is complete is a proper lane-C result."
+ "readyMeans": "Ready means a located, sufficiently specified checking target. It does not mean the claim is true, or that anyone has checked it. Finding a gap in a claim whose printed statement is complete is a proper lane-C result.",
+ "movedNote": "A card in state moved was posted as a thread in the Open sub-problems category of the project's GitHub Discussions on the date it gives. It keeps only its id, revision, lane, policy and a pointer to its thread: no task text. The thread holds the question and every answer."
 }

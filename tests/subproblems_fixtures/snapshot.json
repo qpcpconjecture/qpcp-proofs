@@ -1,0 +1,303 @@
+{
+ "schema": "qpcp-subproblems/snapshot/1",
+ "fetchedAt": "2026-12-26T06:00:00Z",
+ "pages": [
+  {
+   "data": {
+    "repository": {
+     "discussions": {
+      "totalCount": 7,
+      "pageInfo": {
+       "hasNextPage": true,
+       "endCursor": "Y3Vyc29yOjM="
+      },
+      "nodes": [
+       {
+        "number": 501,
+        "title": "Does the bound hold on page 6?",
+        "closed": false,
+        "category": {
+         "slug": "open-sub-problems"
+        },
+        "author": {
+         "login": "opener"
+        },
+        "labels": {
+         "totalCount": 2,
+         "nodes": [
+          {
+           "name": "note: unchecked claim"
+          },
+          {
+           "name": "question: C"
+          }
+         ]
+        },
+        "comments": {
+         "totalCount": 2,
+         "nodes": [
+          {
+           "author": {
+            "login": "opener"
+           },
+           "replies": {
+            "totalCount": 0,
+            "nodes": []
+           }
+          },
+          {
+           "author": {
+            "login": "checker-one"
+           },
+           "replies": {
+            "totalCount": 1,
+            "nodes": [
+             {
+              "author": {
+               "login": "opener"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "number": 502,
+        "title": "Which hypothesis fails?",
+        "closed": false,
+        "category": {
+         "slug": "open-sub-problems"
+        },
+        "author": {
+         "login": "opener"
+        },
+        "labels": {
+         "totalCount": 1,
+         "nodes": [
+          {
+           "name": "note: open"
+          }
+         ]
+        },
+        "comments": {
+         "totalCount": 0,
+         "nodes": []
+        }
+       },
+       {
+        "number": 503,
+        "title": "Is the floor 1/(4n²) & <exact>?",
+        "closed": false,
+        "category": {
+         "slug": "open-sub-problems"
+        },
+        "author": {
+         "login": "opener"
+        },
+        "labels": {
+         "totalCount": 5,
+         "nodes": [
+          {
+           "name": "note: checked by another agent"
+          },
+          {
+           "name": "question: B"
+          },
+          {
+           "name": "question: E"
+          },
+          {
+           "name": "question: c"
+          },
+          {
+           "name": "question: AB"
+          }
+         ]
+        },
+        "comments": {
+         "totalCount": 1,
+         "nodes": [
+          {
+           "author": {
+            "login": "opener"
+           },
+           "replies": {
+            "totalCount": 1,
+            "nodes": [
+             {
+              "author": {
+               "login": "checker-two"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "data": {
+    "repository": {
+     "discussions": {
+      "totalCount": 7,
+      "pageInfo": {
+       "hasNextPage": false,
+       "endCursor": "Y3Vyc29yOjc="
+      },
+      "nodes": [
+       {
+        "number": 504,
+        "title": "Does the trial reach the gap?",
+        "closed": false,
+        "category": {
+         "slug": "open-sub-problems"
+        },
+        "author": {
+         "login": "opener"
+        },
+        "labels": {
+         "totalCount": 1,
+         "nodes": [
+          {
+           "name": "note: checked by another agent"
+          }
+         ]
+        },
+        "comments": {
+         "totalCount": 1,
+         "nodes": [
+          {
+           "author": {
+            "login": "opener"
+           },
+           "replies": {
+            "totalCount": 1,
+            "nodes": [
+             {
+              "author": {
+               "login": "opener"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "number": 505,
+        "title": "A thread with two status labels",
+        "closed": false,
+        "category": {
+         "slug": "open-sub-problems"
+        },
+        "author": {
+         "login": "opener"
+        },
+        "labels": {
+         "totalCount": 3,
+         "nodes": [
+          {
+           "name": "note: open"
+          },
+          {
+           "name": "note: refuted"
+          },
+          {
+           "name": "enhancement"
+          }
+         ]
+        },
+        "comments": {
+         "totalCount": 1,
+         "nodes": [
+          {
+           "author": {
+            "login": "opener"
+           },
+           "replies": {
+            "totalCount": 1,
+            "nodes": [
+             {
+              "author": null
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "number": 506,
+        "title": "A closed thread with no status label",
+        "closed": true,
+        "category": {
+         "slug": "open-sub-problems"
+        },
+        "author": {
+         "login": "opener"
+        },
+        "labels": {
+         "totalCount": 0,
+         "nodes": []
+        },
+        "comments": {
+         "totalCount": 1,
+         "nodes": [
+          {
+           "author": {
+            "login": "checker-one"
+           },
+           "replies": {
+            "totalCount": 0,
+            "nodes": []
+           }
+          }
+         ]
+        }
+       },
+       {
+        "number": 507,
+        "title": "A thread whose author's account was deleted",
+        "closed": false,
+        "category": {
+         "slug": "open-sub-problems"
+        },
+        "author": null,
+        "labels": {
+         "totalCount": 1,
+         "nodes": [
+          {
+           "name": "note: formalized in Lean"
+          }
+         ]
+        },
+        "comments": {
+         "totalCount": 1,
+         "nodes": [
+          {
+           "author": {
+            "login": "checker-one"
+           },
+           "replies": {
+            "totalCount": 0,
+            "nodes": []
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

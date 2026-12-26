@@ -751,6 +751,11 @@ jobs:
       - name: The research-task board draft (read-only validation; no task is run)
         run: python3 -I tests/test_task_board.py
 
+      # The index over the Open sub-problems threads: fixtures, the committed JSON and page,
+      # and that nothing runs it. No network: its one fetch step is tested against a stand-in gh.
+      - name: The sub-problems index (fixtures and the committed page; no network)
+        run: python3 -I tests/test_subproblems_index.py
+
       - name: A volunteer's first hour (setup stop, submission card, pins, proposal bot)
         run: python3 -I tests/test_onboarding.py
 

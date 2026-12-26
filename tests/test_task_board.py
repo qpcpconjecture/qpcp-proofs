@@ -2,7 +2,8 @@
 """The research-task board (tasks/, scripts/task_board.py, docs/tasks.html). No network, no Git writes, and no
 submitted script is executed: the board is data, and these tests read it.
 
-  1. Catalogue schema: the committed catalogue is valid; each broken field is caught.
+  1. Catalogue schema: the committed catalogue is valid; each broken field is caught. The eight cards posted as
+     Open sub-problems threads are pointers only (state moved): no task text, each to its own thread.
   2. Ready versus candidate: what makes a card ready; lane D never ready; candidates are never opened.
   3. Corrections: no card targets a ledger item a later volume withdraws, refutes or supersedes (or corrects
      without naming the corrected version), nor names a withdrawn claim number.
@@ -50,6 +51,11 @@ tb = load_module("task_board", ROOT / "scripts" / "task_board.py")
 CAT = tb.load()
 CARDS = CAT["cards"]
 READY = [c for c in CARDS if c["state"] == "ready"]
+MOVED = [c for c in CARDS if c["state"] == "moved"]
+LIVE = [c for c in CARDS if c["state"] != "moved"]
+# The eight cards posted as Open sub-problems threads on 2026-12-22, and their threads.
+MOVED_TO = {"C-XXXIX-01": 374, "C-CN-01": 375, "C-XVII-01": 376, "C-XIX-01": 377, "C-XLV-01": 378, "C-XI-01": 379,
+            "C-XXII-01": 380, "C-XXXVII-01": 381}
 
 
 def broken(mutate, card_index=None):
@@ -135,8 +141,43 @@ evil_src = copy.deepcopy(CAT)
 evil_src["sources"][srcf]["path"] = "javascript:void(0)"
 check("1. the renderer never emits a source path's scheme: links are built from the validated file name",
       "javascript:" not in tb.render(evil_src))
-for k in ("asOf", "searchNote", "readyMeans"):
+for k in ("asOf", "searchNote", "readyMeans", "movedNote"):
     check(f"1. caught: the catalogue without {k}", broken(lambda cat: cat.pop(k)) != [])
+
+print("1b. cards moved to Discussions threads: pointers only")
+check("1b. exactly the eight posted cards are moved, each to its own thread, with the thread's own URL",
+      {c["id"]: c["movedTo"]["discussion"] for c in MOVED} == MOVED_TO
+      and all(c["movedTo"]["url"] == f"https://github.com/qpcpconjecture/qpcp-proofs/discussions/{MOVED_TO[c['id']]}"
+              and c["movedTo"]["on"] == "2026-12-22" for c in MOVED), {c["id"]: c.get("movedTo") for c in MOVED})
+check("1b. a moved card keeps only id, revision, lane, state, policy, movedTo and its not-open activity: no task text",
+      all(set(c) == tb.MOVED_KEYS and c["activity"] == tb.DRAFT_ACTIVITY for c in MOVED))
+OLD_TEXT = ("Ky Fan bound forcing many eigenvalues", "Schmidt spectrum of a graph-state amplitude", "canonical rejections by the same scalar",
+            "rank-one alphabet words", "Square-root difference ratio", "strictly amplify normalized Hamming weight",
+            "Least eigenvalue of I - (A+B)/2", "small incident price")
+check("1b. none of the eight cards' old titles is left in the catalogue or on the board page",
+      not any(w in text or w in board for w in OLD_TEXT
+              for text, board in [((ROOT / "tasks" / "catalogue.json").read_text(encoding="utf-8"),
+                                   (ROOT / "docs" / "tasks.html").read_text(encoding="utf-8"))]))
+mi = first(lambda c: c["state"] == "moved")
+for desc, mut in [
+    ("a moved card that keeps its title", lambda c: c.update(title="x")),
+    ("a moved card that keeps its claim", lambda c: c.update(claim={"quote": "x"})),
+    ("a moved card that keeps its source", lambda c: c.update(source={"file": "x.pdf"})),
+    ("a moved card that keeps its expected output", lambda c: c.update(expectedOutput="x")),
+    ("a moved card without movedTo", lambda c: c.pop("movedTo")),
+    ("a card with movedTo whose state is ready", lambda c: c.update(state="ready")),
+    ("a moved card pointing to another host", lambda c: c["movedTo"].update(url="https://example.com/discussions/374")),
+    ("a moved card whose url and number disagree", lambda c: c["movedTo"].update(discussion=c["movedTo"]["discussion"] + 1)),
+    ("a moved card with a boolean thread number", lambda c: c["movedTo"].update(discussion=True)),
+    ("a moved card without its date", lambda c: c["movedTo"].pop("on")),
+    ("a moved card with an extra pointer field", lambda c: c["movedTo"].update(title="x")),
+    ("a moved card opened", lambda c: c["activity"].update(activation="available")),
+    ("a moved card with a lane that does not match its id", lambda c: c.update(lane="E")),
+]:
+    check(f"1b. caught: {desc}", broken(mut, mi) != [], "no problem reported")
+check("1b. caught: two moved cards pointing to the same thread",
+      broken(lambda cat: [c["movedTo"].update(discussion=374, url="https://github.com/qpcpconjecture/qpcp-proofs/discussions/374")
+                          for c in cat["cards"] if c["state"] == "moved"]) != [])
 
 # ---------------------------------------------------------------------------------------------------------------
 print("2. ready versus candidate")
@@ -169,7 +210,7 @@ for desc, mut, i in [
 ]:
     check(f"2. caught: {desc}", broken(mut, i) != [], "no problem reported")
 BY = {c["id"]: c for c in CARDS}
-HELD = ("C-XXII-01", "C-XXVIII-01", "C-XXIX-01", "C-XXXII-01", "C-XXXVI-01", "C-XXXI-01", "C-XLIII-REC-01", "C-XXXV-01")
+HELD = ("C-XXVIII-01", "C-XXIX-01", "C-XXXII-01", "C-XXXVI-01", "C-XXXI-01", "C-XLIII-REC-01", "C-XXXV-01")
 for cid in HELD:
     c = BY[cid]
     # The narrowing (revision 2) is stated in the scope change, or kept in its history after a later cleanup.
@@ -190,15 +231,12 @@ x = BY["C-XLIII-REC-01"]
 check("2. C-XLIII-REC-01: the inherited moment estimate and C728/C729 are provenance, not dependencies",
       not any(("moment" in d or "C728" in d or "C729" in d) for d in x["proof"]["dependencies"])
       and "C728" in x["outOfScopeProvenance"][0]["text"])
-x = BY["C-XXII-01"]
-check("2. C-XXII-01: the excluded realization is out of the formula transcription, kept as context",
-      "A_i" not in x["claim"]["formulaTranscription"]["text"] and "A_i" in x["excludedContext"][0]["text"])
 x = BY["C-XXXVI-01"]
 check("2. C-XXXVI-01: the rejection-fraction sentence is out of the claim quote, kept as context",
       "rejection fraction" not in x["claim"]["quote"] and "rejection fraction" in x["excludedContext"][0]["text"])
 check("2. the cleaned cards are revision 3 and keep revision 2's scope change as history; confirmation dates unchanged",
       all(BY[k]["revision"] == 3 and BY[k]["scopeChange"]["history"][0]["fromRevision"] == 1
-          for k in ("C-XXXII-01", "C-XLIII-REC-01", "C-XXII-01", "C-XXXVI-01")))
+          for k in ("C-XXXII-01", "C-XLIII-REC-01", "C-XXXVI-01")))
 check("4. the compact list shows a contextual subclaim's role (C-XXX-01 (b), (c); C-XVIII-01 (e))",
       all(f"({sid}) [context (out of scope" in tb._question(BY[cid])
           for cid, sid in (("C-XXX-01", "b"), ("C-XXX-01", "c"), ("C-XVIII-01", "e"))))
@@ -233,7 +271,7 @@ check("3. no card targets or names an excluded or marked statement", not any(K(r
 NUMS = {e["claimNumber"] for e in CAT["excludedClaimNumbers"]}
 check("3. no card names a withdrawn, refuted or superseded claim number",
       not any(set(re.findall(r"\bC\d{2,4}\b", (c.get("title") or "") + " " + (c["source"].get("locator") or ""))) & NUMS
-              for c in CARDS))
+              for c in LIVE))
 text = (ROOT / "tasks" / "catalogue.json").read_text(encoding="utf-8")
 check("3. references are (volume, kind, number) with the bound PDF page: no bare key such as XLVII:1 anywhere",
       '"ledgerId"' not in text and '"relatedLedgerIds"' not in text
@@ -259,7 +297,8 @@ page = (ROOT / "docs" / "tasks.html").read_text(encoding="utf-8")
 check("4. docs/tasks.html is exactly what the generator renders from the catalogue", tb.render(CAT) == page)
 check("4. the standing label is shown verbatim", f"<b>{tb.LABEL}</b>" in page)
 total_line = re.search(r'<p class="small sans" id="task-totals">(.*?)</p>', page, re.S)
-want = "; ".join(f"lane {l}: {counts.get((l, 'ready'), 0)} ready, {counts.get((l, 'candidate'), 0)} candidate" for l in ("C", "E", "D"))
+want = "; ".join(f"lane {l}: {counts.get((l, 'ready'), 0)} ready, {counts.get((l, 'candidate'), 0)} candidate"
+                 + (f", {counts[(l, 'moved')]} moved" if counts.get((l, "moved")) else "") for l in ("C", "E", "D"))
 check("4. the totals line matches the catalogue and is labelled as inventory and workload totals",
       bool(total_line) and f"{len(CARDS)} cards: {want}." in total_line.group(1)
       and "inventory and workload totals, not results" in total_line.group(1), total_line.group(1) if total_line else "")
@@ -294,8 +333,15 @@ class Rows(html.parser.HTMLParser):
 
 rp = Rows()
 rp.feed(page)
-check("4. one table row per card, with the six columns (lane, task, source and page, question, expected output, state)",
-      len(rp.rows) == len(CARDS) and all(len(r) == 6 for r in rp.rows), (len(rp.rows), len(CARDS)))
+check("4. one table row per card not moved, with the six columns (lane, task, source and page, question, expected output, "
+      "state)", len(rp.rows) == len(LIVE) and all(len(r) == 6 for r in rp.rows), (len(rp.rows), len(LIVE)))
+moved_list = re.search(r'<ul id="moved-list">(.*?)</ul>', page, re.S)
+check("4. each moved card is one line linking its thread, and nothing more",
+      bool(moved_list) and moved_list.group(1).count("<li ") == len(MOVED) == 8
+      and all(f'<li id="{c["id"]}"><span class="mono">{c["id"]} r{c["revision"]}</span>: now '
+              f'<a href="{c["movedTo"]["url"]}">Open sub-problems thread #{c["movedTo"]["discussion"]}</a> '
+              f'(posted {c["movedTo"]["on"]}).</li>' in moved_list.group(1) for c in MOVED))
+check("4. the board's opening note links the index of the threads", 'href="subproblems.html"' in page.split('id="task-moved"')[1].split("</p>")[0])
 FACT = re.compile(r"^(not open \(draft; nothing activated\)|available|claimed); reports published: \d+; "
                   r"cross-checks received: \d+(; reported: agreement \d+, disagreement \d+, unknown \d+)?$")
 state_lines = [r[5].split("\n") for r in rp.rows]
@@ -312,8 +358,8 @@ check("4. card text is escaped, never rendered as markup", "<script>alert(1)</sc
       and "&lt;script&gt;alert(1)&lt;/script&gt;" in tb.render(evil))
 check("4. the page uses the site chrome only (no feed, no new script)",
       page.count("<script") == 2 and 'src="assets/site.js"' in page and "loadStatus" not in page)
-check("4. every card has a full-card view on the page", page.count('<details id="') == len(CARDS)
-      and all(f'<details id="{c["id"]}">' in page for c in CARDS))
+check("4. every card not moved has a full-card view on the page; a moved card has none", page.count('<details id="') == len(LIVE)
+      and all(f'<details id="{c["id"]}">' in page for c in LIVE))
 for c in (BY["C-XXXI-01"], BY["C-XLIII-REC-01"]):
     view = page.split(f'<details id="{c["id"]}">')[1].split("</details>")[0]
     check(f"4. {c['id']}'s full card shows hypotheses, definitions, proof locations, confirmation and the correction search",

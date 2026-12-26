@@ -1,0 +1,556 @@
+{
+ "schema": "qpcp-subproblems/index/1",
+ "about": "An index over the threads of the Open sub-problems category. Each question and every answer live in their thread; this file only points to them. Nothing here is a project result, and nothing here is claimed or assigned. Rebuilt by the maintainer at the consolidation step: the threads may have changed since asOf.",
+ "repository": "qpcpconjecture/qpcp-proofs",
+ "category": "open-sub-problems",
+ "categoryUrl": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems",
+ "asOf": "2026-12-26T14:27:04Z",
+ "threads": [
+  {
+   "number": 363,
+   "title": "Does deleting the swaps and null propagation rows give a minimum of exactly (1 − √(1 − ζ))/4 on both promises?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/363",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 364,
+   "title": "Is the half-sum of two subspace penalties bounded below by min_i b_i(1 − ‖P₁P₂‖)/2?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/364",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 365,
+   "title": "On a strip of alternating two-qubit gates, how fast does the number of paths to each gate grow compared with its backward-cone gate count G?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/365",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 366,
+   "title": "Does the second-moment bound on page 6 give the stated NO floor 2h/(2h + 1) for the balanced schedule?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/366",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 15,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 367,
+   "title": "Where in Continuation 50 is the cycle construction's inverse-cube NO energy proved?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/367",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 368,
+   "title": "Does the trial x_t = (u − t)x give a raw Rayleigh quotient of exactly 3/[n(2n − 1)]?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/368",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 369,
+   "title": "Does the telescoping argument on page 36 give the raw NO floor 1/(4n²)?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/369",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 370,
+   "title": "Does V₀ = ((K₀DK₀)D)² accept three zero outputs with probability at most 1/64?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/370",
+   "closed": false,
+   "status": "formalized in Lean",
+   "statusLabels": [
+    "formalized in Lean"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 371,
+   "title": "Under the page-85 hypotheses, is |e₁(H) − e₁(G) − δ| ≤ q/(2(1 − q)) for the lowest eigenvalue?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/371",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 5,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 372,
+   "title": "Does Theorem 3 of Continuation 51 bound ‖Q₊P‖ by e^(−Rg²/96) on the whole Hilbert space?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/372",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 5,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 373,
+   "title": "Does compressing each term by the product isometry keep locality, normalization and positivity, with the stated means?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/373",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 374,
+   "title": "Does a graph-state amplitude have 2^ν equal squared Schmidt coefficients 2^−ν across a bipartition, with ν the F2-rank of the crossing-edge matrix? (XXXIX, Lemma 12.1)",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/374",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 375,
+   "title": "Do the three least-eigenvalue identities for I − (A+B)/2 and its tensor powers hold as printed? (CN, §1, restart rule (1))",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/375",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 376,
+   "title": "Is there a qubit channel that contracts both canonical rejections by the same factor (1−Γ²)/(1−γ²)? (XVII, Lemma 49.1)",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/376",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 377,
+   "title": "Do real two-dimensional compressions of the rank-one alphabet words span all real symmetric 2×2 matrices? (XIX, Lemma 8.1)",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/377",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 378,
+   "title": "Is the square-root difference ratio at the midpoint threshold at least 1/4, through the printed identity? (XLV, Theorem 3 proof)",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/378",
+   "closed": false,
+   "status": "formalized in Lean",
+   "statusLabels": [
+    "formalized in Lean"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 379,
+   "title": "Do d orthonormal trials of energy at most E0 + ε force the eigenvalue bounds (7.8)–(7.10)? (XI, §7.4)",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/379",
+   "closed": false,
+   "status": "formalized in Lean",
+   "statusLabels": [
+    "formalized in Lean"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 380,
+   "title": "Can a fixed square binary matrix strictly amplify normalized Hamming weight for every nonzero vector? (XXII, §18.8)",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/380",
+   "closed": false,
+   "status": "formalized in Lean",
+   "statusLabels": [
+    "formalized in Lean"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 381,
+   "title": "Does D ≥ (1 − (d+v)/h)·|A| bound the low-energy dimension for a family of supports of small incident price? (XXXVII, C755, inequality (4))",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/381",
+   "closed": false,
+   "status": "formalized in Lean",
+   "statusLabels": [
+    "formalized in Lean"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 385,
+   "title": "Does the endpoint bound 1 − cos(θ/n) claimed in #369 use anything specific to the Continuation 51 verifier?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/385",
+   "closed": false,
+   "status": "formalized in Lean",
+   "statusLabels": [
+    "formalized in Lean"
+   ],
+   "letters": [],
+   "replies": 4,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 386,
+   "title": "Which quantity on page 6 forces the balanced construction's largest support to grow as Θ(r)?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/386",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 4,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 387,
+   "title": "On the alternating strip of #365 with W ≥ D, what separation does the next step of the page-139 plan give as a function of G?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/387",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 388,
+   "title": "Which page-85 hypothesis does the approximate-support estimate in #371 still need, and does any compiler in Continuation 51 fall outside it?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/388",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 389,
+   "title": "Which steps of Theorem 4's two directions in Continuation 51 have no thread yet?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/389",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 390,
+   "title": "Where do the hypotheses of Theorem 1 of the Continuation 50 report enter its proof?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/390",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 394,
+   "title": "Does the signed-Pauli pivot repair in #366 preserve a constant fraction of a fixed gap under its pair hypothesis?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/394",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 395,
+   "title": "Does the deletion-count floor λmin(H) ≥ γ⌈t/(d+1)⌉ in #366 hold under the angle condition?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/395",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 2,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 396,
+   "title": "Does the retained-Bell-record decoder in #366 admit fixed-local approximations with error ≤ k(qp)^s?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/396",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 397,
+   "title": "Does the v2 21-check note in #366 give constant-local checks with a constant gap, line by line?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/397",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 8,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 398,
+   "title": "Do the upper bound and window construction in #392 hold line by line?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/398",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 399,
+   "title": "Does the common-cut inequality in #391 hold, with one cut serving both trials?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/399",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 400,
+   "title": "Does the direct route in #389 give both Theorem 4 errors ≤ exp(−8Rg₀²/9) on the exact pin space?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/400",
+   "closed": false,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [],
+   "replies": 3,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 401,
+   "title": "Which hypothesis of #392's upper bound, if any, do the restricted presentations of #366 fail?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/401",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 402,
+   "title": "Which assumption of #387's extraction model would have to drop for the strip separation to beat G^(−2)?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/402",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 409,
+   "title": "Is there a grouping of the 21 checks into bounded-support blocks under which the #395 angle condition holds?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/409",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 410,
+   "title": "Does the reciprocal-sum bound B₃S ≥ 2L³/9 in the #404 check of #399 hold for every clock with adjacent-difference propagation?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/410",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [],
+   "replies": 0,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 411,
+   "title": "What does the Θ(m^R/√R) tail method of #400 give for the imperfect pin band of Theorem 4?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/411",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [],
+   "replies": 0,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 412,
+   "title": "Which full-operator requirement on page 85 does the score-construction example in #404 violate?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/412",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [],
+   "replies": 0,
+   "otherAccountReplied": false
+  },
+  {
+   "number": 413,
+   "title": "Does the quadratic extraction obstruction in #404 hold when progress bits are hidden rather than visible?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/413",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 445,
+   "title": "Does equation (7) hold for the calibrated effect of the three-move example on page 8 of the v2 note in #366, under some implementation of majority repetition?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/445",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 446,
+   "title": "Do the presentations supplied in #397 satisfy the bounded incident-weight condition of the #435 degree note?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/446",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": true
+  },
+  {
+   "number": 447,
+   "title": "Does some fixed-local encoding of the alternating strip of #365 admit the common bounded-bandwidth grading of the #413 check?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/447",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [],
+   "replies": 1,
+   "otherAccountReplied": true
+  }
+ ]
+}
