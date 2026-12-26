@@ -710,7 +710,7 @@ proof text, ever.
   `tests/test_volumes_batch.py` (check 9) and the per-volume guards allow
   exactly those records to name their own source; the published Volume VIII
   and Volume XI decisions stay as dated history. Admitted so far
-  (cumulative): S134 to S167.
+  (cumulative): S134 to S200.
 - Issues come from `python3 scripts/create_issues.py` after the merge, never
   before (an issue invites claims on a statement that is not on main), and not
   through the contributed `L<issue>` proposal route.
