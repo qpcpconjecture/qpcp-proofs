@@ -8,7 +8,8 @@
      exactly as QPCP/Statements.lean has it, the class and count kind of
      steps.json, the Mathlib pin of lake-manifest.json, and every required
      section (the shorter form of the discussion admissions decision for the
-     steps admitted under it, section 15); it contains no proof.
+     steps admitted under it, section 15, and for the steps admitted under the
+     volumes admissions decision, section 18); it contains no proof.
   3. Statements and steps agree: every `def Sxxx : Prop` has one steps.json
      entry and every entry one definition; ids are unique and in order, so a
      dropped candidate leaves a gap and no id is reused.
@@ -158,10 +159,35 @@
      hash, with another source's hash, or with derivedFrom on its step. The
      decision page's dated update line (directly after the correction line)
      and its batch 2 sentence in the tests-and-pins list are pinned whole,
-     with negative controls. The
-     admitted kinds are then 11 exercise, 14 library application, 24 program
+     with negative controls. (The
+     admitted kinds were then 11 exercise, 14 library application, 24 program
      target; classes 34 lemma, 15 program-step; 18 exercise-flagged steps; and
-     the steps 109.
+     the steps 109; section 18 has the current totals.)
+ 17. The check row of each discussion-sourced record (S121 to S133) binds its
+     check comment and names that comment's author as the GitHub API gave it
+     (pinned here; a check by the maintainer's account is pinned by a marker,
+     its login read from maintainers.json and never written here), and the
+     decision page's two lists of steps checked by the maintainer's account
+     are exactly those. Negative controls: another author, the maintainer's
+     account for another's check or the reverse, another comment, another
+     list.
+ 18. Volumes admissions batch 1 (the volumes admissions decision,
+     docs/volumes-admissions-decision.html): exactly S134 to S167 are added,
+     the next ids after S133, with no deps, background, label or derivedFrom,
+     each retaining its valid admission record in the shorter form, with the
+     program, difficulty, kind, class and exercise flag recommended in its
+     record, in a "Volumes admissions batch 1" section. Each record names the
+     decision, its own source file, that file's SHA-256 as
+     docs/volumes/index.json gives it and its PDF page, carries the class line
+     and the internal-review sentence, says the step has no derivedFrom, and
+     names no review, no other volume file or hash and no recovered LaTeX.
+     Each issue text carries the class line. The decision page's instant and
+     cumulative list, MAINTAINERS.md's range and the three volumes-page
+     sentences (Continuation 51 and Continuation 50 ledger items, the archive
+     list's item) are pinned whole, with negative controls. The admitted
+     kinds are then 14 exercise, 35 library application, 34 program target;
+     classes 65 lemma, 18 program-step; 21 exercise-flagged steps; and the
+     steps 143.
 """
 
 import importlib.util
@@ -186,6 +212,11 @@ SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses
 DISCUSSION = ["S121", "S122", "S123", "S124", "S125", "S126", "S127", "S128"]
 # Discussion batch 2, under the same decision and record form.
 DISCUSSION2 = ["S129", "S130", "S131", "S132", "S133"]
+# The volumes admissions decision (docs/volumes-admissions-decision.html): the same shorter form, for exactly the
+# steps admitted under it (section 18).
+VOLUMES1 = [f"S{n}" for n in range(134, 168)]
+# Those of them whose own source is Continuation 51 (section 18 pins every source).
+C51_VOLUMES1 = [f"S{n}" for n in (*range(134, 143), *range(150, 155))]
 DISCUSSION_SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses", "## Empty and zero cases",
                        "## Non-vacuity instance", "## Relationship", "## Scope and what it does not show"]
 CLASS_TEXT = {"definitional": "(i) definitional", "lemma": "(ii) genuine lemma", "program-step": "(iii) a specific step"}
@@ -233,7 +264,7 @@ for s in admitted:
         problems.append("kind")
     if pin not in rec:
         problems.append("Mathlib pin")
-    problems += [h for h in (DISCUSSION_SECTIONS if sid in DISCUSSION + DISCUSSION2 else SECTIONS) if h not in rec]
+    problems += [h for h in (DISCUSSION_SECTIONS if sid in DISCUSSION + DISCUSSION2 + VOLUMES1 else SECTIONS) if h not in rec]
     if re.search(r"\btheorem\s+QPCP\.Proof|:=\s*by\b|^\s*(simp|rw|exact|intro|apply)\b", rec, re.M):
         problems.append("proof text")
     check(f"2. {sid}'s record is complete and matches the statement", not problems, problems)
@@ -928,8 +959,9 @@ check("15. each discussion step's issue text carries its record's class label (S
       [i for i, b in iss15.items() if label15(i) not in b.lower()])
 c51_named = sorted(p_.stem for p_ in (ROOT / "admissions").glob("S*.md")
                    if any(t_ in p_.read_text() for t_ in C51_15))
-check("15. only S121, S122, S127 and S133, whose manuscript source it is, name the Continuation 51 file or hash among the "
-      "admission records", c51_named == sorted(C51_SOURCED15), c51_named)
+check("15. only S121, S122, S127 and S133, whose manuscript source it is, and the volumes-admissions records whose "
+      "own source it is (section 18), name the Continuation 51 file or hash among the admission records",
+      c51_named == sorted(list(C51_SOURCED15) + C51_VOLUMES1), c51_named)
 r127 = (ROOT / "admissions" / "S127.md").read_text() if (ROOT / "admissions" / "S127.md").is_file() else ""
 check("15. S127's record says the outside Lean file does not prove it as written",
       "It does **not** prove this statement as written" in r127 and "reduced real model" in r127)
@@ -950,6 +982,8 @@ C51_LEDGER15 = ('<li id="continuation-51-ledger"><b>Not in any volumes ledger.</
                 'ledger, and no step has it as its <code>derivedFrom</code> source. Four discussion-sourced steps, '
                 + ", ".join(sorted(C51_SOURCED15)[:-1]) + " and " + sorted(C51_SOURCED15)[-1]
                 + ', cite it as a manuscript source; see the <a href="discussions-admissions-decision.html">discussion '
+                'admissions decision</a>. Fourteen steps admitted under the volumes admissions decision, S134 to S142 '
+                'and S150 to S154, cite it as their source; see the <a href="volumes-admissions-decision.html">volumes '
                 'admissions decision</a>.</li>')
 
 
@@ -980,8 +1014,8 @@ neg_res15 = [("the earlier 'counted, credited or admitted' wording",
 check("15. negative controls: each altered research standing sentence is refused",
       all(r_ != res15f and not standing15_ok(r_) for _, r_ in neg_res15),
       [n_ for n_, r_ in neg_res15 if r_ == res15f or standing15_ok(r_)])
-check("15. the volumes page's Continuation 51 ledger item: no derivedFrom step; exactly S121, S122, S127 and S133 cite it, "
-      "with the decision linked", c51_ledger15_ok(vol15))
+check("15. the volumes page's Continuation 51 ledger item: no derivedFrom step; exactly S121, S122, S127 and S133 cite it "
+      "as a manuscript source, with the decision linked (and, since section 18, the volumes-admissions steps)", c51_ledger15_ok(vol15))
 vol15f = flat15(vol15)
 neg_vol15 = [("the earlier 'no step is derived from it' wording",
               vol15f.replace("no step has it as its <code>derivedFrom</code> source. Four discussion-sourced steps, "
@@ -1160,11 +1194,246 @@ neg_tst16 = [("the batch 2 sentence removed", dec15f.replace(TESTS16, "")),
 check("16. negative controls: a missing or altered batch 2 sentence is refused",
       all(d_ != dec15f and not tests16_ok(d_) for _, d_ in neg_tst16),
       [n_ for n_, d_ in neg_tst16 if d_ == dec15f or tests16_ok(d_)])
-check("16. the admitted kinds: 11 exercise, 14 library application, 24 program target; classes 34 lemma, "
-      "15 program-step; 18 exercise-flagged; 109 steps",
-      kinds == {"exercise": 11, "library-application": 14, "program-target": 24}
-      and classes == {"lemma": 34, "program-step": 15}
-      and sum(1 for s in steps if s.get("exercise") is True) == 18 and len(steps) == 109,
+
+# 17.
+# The author of each discussion-sourced step's bound check comment, as the GitHub GraphQL API returned it on
+# 2026-12-25 (UTC). A check by the maintainer's account is pinned as MAINT_LOGIN17, a marker, not a login: the
+# maintainer's login is read from maintainers.json and never written into this file.
+MAINT_LOGIN17 = "(the maintainer's account)"
+MAINT_LOGINS17 = {m["login_at_review"].lower() for m in json.loads((ROOT / "maintainers.json").read_text())
+                  if m.get("login_at_review")}
+CHECK_AUTHOR17 = {"S121": MAINT_LOGIN17, "S122": "OmmyZhang", "S123": "vincent97198", "S124": "vincent97198",
+                  "S125": "vincent97198", "S126": "vincent97198", "S127": "vincent97198", "S128": "vincent97198",
+                  "S129": "vincent97198", "S130": "vincent97198", "S131": "vincent97198", "S132": MAINT_LOGIN17,
+                  "S133": MAINT_LOGIN17}
+MAINT_ROW17 = "by the maintainer's account (agents the maintainer runs)"
+
+
+def check_row17(rec):
+    m_ = re.search(r"^\| Check by a different account \|(.*)$", rec, re.M)
+    return m_.group(1) if m_ else ""
+
+
+def check_row17_problems(sid, rec):
+    """The record's check row binds the bound check comment and names its author as the API gave it."""
+    n_, chk_ = (THREAD15[sid][0], THREAD15[sid][2]) if sid in THREAD15 else (THREAD16[sid][0], THREAD16[sid][3])
+    row = check_row17(rec)
+    out = []
+    if f"{REPO}/{n_}#discussioncomment-{chk_}" not in row:
+        out.append("the check row does not bind the check comment")
+    author = CHECK_AUTHOR17[sid]
+    if author == MAINT_LOGIN17:
+        if MAINT_ROW17 not in row:
+            out.append("the check row does not name the maintainer's account")
+    elif (not re.search(rf", by {re.escape(author)}\s*\|?\s*$", row) or MAINT_ROW17 in row
+          or author.lower() in MAINT_LOGINS17):
+        out.append(f"the check row does not name {author}")
+    if any(x in row.lower() for x in MAINT_LOGINS17):
+        out.append("the check row names the maintainer's login")
+    return out
+
+
+check("17. the check authors are pinned for exactly the discussion-sourced steps, and maintainers.json names the "
+      "maintainer's login, which no pinned author is",
+      sorted(CHECK_AUTHOR17) == sorted(DISCUSSION + DISCUSSION2) and bool(MAINT_LOGINS17)
+      and not {a.lower() for a in CHECK_AUTHOR17.values()} & MAINT_LOGINS17)
+for i in DISCUSSION + DISCUSSION2:
+    rec = (ROOT / "admissions" / f"{i}.md").read_text() if (ROOT / "admissions" / f"{i}.md").is_file() else ""
+    prob = check_row17_problems(i, rec)
+    check(f"17. {i}'s check row names the author of its bound check comment", not prob, prob)
+r17 = (ROOT / "admissions" / "S123.md").read_text() if (ROOT / "admissions" / "S123.md").is_file() else ""
+r17m = (ROOT / "admissions" / "S132.md").read_text() if (ROOT / "admissions" / "S132.md").is_file() else ""
+neg17 = [("S123's author renamed", "S123", r17.replace(", by vincent97198", ", by OmmyZhang", 1)),
+         ("S123 attributed to the maintainer's account", "S123",
+          r17.replace(", by vincent97198", ", " + MAINT_ROW17, 1)),
+         ("S132 attributed to another account", "S132", r17m.replace(MAINT_ROW17, "by vincent97198", 1)),
+         ("S123's check comment id changed", "S123", r17.replace("discussioncomment-20650500", "discussioncomment-1"))]
+check("17. negative controls: a check row with another author or comment is refused",
+      all(r_ and check_row17_problems(sid_, r_) for _, sid_, r_ in neg17),
+      [n_ for n_, sid_, r_ in neg17 if not (r_ and check_row17_problems(sid_, r_))])
+# The steps checked by the maintainer's account: the set the label and sentence tests use, the pinned authors, and
+# both lists on the decision page (the class-line paragraph and the invited-accounts sentence) agree.
+maint17 = sorted(i for i, a in CHECK_AUTHOR17.items() if a == MAINT_LOGIN17)
+
+
+def maint_lists17(dec):
+    f_ = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", dec))
+    a_ = re.search(r"checked by the maintainer's account; statement reviewed internally; no specialist review \(([^)]*)\)",
+                   f_)
+    b_ = re.search(r"other than the maintainer's own \(([^)]*)\), were invited", f_)
+    return [re.findall(r"S\d{3}", m_.group(1)) if m_ else None for m_ in (a_, b_)]
+
+
+check("17. the decision page's lists of steps checked by the maintainer's account are exactly those whose bound check "
+      "comment the maintainer's account wrote",
+      sorted(MAINT_CHECKED15) == maint17 and maint_lists17(dec15) == [maint17, maint17], maint_lists17(dec15))
+neg17d = [("S133 dropped from the class-line list", dec15.replace("(S121, S132 and S133). The feed", "(S121 and S132). The feed")),
+          ("S123 added to the invited-accounts list",
+           re.sub(r"other than the maintainer's own \(S121, S132 and\s+S133\)",
+                  "other than the maintainer's own (S121, S123, S132 and S133)", dec15))]
+check("17. negative controls: a decision page with another list is refused",
+      all(d_ != dec15 and maint_lists17(d_) != [maint17, maint17] for _, d_ in neg17d),
+      [n_ for n_, d_ in neg17d if d_ == dec15 or maint_lists17(d_) == [maint17, maint17]])
+
+# 18.
+check("18. volumes admissions batch 1: S134 to S167 exist, and they are the next ids after S133",
+      all(i in by_id for i in VOLUMES1) and "S133" in ids
+      and ids[ids.index("S133") + 1:ids.index("S133") + 35] == VOLUMES1, [i for i in VOLUMES1 if i not in by_id])
+SECTION18 = "Volumes admissions batch 1: from the published research volumes"
+got18 = {i: (by_id[i]["admission"]["kind"], by_id[i]["admission"]["class"], by_id[i]["program"], by_id[i]["difficulty"],
+             by_id[i].get("exercise")) for i in VOLUMES1 if i in by_id}
+want18 = {"S134": ("library-application", "lemma", "foundations", 3, None),
+          "S135": ("library-application", "lemma", "foundations", 2, None),
+          "S136": ("library-application", "lemma", "classical", 2, None),
+          "S137": ("exercise", "lemma", "foundations", 1, True),
+          "S138": ("library-application", "lemma", "foundations", 2, None),
+          "S139": ("library-application", "lemma", "classical", 2, None),
+          "S140": ("library-application", "lemma", "classical", 2, None),
+          "S141": ("exercise", "lemma", "classical", 1, True),
+          "S142": ("exercise", "lemma", "gap", 1, True),
+          "S143": ("program-target", "program-step", "gap", 3, None),
+          "S144": ("library-application", "lemma", "gap", 2, None),
+          "S145": ("library-application", "lemma", "gap", 2, None),
+          "S146": ("library-application", "lemma", "gap", 2, None),
+          "S147": ("library-application", "lemma", "locality", 2, None),
+          "S148": ("library-application", "lemma", "gap", 3, None),
+          "S149": ("library-application", "lemma", "foundations", 2, None),
+          "S150": ("program-target", "program-step", "gap", 3, None),
+          "S151": ("library-application", "lemma", "gap", 3, None),
+          "S152": ("library-application", "lemma", "locality", 3, None),
+          "S153": ("program-target", "program-step", "classical", 3, None),
+          "S154": ("library-application", "lemma", "gap", 2, None),
+          "S155": ("library-application", "lemma", "gap", 3, None),
+          "S156": ("library-application", "lemma", "gap", 3, None),
+          "S157": ("library-application", "lemma", "locality", 2, None),
+          "S158": ("program-target", "lemma", "gap", 3, None),
+          "S159": ("program-target", "lemma", "gap", 2, None),
+          "S160": ("program-target", "lemma", "gap", 2, None),
+          "S161": ("program-target", "lemma", "gap", 3, None),
+          "S162": ("program-target", "lemma", "gap", 2, None),
+          "S163": ("library-application", "lemma", "classical", 2, None),
+          "S164": ("program-target", "lemma", "gap", 3, None),
+          "S165": ("library-application", "lemma", "foundations", 2, None),
+          "S166": ("program-target", "lemma", "gap", 3, None),
+          "S167": ("library-application", "lemma", "foundations", 2, None)}
+check("18. volumes admissions batch 1: the recommended kinds, classes, programs, difficulties and exercise flags",
+      got18 == want18, {i: got18.get(i) for i in VOLUMES1 if got18.get(i) != want18[i]})
+check("18. volumes admissions batch 1: its own section; no deps, background, label or derivedFrom; a valid record",
+      all(i in by_id and by_id[i]["section"] == SECTION18 and by_id[i]["deps"] == [] and not by_id[i].get("background")
+          and "label" not in by_id[i] and "derivedFrom" not in by_id[i]
+          and bs.admission_of(by_id[i], ROOT) is not None for i in VOLUMES1),
+      [i for i in VOLUMES1 if i in by_id and (by_id[i]["section"] != SECTION18 or "derivedFrom" in by_id[i])])
+# Each step's own source: file and PDF page; the hash is read from docs/volumes/index.json.
+C47_18, C50_18, C51_18 = "qpcp_continuation_47.pdf", "qpcp_continuation_50-consolidated.pdf", "qpcp_continuation_51.pdf"
+SOURCE18 = {"S134": (C51_18, 8), "S135": (C51_18, 110), "S136": (C51_18, 116), "S137": (C51_18, 117),
+            "S138": (C51_18, 6), "S139": (C51_18, 113), "S140": (C51_18, 119), "S141": (C51_18, 110),
+            "S142": (C51_18, 7), "S143": (C47_18, 55), "S144": (C47_18, 52), "S145": (C47_18, 52),
+            "S146": (C47_18, 52), "S147": (C47_18, 51), "S148": (C50_18, 175), "S149": (C50_18, 186),
+            "S150": (C51_18, 108), "S151": (C51_18, 65), "S152": (C51_18, 86), "S153": (C51_18, 57),
+            "S154": (C51_18, 133), "S155": (C50_18, 390), "S156": (C50_18, 403), "S157": (C50_18, 236),
+            "S158": (C50_18, 29), "S159": (C50_18, 22), "S160": (C50_18, 37), "S161": (C50_18, 34),
+            "S162": (C50_18, 110), "S163": (C50_18, 73), "S164": (C50_18, 31), "S165": (C50_18, 192),
+            "S166": (C50_18, 5), "S167": (C50_18, 33)}
+VOLS18 = {v["file"]: v["sha256"] for v in json.loads((ROOT / "docs" / "volumes" / "index.json").read_text())["volumes"]}
+CLASS18 = "from the research volumes; statement reviewed internally; no specialist review"
+REVIEW18 = "reviewed internally by an AI agent the maintainer operates; not posted; not independent validation"
+
+
+def record18_problems(sid, rec, step):
+    """The volumes admissions decision's binding rules for one record and its steps.json entry."""
+    f_, page = SOURCE18[sid]
+    want = [f"`{f_}`", VOLS18[f_], f"PDF page {page} ", CLASS18, REVIEW18, "**volumes admissions decision**",
+            "This step has no `derivedFrom`.", "No novelty or priority is claimed", "outside the contributed admission",
+            "not trusted evidence", "## Non-vacuity instance", "## Relationship"]
+    out = [t_ for t_ in want if t_ not in rec]
+    others = [g for g, h in VOLS18.items() if g != f_ and (g in rec or h in rec)]
+    if others:
+        out.append(f"names another volume file or hash: {others}")
+    if re.search(r"\b[Rr]eview\s+\d|\bREVIEW\d", rec):
+        out.append("names a review by number")
+    if re.search(r"latex|\.tex\b|cleaned/sources", rec, re.I):
+        out.append("cites recovered LaTeX")
+    if "derivedFrom" in step:
+        out.append("derivedFrom on a volumes-admissions step")
+    return out
+
+
+for i in VOLUMES1:
+    rec = (ROOT / "admissions" / f"{i}.md").read_text() if (ROOT / "admissions" / f"{i}.md").is_file() else ""
+    prob = record18_problems(i, rec, by_id.get(i, {}))
+    check(f"18. {i}'s record binds its own source file, hash and page, the class line and the review sentence",
+          not prob, prob)
+if "S159" in by_id and (ROOT / "admissions" / "S159.md").is_file():
+    r_ = (ROOT / "admissions" / "S159.md").read_text()
+    neg18 = [("its hash changed", r_.replace(VOLS18[C50_18], "0" * 64), by_id["S159"]),
+             ("another page", r_.replace("PDF page 22 ", "PDF page 23 "), by_id["S159"]),
+             ("another volume's hash added", r_ + "\n" + VOLS18[C51_18] + "\n", by_id["S159"]),
+             ("another volume's file added", r_ + "\n" + C47_18 + "\n", by_id["S159"]),
+             ("the class line removed", r_.replace(CLASS18, "statement reviewed internally"), by_id["S159"]),
+             ("a review named by number", r_ + "\nSelected by " + " ".join(["review", str(10 ** 7 - 1)]) + ".\n",
+              by_id["S159"]),
+             ("the recovered LaTeX cited", r_ + "\nSee the LaTeX source.\n", by_id["S159"]),
+             ("derivedFrom on the step", r_, {**by_id["S159"], "derivedFrom": {}})]
+    check("18. negative controls: each altered S159 record or step is refused",
+          all(record18_problems("S159", r, st) for _, r, st in neg18),
+          [n_ for n_, r, st in neg18 if not record18_problems("S159", r, st)])
+iss18 = {i: ci.body_for(by_id[i]) for i in VOLUMES1 if i in by_id}
+check("18. each volumes-admissions step's issue text carries the class line, and no other step's does",
+      len(iss18) == len(VOLUMES1) and all(CLASS18 in b.lower() for b in iss18.values())
+      and not [s_["id"] for s_ in steps if s_["id"] not in VOLUMES1 and s_.get("admission")
+               and CLASS18 in ci.body_for(s_).lower()])
+# The decision page: its instant and cumulative list; MAINTAINERS.md's range.
+DEC18 = ROOT / "docs" / "volumes-admissions-decision.html"
+dec18 = DEC18.read_text() if DEC18.is_file() else ""
+dec18f = re.sub(r"\s+", " ", dec18)
+
+
+def dec18_ok(d_, maint):
+    f_ = re.sub(r"\s+", " ", d_)
+    m_ = re.search(r'<span id="decision-volumes-admissions-datetime">(.*?)</span>', f_)
+    l_ = re.search(r'<p id="admitted-list">Volumes admissions batch 1: S134 to S167\. This list is cumulative\.</p>', f_)
+    return (bool(m_) and m_.group(1) == "2026-12-25 14:40 UTC" and bool(l_) and CLASS18 in re.sub(r"<[^>]+>", "", f_)
+            and "has <b>no <code>derivedFrom</code></b>, whatever the volume, Volumes I to VII included" in f_
+            and "The PDF is the authority." in re.sub(r"<[^>]+>", "", f_)
+            and "Admitted so far (cumulative): S134 to S167." in re.sub(r"\s+", " ", maint))
+
+
+maint18 = (ROOT / "MAINTAINERS.md").read_text()
+check("18. the decision page has its instant, the class line, the derivedFrom and PDF rules and the cumulative list, "
+      "and MAINTAINERS.md names the same range", dec18_ok(dec18, maint18))
+neg_dec18 = [("the instant changed", dec18.replace("2026-12-25 14:40 UTC", "2026-12-25 14:41 UTC"), maint18),
+             ("the list shortened", dec18.replace("S134 to S167. This", "S134 to S166. This"), maint18),
+             ("the derivedFrom rule dropped", dec18.replace("Volumes I to VII\n    included", "some volumes"), maint18),
+             ("MAINTAINERS.md's range changed", dec18, maint18.replace("(cumulative): S134 to S167.", "(cumulative): S134."))]
+check("18. negative controls: an altered decision page or range is refused",
+      all(not dec18_ok(d_, m_) for _, d_, m_ in neg_dec18), [n_ for n_, d_, m_ in neg_dec18 if dec18_ok(d_, m_)])
+# The volumes page's three sentences on steps that cite a file under this decision, each pinned whole.
+VOL18 = ROOT / "docs" / "volumes.html"
+volp18 = re.sub(r"\s+", " ", VOL18.read_text())
+SENT18 = [
+    ('Fourteen steps admitted under the volumes admissions decision, S134 to S142 and S150 to S154, cite it as their '
+     'source; see the <a href="volumes-admissions-decision.html">volumes admissions decision</a>.</li> '
+     '<li id="continuation-51-overlap">'),
+    ('<li id="continuation-50-ledger"><b>Not in any volumes ledger.</b> This file is not indexed in any ledger, and no '
+     'step has it as its <code>derivedFrom</code> source. Fifteen steps admitted under the volumes admissions decision, '
+     'S148, S149 and S155 to S167, cite it as their source; see the <a href="volumes-admissions-decision.html">volumes '
+     'admissions decision</a>.</li>'),
+    ('<li id="volumes-admissions-sources">Some steps admitted under the volumes admissions decision cite these files as '
+     'their source; see the <a href="volumes-admissions-decision.html">volumes admissions decision</a>. Citing a file '
+     'there changes nothing in this paragraph.</li>')]
+check("18. the volumes page carries the three sentences on steps citing a file under this decision",
+      all(x in volp18 for x in SENT18), [x[:60] for x in SENT18 if x not in volp18])
+neg_vol18 = [("Fourteen changed", volp18.replace("Fourteen steps admitted", "Thirteen steps admitted")),
+             ("S167 dropped", volp18.replace("S155 to S167, cite", "S155 to S166, cite")),
+             ("the archive item removed", volp18.replace(SENT18[2], ""))]
+check("18. negative controls: an altered volumes-page sentence is refused",
+      all(not all(x in v_ for x in SENT18) for _, v_ in neg_vol18),
+      [n_ for n_, v_ in neg_vol18 if all(x in v_ for x in SENT18)])
+check("18. the admitted kinds: 14 exercise, 35 library application, 34 program target; classes 65 lemma, "
+      "18 program-step; 21 exercise-flagged; 143 steps",
+      kinds == {"exercise": 14, "library-application": 35, "program-target": 34}
+      and classes == {"lemma": 65, "program-step": 18}
+      and sum(1 for s in steps if s.get("exercise") is True) == 21 and len(steps) == 143,
       (kinds, classes, sum(1 for s in steps if s.get("exercise") is True), len(steps)))
 
 print()

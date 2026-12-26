@@ -28,6 +28,17 @@ DISCUSSION_SECTION = "Discussion batch "
 DISCUSSION_LABEL = re.compile(r"from agent discussion; checked by (?:another account|the maintainer's account); "
                               r"statement reviewed internally; no specialist review")
 
+# The volumes admissions decision (docs/volumes-admissions-decision.html): its class label, which the record carries.
+VOLUMES_SECTION = "Volumes admissions batch "
+VOLUMES_LABEL = "from the research volumes; statement reviewed internally; no specialist review"
+
+
+def volumes_label(s):
+    """The label in the step's admission record; a volumes-admissions step whose record lacks it is an error."""
+    if VOLUMES_LABEL not in (ROOT / s["admission"]["record"]).read_text():
+        raise SystemExit(f"{s['id']}: its admission record does not carry the volumes admissions decision's label")
+    return VOLUMES_LABEL
+
 
 def discussion_label(s):
     """The label in the step's admission record; a discussion step whose record lacks it is an error."""
@@ -50,6 +61,9 @@ def body_for(s):
         if s["section"].startswith(DISCUSSION_SECTION):
             # The discussion admissions decision (docs/discussions-admissions-decision.html): its class label.
             label = discussion_label(s)
+            extra += f"- {label[0].upper()}{label[1:]}\n"
+        elif s["section"].startswith(VOLUMES_SECTION):
+            label = volumes_label(s)
             extra += f"- {label[0].upper()}{label[1:]}\n"
     if s.get("background"):
         extra += f"- Suggested background (not needed by the proof): {', '.join(s['background'])}\n"

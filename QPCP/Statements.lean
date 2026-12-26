@@ -334,6 +334,8 @@ Discussion batch 1 (S121 to S128) was requested 2026-12-24; see the section
 "Steps from the research discussions" below.
 Discussion batch 2 (S129 to S133) was requested 2026-12-25; see the same
 section.
+Volumes admissions batch 1 (S134 to S167) was requested 2026-12-25; see the
+section "Steps from the published research volumes" below.
 Maintainer-admitted statements; unproved; not reviewed by a specialist. Each
 has an admission record, `admissions/<id>.md`, with its elaborated form,
 hypotheses, degenerate cases, relationship to existing steps and to the pinned
@@ -1004,5 +1006,694 @@ def S133 : Prop :=
     (∀ w : K → ℂ, IsStateOn w → mean w ≤ 1 / 2 - g₀ / 2 →
       ∑ zs ∈ Finset.univ.filter (fun zs => R * (1 / 2 - g₀ / 6) ≤ S zs),
         ∏ j, ‖(J *ᵥ w) (zs j)‖ ^ 2 ≤ Real.exp (-(8 * R * g₀ ^ 2 / 9)))
+
+/-! ## Steps from the published research volumes
+
+Admitted under the volumes admissions decision (`docs/volumes-admissions-decision.html`): each
+statement is taken from a theorem, lemma, proposition or corollary printed in a published
+research volume, read on the cited PDF page, or a stated narrowing of it. Maintainer-admitted
+statements; unproved; not reviewed by a specialist. Operators that a volume defines are written
+inline with `let`; no definition is added. -/
+
+/-! ### Volumes admissions batch 1
+
+Volumes admissions batch 1 (S134 to S167) was requested 2026-12-25. Its statements come from
+Continuation 51, Continuation 47 and the consolidated report after Continuation 49. -/
+
+/-- The band estimate for commuting tests: let `G = U diag(λ) Uᴴ` be Hermitian (`U` unitary), `W` an isometry
+from `ι` to `ι × E` (a dilation with environment `E`), and `ω ≥ 0`. If, in the eigenbasis of `G` and of
+`G ⊗ 1` on the output, `W` connects only eigenvalues with `|λ_a - λ_b| ≤ ω`, then
+`‖(G ⊗ 1) W - W G‖ ≤ ω` and `‖Wᴴ (G ⊗ 1) W - G‖ ≤ ω`, written as quadratic forms. As the page's footnote
+allows, the eigenvalues are arbitrary reals. Source: Continuation 51, PDF page 8, A05 "What a
+coherent fault can cost", paragraph "A band estimate for commuting tests" and its footnote. -/
+def S134 : Prop :=
+  ∀ (ι E : Type) [Fintype ι] [DecidableEq ι] [Fintype E] [DecidableEq E]
+    (U : Matrix ι ι ℂ) (lam : ι → ℝ) (W : Matrix (ι × E) ι ℂ) (ω : ℝ),
+    U ∈ Matrix.unitaryGroup ι ℂ → 0 ≤ ω → Wᴴ * W = 1 →
+    (∀ a e b, ω < |lam a - lam b| →
+      ((Matrix.kronecker U (1 : Matrix E E ℂ))ᴴ * W * U) (a, e) b = 0) →
+    let G : Matrix ι ι ℂ := U * Matrix.diagonal (fun a => (lam a : ℂ)) * Uᴴ
+    let GE : Matrix (ι × E) (ι × E) ℂ := Matrix.kronecker G 1
+    let X : Matrix (ι × E) ι ℂ := GE * W - W * G
+    let Y : Matrix ι ι ℂ := Wᴴ * GE * W - G
+    (∀ v : ι → ℂ, (star (X *ᵥ v) ⬝ᵥ (X *ᵥ v)).re ≤ ω ^ 2 * (star v ⬝ᵥ v).re) ∧
+      ∀ v : ι → ℂ, (star (Y *ᵥ v) ⬝ᵥ (Y *ᵥ v)).re ≤ ω ^ 2 * (star v ⬝ᵥ v).re
+
+open scoped ComplexOrder in
+/-- The occupation lift: with one qubit per label and `a_i = |0⟩⟨1|_i` (identity on the other
+labels), the lift `K̂ = ∑ᵢⱼ a_iᴴ a_j ⊗ K_ij` has expectation
+`⟨Ψ, K̂ Ψ⟩ = ∑ᵢⱼ ⟨(a_i ⊗ 1) Ψ, (1 ⊗ K_ij)(a_j ⊗ 1) Ψ⟩` for every joint vector `Ψ`, is positive
+semidefinite whenever the block matrix `(K_ij)` is, and maps `e_j ⊗ v` to `∑ᵢ e_i ⊗ K_ij v` on the
+single-occupation vectors (`e_i` = only label `i` occupied). Source: Continuation 51, PDF page 110,
+E17 "A sign that survives auxiliary faults", paragraph "No occupation promise". -/
+def S135 : Prop :=
+  ∀ (L d : ℕ) (K : Fin L → Fin L → Matrix (Fin d) (Fin d) ℂ),
+    let a : Fin L → Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ := fun i =>
+      Matrix.of fun x y => if x i = 0 ∧ y = Function.update x i 1 then 1 else 0
+    let Kblk : Matrix (Fin L × Fin d) (Fin L × Fin d) ℂ := Matrix.of fun p q => K p.1 q.1 p.2 q.2
+    let Khat : Matrix ((Fin L → Fin 2) × Fin d) ((Fin L → Fin 2) × Fin d) ℂ :=
+      ∑ i, ∑ j, Matrix.kronecker ((a i)ᴴ * a j) (K i j)
+    let e : Fin L → Fin L → Fin 2 := fun i => Function.update 0 i 1
+    (∀ Ψ : (Fin L → Fin 2) × Fin d → ℂ,
+      star Ψ ⬝ᵥ (Khat *ᵥ Ψ) =
+        ∑ i, ∑ j, star (Matrix.kronecker (a i) (1 : Matrix (Fin d) (Fin d) ℂ) *ᵥ Ψ) ⬝ᵥ
+          (Matrix.kronecker (1 : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) (K i j) *ᵥ
+            (Matrix.kronecker (a j) (1 : Matrix (Fin d) (Fin d) ℂ) *ᵥ Ψ))) ∧
+      (Kblk.PosSemidef → Khat.PosSemidef) ∧
+      ∀ (j : Fin L) (v : Fin d → ℂ),
+        Khat *ᵥ (fun p => if p.1 = e j then v p.2 else 0) =
+          fun p => ∑ i, if p.1 = e i then (K i j *ᵥ v) p.2 else 0
+
+/-- Canonical-path load for log-concave masses: let `b : ℤ → ℝ` be nonnegative, log-concave
+(`b_{j-1} b_{j+1} ≤ b_j²`) with no internal zeros, and of total mass at most one. For `t = 2^i`,
+every finite set of pairs `x < y` whose binary path (adding the set bits of `y - x` from the
+smallest) uses the edge `u → u + t` (bit `i` of `y - x` is set and `x + ((y - x) mod t) = u`)
+has load `∑ b_x b_y ≤ min(b_u, b_{u+t})`. The page's "masses" leaves the normalization and the
+contiguous support implicit; both are made explicit here (total mass at most one is assumed,
+which includes mass exactly one). Source: Continuation 51, PDF page 116, E23 "Long jumps and rare
+records", first paragraph. -/
+def S136 : Prop :=
+  ∀ (b : ℤ → ℝ) (u : ℤ) (i : ℕ) (S : Finset (ℤ × ℤ)),
+    (∀ j, 0 ≤ b j) → (∀ T : Finset ℤ, ∑ j ∈ T, b j ≤ 1) →
+    (∀ j, b (j - 1) * b (j + 1) ≤ b j ^ 2) →
+    (∀ x y z, x < y → y < z → 0 < b x → 0 < b z → 0 < b y) →
+    (∀ p ∈ S, p.1 < p.2 ∧ (p.2 - p.1).toNat.testBit i = true ∧ p.1 + (p.2 - p.1) % 2 ^ i = u) →
+    ∑ p ∈ S, b p.1 * b p.2 ≤ min (b u) (b (u + 2 ^ i))
+
+/-- The edge-cost row identity: for unitaries `W`, `W'`, masses `p, p' > 0`, `R = p'/p`,
+`y = √p W F`, `y' = √p' W' F'` and `U = W' Wᴴ`, the row
+`κ (√(R/(1+R)) y - (1+R)^{-1/2} Uᴴ y')` has squared norm `κ² p p'/(p + p') ‖F - F'‖²`. Source:
+Continuation 51, PDF page 117, E24 "A bounded number of qubits in each term". -/
+def S137 : Prop :=
+  ∀ (N : ℕ) (W W' : Matrix (Fin N) (Fin N) ℂ) (p p' κ : ℝ) (F F' : Fin N → ℂ),
+    W ∈ Matrix.unitaryGroup (Fin N) ℂ → W' ∈ Matrix.unitaryGroup (Fin N) ℂ → 0 < p → 0 < p' →
+    let R : ℝ := p' / p
+    let y : Fin N → ℂ := ((Real.sqrt p : ℝ) : ℂ) • (W *ᵥ F)
+    let y' : Fin N → ℂ := ((Real.sqrt p' : ℝ) : ℂ) • (W' *ᵥ F')
+    let U : Matrix (Fin N) (Fin N) ℂ := W' * Wᴴ
+    let row : Fin N → ℂ := (κ : ℂ) • (((Real.sqrt (R / (1 + R)) : ℝ) : ℂ) • y -
+      ((1 / Real.sqrt (1 + R) : ℝ) : ℂ) • (Uᴴ *ᵥ y'))
+    (star row ⬝ᵥ row).re = κ ^ 2 * (p * p' / (p + p')) * (star (F - F') ⬝ᵥ (F - F')).re
+
+/-- The four-outcome encoding and its duals: with `U_j = I, X, Y, Z`, `u = (1, 1+i)/√3`,
+`V` the 4 × 2 matrix with rows `⟨u|U_j/√2`, signs `U_j σ_ℓ U_j = s_ℓ(j) σ_ℓ`, `r = (2/3, 2/3, -1/3)`,
+`F_j = (I + ∑ s_ℓ(j) r_ℓ σ_ℓ)/4` and `D_j = (I + ∑ s_ℓ(j) σ_ℓ / r_ℓ)/2`: the sign table holds,
+`F_j = Vᴴ|j⟩⟨j|V`, `∑ F_j = I`, `Tr(F_j D_l) = δ_jl`, `Vᴴ V = I`, and for every `s` the tensor
+products have `Tr D_z = 1` and every `s`-qubit `h` equals `∑_z Tr(h D_z) F_z`. The trace-norm
+claims (`‖D_j‖₁ = √(27/2)`, `‖D_z‖₁ ≤ 4^s`) are not stated. Source: Continuation 51, PDF page 6, A03
+"One pair of qubits for every input qubit", paragraph "What can be recovered from four
+probabilities?". -/
+def S138 : Prop :=
+  let X : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
+  let Y : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
+  let Z : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
+  let Us : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ := ![1, X, Y, Z]
+  let σ : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ := ![X, Y, Z]
+  let r : Fin 3 → ℝ := ![2 / 3, 2 / 3, -1 / 3]
+  let sg : Fin 3 → Fin 4 → ℝ := ![![1, 1, -1, -1], ![1, -1, 1, -1], ![1, -1, -1, 1]]
+  let u : Fin 2 → ℂ := ![1 / ((Real.sqrt 3 : ℝ) : ℂ), (1 + Complex.I) / ((Real.sqrt 3 : ℝ) : ℂ)]
+  let V : Matrix (Fin 4) (Fin 2) ℂ := Matrix.of fun j k => (star u ᵥ* Us j) k / ((Real.sqrt 2 : ℝ) : ℂ)
+  let F : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ := fun j =>
+    ((1 / 4 : ℝ) : ℂ) • (1 + ∑ ℓ, ((sg ℓ j * r ℓ : ℝ) : ℂ) • σ ℓ)
+  let D : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ := fun j =>
+    ((1 / 2 : ℝ) : ℂ) • (1 + ∑ ℓ, ((sg ℓ j / r ℓ : ℝ) : ℂ) • σ ℓ)
+  let proj : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ := fun j =>
+    Matrix.of fun a b => if a = j ∧ b = j then 1 else 0
+  let FZ : (s : ℕ) → (Fin s → Fin 4) → Matrix (Fin s → Fin 2) (Fin s → Fin 2) ℂ := fun _ z =>
+    Matrix.of fun x y => ∏ v, F (z v) (x v) (y v)
+  let DZ : (s : ℕ) → (Fin s → Fin 4) → Matrix (Fin s → Fin 2) (Fin s → Fin 2) ℂ := fun _ z =>
+    Matrix.of fun x y => ∏ v, D (z v) (x v) (y v)
+  (∀ j ℓ, Us j * σ ℓ * Us j = ((sg ℓ j : ℝ) : ℂ) • σ ℓ) ∧
+    (∀ j, Vᴴ * proj j * V = F j) ∧ ∑ j, F j = 1 ∧
+    (∀ j l, (F j * D l).trace = if j = l then 1 else 0) ∧ Vᴴ * V = 1 ∧
+    (∀ (s : ℕ) (z : Fin s → Fin 4), (DZ s z).trace = 1) ∧
+    ∀ (s : ℕ) (h : Matrix (Fin s → Fin 2) (Fin s → Fin 2) ℂ),
+      h = ∑ z : Fin s → Fin 4, (h * DZ s z).trace • FZ s z
+
+/-- The centered difference at each visit: with the printed weights `a = 1/4` (each extreme) and `c = 1/2`
+(pending), a `C¹` curve `g` in a Banach space and endpoint values `F₀`, `F_R`, the mean
+`EF = a F₀ + a F_R + c ∫₀¹ g` satisfies
+`EF - F₀ = (a + c)(g 0 - F₀) + a (F_R - g 1) + ∫₀¹ (a + c(1 - t)) g'` and
+`EF - F_R = a (F₀ - g 0) + (a + c)(g 1 - F_R) + ∫₀¹ (-a - c t) g'`; and for the printed
+`s(t) = 4t²` on `[0, 1/2]`, `4(1 - t)²` on `(1/2, 1]`, `c⁻¹ ∫₀¹ s'²/s = 32`. Source: Continuation
+51, PDF page 113, E20 "Compare the mean to either endpoint", paragraph "A centered difference at
+each visit". -/
+def S139 : Prop :=
+  ∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (g : ℝ → E) (F₀ F_R : E), ContDiff ℝ 1 g →
+    let a : ℝ := 1 / 4
+    let c : ℝ := 1 / 2
+    let EF : E := a • F₀ + a • F_R + c • ∫ t in (0 : ℝ)..1, g t
+    let s : ℝ → ℝ := fun t => if t ≤ 1 / 2 then 4 * t ^ 2 else 4 * (1 - t) ^ 2
+    EF - F₀ = (a + c) • (g 0 - F₀) + a • (F_R - g 1) +
+        ∫ t in (0 : ℝ)..1, (a + c * (1 - t)) • deriv g t ∧
+      EF - F_R = a • (F₀ - g 0) + (a + c) • (g 1 - F_R) +
+        ∫ t in (0 : ℝ)..1, (-a - c * t) • deriv g t ∧
+      c⁻¹ * ∫ t in (0 : ℝ)..1, (deriv s t) ^ 2 / s t = 32
+
+/-- The rectangle expansion: for an integer box `[l, u] ⊂ ℤ^d`, a coefficient `f` that vanishes
+below the lower boundaries (`f z = 0` when some `z_i < l_i`) and a point `r` of the box,
+`f(r) = ∑_{z ∈ [l, u]} (∇₁ ⋯ ∇_d f)(z) ∏ᵢ 1{z_i ≤ r_i ≤ u_i}`, with `∇ᵢ` the backward difference
+in coordinate `i`. Only the in-box version is stated (outside the box above, the printed right
+side is `0`, not `f(r)`); the page's `d ≤ 5` is not needed and not assumed. Source: Continuation 51,
+PDF page 119, E26 "From rectangles to a linear cost per class", first display. -/
+def S140 : Prop :=
+  ∀ (d : ℕ) (f : (Fin d → ℤ) → ℝ) (l u r : Fin d → ℤ),
+    (∀ z : Fin d → ℤ, (∃ i, z i < l i) → f z = 0) → (∀ i, l i ≤ r i ∧ r i ≤ u i) →
+    let nab : Fin d → ((Fin d → ℤ) → ℝ) → ((Fin d → ℤ) → ℝ) := fun i h z =>
+      h z - h (Function.update z i (z i - 1))
+    let Df : (Fin d → ℤ) → ℝ := (List.finRange d).foldr nab f
+    f r = ∑ z ∈ Fintype.piFinset (fun i => Finset.Icc (l i) (u i)),
+      Df z * ∏ i, (if z i ≤ r i ∧ r i ≤ u i then (1 : ℝ) else 0)
+
+/-- Paying for one retained word: for `m ≥ 1`, `0 < w ≤ 1`, `s` the least dyadic power
+(`s = 2^e`, `e ∈ ℤ`) with `s⁴ ≥ m² w`, and `λ = 4s²`, the first row `λ(1 + s)²`, the `m - 1`
+subsequent rows `4λ` each and the endpoint `w/s` cost at most `193 m² √w` in total. Source:
+Continuation 51, PDF page 110, E17 "A sign that survives auxiliary faults", paragraph "Paying for
+the matrix" (`s`, `λ`, `m`, `w` as defined on PDF page 109, E16). -/
+def S141 : Prop :=
+  ∀ (m : ℕ) (w : ℝ) (e : ℤ), 1 ≤ m → 0 < w → w ≤ 1 →
+    (m : ℝ) ^ 2 * w ≤ ((2 : ℝ) ^ e) ^ 4 → ((2 : ℝ) ^ (e - 1)) ^ 4 < (m : ℝ) ^ 2 * w →
+    let s : ℝ := (2 : ℝ) ^ e
+    let lam : ℝ := 4 * s ^ 2
+    lam * (1 + s) ^ 2 + 4 * lam * ((m : ℝ) - 1) + w / s ≤ 193 * (m : ℝ) ^ 2 * Real.sqrt w
+
+open scoped ComplexOrder in
+/-- The promise gap of Theorem 1: let `k, g > 0` and `t = 4g/k`, `K = (A + tB)/(1 + t)`. If (NO)
+`A ≥ 0` and every unit vector has `⟨B⟩ ≥ 1/2 + g/2 - √(k⟨A⟩/2)`, and (YES) a unit `w` has
+`⟨A'⟩_w = 0` and `⟨B'⟩_w ≤ 1/2 - g/2`, then every unit `v` has
+`⟨K⟩_v - ⟨K'⟩_w ≥ 2g²/(k + 4g)`. The NO hypothesis is required on pure states only (the page
+states it for every state). Source: Continuation 51, PDF page 7, A04 "Paying for the encoding on all
+states", Theorem 1. -/
+def S142 : Prop :=
+  ∀ (ι κ : Type) [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    (A B : Matrix ι ι ℂ) (A' B' : Matrix κ κ ℂ) (k g : ℝ) (w : κ → ℂ),
+    0 < k → 0 < g → A.PosSemidef → B.IsHermitian → A'.PosSemidef → B'.IsHermitian →
+    (∀ v : ι → ℂ, IsStateOn v → 1 / 2 + g / 2 - Real.sqrt (k * energyOn A v / 2) ≤ energyOn B v) →
+    IsStateOn w → energyOn A' w = 0 → energyOn B' w ≤ 1 / 2 - g / 2 →
+    let t : ℝ := 4 * g / k
+    let K : Matrix ι ι ℂ := ((1 / (1 + t) : ℝ) : ℂ) • (A + (t : ℂ) • B)
+    let K' : Matrix κ κ ℂ := ((1 / (1 + t) : ℝ) : ℂ) • (A' + (t : ℂ) • B')
+    ∀ v : ι → ℂ, IsStateOn v → 2 * g ^ 2 / (k + 4 * g) ≤ energyOn K v - energyOn K' w
+
+open scoped ComplexOrder in
+/-- The approximate-kernel history ceiling in compressed form: with the time-data space,
+consistency rows `A_a` that are positive contractions, block diagonal on time fibers (zero between
+times `s, t` unless every edge between them lies in a set `S_a` of at most `k` edges; S147 derives this from
+the unary progress register), with prices `q_a ≥ 0` of total `w`, and input and output pins `|0⟩⟨0| ⊗ B_in`
+and `|L⟩⟨L| ⊗ B_out` (positive contractions) at prices `r_in, r_out ≥ 0`, total bill at most one, but
+with exact annihilation replaced by `∑ q_a ⟨Jζ, A_a Jζ⟩ ≤ δ ‖ζ‖²` for the history map
+`J ζ = ∑ₜ αₜ |t⟩ ζ`, every pair of unit vectors `φ, χ` gives
+`λ_min(H) ≤ e_end + (√(w π² k³/(8L³)) + √(2δ))²` with
+`e_end = p₀ r_in ⟨φ, B_in φ⟩ + p_L r_out ⟨χ, B_out χ⟩`; `2δ` may be replaced by
+`d = ⟨Jφ, H_cons Jφ⟩ + ⟨Jχ, H_cons Jχ⟩`; and if some window mass `a_j` vanishes,
+`λ_min(H) ≤ e_end + d`. The isometry `W` and the physical registers are compressed away, and
+pin prices are written as `r_in B_in`, `r_out B_out`. Source: Continuation 47, PDF page 55, §3.7
+"Stability check for the local history ceiling under imperfect kernels", displays (5) and (6), and
+(13) on PDF page 56. -/
+def S143 : Prop :=
+  ∀ (L k m : ℕ) (ι : Type) [Fintype ι] [DecidableEq ι] (α : Fin (L + 1) → ℂ)
+    (A : Fin m → Matrix (Fin (L + 1) × ι) (Fin (L + 1) × ι) ℂ) (S : Fin m → Finset (Fin L))
+    (q : Fin m → ℝ) (Bin Bout : Matrix ι ι ℂ) (rin rout δ : ℝ) (φ χ : ι → ℂ),
+    1 ≤ k → k ≤ L → ∑ t, ‖α t‖ ^ 2 = 1 →
+    (∀ a, (A a).PosSemidef) → (∀ a, (1 - A a).PosSemidef) → (∀ a, (S a).card ≤ k) →
+    (∀ a (x y : Fin (L + 1) × ι), (∃ j : Fin L, min x.1.val y.1.val ≤ j.val ∧
+      j.val < max x.1.val y.1.val ∧ j ∉ S a) → A a x y = 0) →
+    Bin.PosSemidef → (1 - Bin).PosSemidef → Bout.PosSemidef → (1 - Bout).PosSemidef →
+    (∀ a, 0 ≤ q a) → 0 ≤ rin → 0 ≤ rout → ∑ a, q a + rin + rout ≤ 1 →
+    let J : (ι → ℂ) → (Fin (L + 1) × ι → ℂ) := fun ζ x => α x.1 * ζ x.2
+    let Hc : Matrix (Fin (L + 1) × ι) (Fin (L + 1) × ι) ℂ := ∑ a, (q a : ℂ) • A a
+    (∀ ζ : ι → ℂ, energyOn Hc (J ζ) ≤ δ * (star ζ ⬝ᵥ ζ).re) →
+    IsStateOn φ → IsStateOn χ →
+    let H : Matrix (Fin (L + 1) × ι) (Fin (L + 1) × ι) ℂ :=
+      Hc + (rin : ℂ) • Matrix.of (fun x y => if x.1 = 0 ∧ y.1 = 0 then Bin x.2 y.2 else 0) +
+        (rout : ℂ) • Matrix.of (fun x y =>
+          if x.1 = Fin.last L ∧ y.1 = Fin.last L then Bout x.2 y.2 else 0)
+    let w : ℝ := ∑ a, q a
+    let C : ℝ := Real.pi ^ 2 * (k : ℝ) ^ 3 / (8 * (L : ℝ) ^ 3)
+    let eend : ℝ := ‖α 0‖ ^ 2 * (rin * energyOn Bin φ) +
+      ‖α (Fin.last L)‖ ^ 2 * (rout * energyOn Bout χ)
+    let d : ℝ := energyOn Hc (J φ) + energyOn Hc (J χ)
+    let win : ℕ → ℝ := fun j =>
+      ∑ t : Fin (L + 1), if j - k ≤ t.val ∧ t.val ≤ j + k - 1 then ‖α t‖ ^ 2 else 0
+    groundEnergyOn H ≤ eend + (Real.sqrt (w * C) + Real.sqrt (2 * δ)) ^ 2 ∧
+      groundEnergyOn H ≤ eend + (Real.sqrt (w * C) + Real.sqrt d) ^ 2 ∧
+      ((∃ j, 1 ≤ j ∧ j ≤ L ∧ win j = 0) → groundEnergyOn H ≤ eend + d)
+
+/-- The window metric: for weights `p ≥ 0` on times `0..L` summing to one, `1 ≤ k ≤ L`, window
+masses `a_j = ∑_{max(0,j-k) ≤ t ≤ min(L,j+k-1)} p_t` all positive (`1 ≤ j ≤ L`),
+`S = ∑ a_j^{-1/2}` and angles `θ_t = ∑_{j ≤ t} π/(2 S √a_j)`: `θ_L = π/2`,
+`S² ≥ L³/∑ a_j` and `∑ a_j ≤ 2k`, and every interval `[m, m+r]` of span `r ≤ k` with positive
+mass `P_C` has `θ_{m+r} - θ_m ≤ π r/(2 S √P_C)`. The final sum over fibers (14) is not
+stated. Source: Continuation 47, PDF page 52, §3.6 "Arbitrary named clocks with a separate physical
+unary progress register", section 5, displays (10) to (13). -/
+def S144 : Prop :=
+  ∀ (L k : ℕ) (p : Fin (L + 1) → ℝ), 1 ≤ k → k ≤ L → (∀ t, 0 ≤ p t) → ∑ t, p t = 1 →
+    let a : ℕ → ℝ := fun j =>
+      ∑ t : Fin (L + 1), if j - k ≤ t.val ∧ t.val ≤ j + k - 1 then p t else 0
+    (∀ j, 1 ≤ j → j ≤ L → 0 < a j) →
+    let S : ℝ := ∑ j ∈ Finset.Icc 1 L, (Real.sqrt (a j))⁻¹
+    let θ : ℕ → ℝ := fun t => ∑ j ∈ Finset.Icc 1 t, Real.pi / (2 * S * Real.sqrt (a j))
+    θ L = Real.pi / 2 ∧
+      (L : ℝ) ^ 3 / (∑ j ∈ Finset.Icc 1 L, a j) ≤ S ^ 2 ∧
+      ∑ j ∈ Finset.Icc 1 L, a j ≤ 2 * k ∧
+      ∀ m r : ℕ, r ≤ k → m + r ≤ L →
+        let PC : ℝ := ∑ t : Fin (L + 1), if m ≤ t.val ∧ t.val ≤ m + r then p t else 0
+        0 < PC → θ (m + r) - θ m ≤ Real.pi * r / (2 * S * Real.sqrt PC)
+
+/-- The chord-variance bound: for weights `p_t ≥ 0` with positive total `P` and angles in an
+interval `[lo, hi]`, `P (Var cos θ + Var sin θ) ≤ (P/4)(hi - lo)²`, the variances taken with
+weights `p_t / P`. The page's `max θ - min θ` is written as any enclosing interval. Source:
+Continuation 47, PDF page 52, §3.6 "Arbitrary named clocks with a separate physical unary progress
+register", section 4, display (9), second inequality. -/
+def S145 : Prop :=
+  ∀ (n : ℕ) (p θ : Fin n → ℝ) (lo hi : ℝ), (∀ t, 0 ≤ p t) → 0 < ∑ t, p t →
+    (∀ t, lo ≤ θ t ∧ θ t ≤ hi) →
+    let P : ℝ := ∑ t, p t
+    let var : (Fin n → ℝ) → ℝ := fun f =>
+      ∑ t, p t / P * f t ^ 2 - (∑ t, p t / P * f t) ^ 2
+    P * (var (fun t => Real.cos (θ t)) + var (fun t => Real.sin (θ t))) ≤
+      P / 4 * (hi - lo) ^ 2
+
+open scoped ComplexOrder in
+/-- The fiber residual bound: let `A` be a positive contraction on `Fin n × ι` that
+annihilates `∑ₜ αₜ |t⟩ ζ` for every `ζ`, with `P = ∑ |αₜ|² > 0`; for unit `φ, χ` and angles
+`θ`, the vectors `F = ∑ αₜ cos θₜ |t⟩ φ` and `G = ∑ αₜ sin θₜ |t⟩ χ` satisfy
+`⟨F, A F⟩ + ⟨G, A G⟩ ≤ P (Var cos θ + Var sin θ)`, written as
+`∑ pₜ (cos θₜ - f̄)² + ∑ pₜ (sin θₜ - ḡ)²` with `pₜ = |αₜ|²`. It is stated for one fiber
+block `A_C`. Source: Continuation 47, PDF page 52, §3.6 "Arbitrary named clocks with a separate
+physical unary progress register", section 4, display (9), first inequality. -/
+def S146 : Prop :=
+  ∀ (n : ℕ) (ι : Type) [Fintype ι] [DecidableEq ι] (α : Fin n → ℂ)
+    (A : Matrix (Fin n × ι) (Fin n × ι) ℂ) (θ : Fin n → ℝ) (φ χ : ι → ℂ),
+    A.PosSemidef → (1 - A).PosSemidef → 0 < ∑ t, ‖α t‖ ^ 2 →
+    (∀ ζ : ι → ℂ, A *ᵥ (fun x => α x.1 * ζ x.2) = 0) → IsStateOn φ → IsStateOn χ →
+    let p : Fin n → ℝ := fun t => ‖α t‖ ^ 2
+    let P : ℝ := ∑ t, p t
+    let fbar : ℝ := (∑ t, p t * Real.cos (θ t)) / P
+    let gbar : ℝ := (∑ t, p t * Real.sin (θ t)) / P
+    let F : Fin n × ι → ℂ := fun x => α x.1 * (Real.cos (θ x.1) : ℂ) * φ x.2
+    let G : Fin n × ι → ℂ := fun x => α x.1 * (Real.sin (θ x.1) : ℂ) * χ x.2
+    energyOn A F + energyOn A G ≤
+      ∑ t, p t * (Real.cos (θ t) - fbar) ^ 2 + ∑ t, p t * (Real.sin (θ t) - gbar) ^ 2
+
+open Classical in
+/-- Unary progress fibers: with unary strings `u_t = 1^t 0^{L-t}` and a set `S` of progress
+positions, `u_s` and `u_t` agree outside `S` iff every position `i` with
+`min s t ≤ i < max s t` (0-indexed) lies in `S`; these classes are intervals, at least
+`L + 1 - |S|` in number (`∑ r_C ≤ |S|`), with `∑ r_C² ≤ |S|²`; and for a row
+`h = I_{outside S} ⊗ g` and any map `W (|t⟩ ζ) = |u_t⟩ K_t ζ`, the compression `W† h W` has a
+nonzero entry between times `s, t` only if `u_s, u_t` agree outside `S`. The clock and data
+registers are merged into one register `Y`. Source: Continuation 47, PDF page 51, §3.6 "Arbitrary
+named clocks with a separate physical unary progress register", section 3, display (6). -/
+def S147 : Prop :=
+  ∀ (L : ℕ) (S : Finset (Fin L)) (Y D : Type) [Fintype Y] [DecidableEq Y] [Fintype D]
+    [DecidableEq D] (g : Matrix ((S → Fin 2) × Y) ((S → Fin 2) × Y) ℂ)
+    (K : Fin (L + 1) → Matrix Y D ℂ),
+    let u : Fin (L + 1) → Fin L → Fin 2 := fun t i => if i.val < t.val then 1 else 0
+    let rel : Fin (L + 1) → Fin (L + 1) → Prop := fun s t => ∀ i, i ∉ S → u s i = u t i
+    let cls : Fin (L + 1) → Finset (Fin (L + 1)) := fun s => Finset.univ.filter (rel s)
+    let h : Matrix ((Fin L → Fin 2) × Y) ((Fin L → Fin 2) × Y) ℂ := Matrix.of fun x y =>
+      if ∀ i, i ∉ S → x.1 i = y.1 i then g (fun i : S => x.1 i, x.2) (fun i : S => y.1 i, y.2)
+      else 0
+    let W : Matrix ((Fin L → Fin 2) × Y) (Fin (L + 1) × D) ℂ := Matrix.of fun x z =>
+      if x.1 = u z.1 then K z.1 x.2 z.2 else 0
+    (∀ s t, rel s t ↔ ∀ i : Fin L, min s.val t.val ≤ i.val → i.val < max s.val t.val → i ∈ S) ∧
+      (∀ s r t : Fin (L + 1), s ≤ r → r ≤ t → rel s t → rel s r ∧ rel r t) ∧
+      L + 1 ≤ S.card + (Finset.univ.image cls).card ∧
+      ∑ C ∈ Finset.univ.image cls, (C.card - 1) ^ 2 ≤ S.card ^ 2 ∧
+      ∀ s t z z', (Wᴴ * h * W) (s, z) (t, z') ≠ 0 → rel s t
+
+/-- The angle lemma: let `E, F` be commuting orthogonal projectors (so `M = E F` projects onto
+the intersection of their ranges), `0 < t ≤ 1`, `A` a contraction with
+`t ‖x‖ ≤ ‖A (x + m)‖` for every `x ⊥ M` and `m ∈ M`, and `Π` the projector onto `(A M)^⊥`
+(given by its defining properties); then `T = Π A` obeys `t ‖x‖ ≤ ‖T x‖ ≤ ‖x‖` for `x ⊥ M`,
+unit images `T x, T y` of `x ∈ E ⊖ M`, `y ∈ F ⊖ M` have overlap
+`|⟨Tx, Ty⟩| ≤ (1 - t²)/(1 + t²)`, and for `0 < δ ≤ 1` and every `s : ℕ`,
+`(1 - δ^{2s})/(1 + δ^{2s}) ≤ s (1 - δ²)/(1 + δ²)`. The page derives the hypothesis on `A`
+from the filter structure of its parent; here it is assumed, and `A` is assumed to be a
+contraction. Source: the consolidated report after Continuation 49, PDF page 175, P 57 "Fixed filter
+strength", "A bound from angles between ranges". -/
+def S148 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (E F A Pi : Matrix ι ι ℂ) (t : ℝ),
+    IsStarProjection E → IsStarProjection F → E * F = F * E → 0 < t → t ≤ 1 →
+    let M : Matrix ι ι ℂ := E * F
+    let nsq : (ι → ℂ) → ℝ := fun v => (star v ⬝ᵥ v).re
+    (∀ y, nsq (A *ᵥ y) ≤ nsq y) →
+    (∀ x m, M *ᵥ x = 0 → M *ᵥ m = m → t ^ 2 * nsq x ≤ nsq (A *ᵥ (x + m))) →
+    IsStarProjection Pi → Pi * (A * M) = 0 → (∀ v, (A * M)ᴴ *ᵥ v = 0 → Pi *ᵥ v = v) →
+    let T : Matrix ι ι ℂ := Pi * A
+    (∀ x, M *ᵥ x = 0 → t ^ 2 * nsq x ≤ nsq (T *ᵥ x) ∧ nsq (T *ᵥ x) ≤ nsq x) ∧
+      (∀ x y, E *ᵥ x = x → F *ᵥ y = y → M *ᵥ x = 0 → M *ᵥ y = 0 →
+        nsq (T *ᵥ x) = 1 → nsq (T *ᵥ y) = 1 →
+          ‖star (T *ᵥ x) ⬝ᵥ (T *ᵥ y)‖ ≤ (1 - t ^ 2) / (1 + t ^ 2)) ∧
+      ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∀ s : ℕ,
+        (1 - δ ^ (2 * s)) / (1 + δ ^ (2 * s)) ≤ s * ((1 - δ ^ 2) / (1 + δ ^ 2))
+
+/-- The marker encoding: each raw qubit `v` gets `d_v ≥ 1` four-level slots with symbols
+`B, C₀, C₁, A` (`0, 1, 2, 3`), and `V_v |z⟩ = d_v^{-1/2} ∑ᵢ |B⟩^{⊗(i-1)} |C_z⟩ |A⟩^{⊗(d_v-i)}`;
+on the product code `V = ⊗_v V_v` (an isometry), a reader `R` that applies `h` to the `C`
+labels of one chosen slot `s_v` per qubit, vanishes when those slots do not hold `C`, and is
+the identity on all other slots satisfies `V† R V = (∏_v d_v^{-1}) h`. All raw qubits are in
+the support of `h`; the identity factor on other qubits is left out. Source: the consolidated report
+after Continuation 49, PDF page 186, 06 "Benchmark definitions", "The tests that are being
+compared", first paragraph. -/
+def S149 : Prop :=
+  ∀ (n : ℕ) (d : Fin n → ℕ) (s : (v : Fin n) → Fin (d v))
+    (h : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ),
+    let sym : Fin 2 → Fin 4 := fun z => if z = 0 then 1 else 2
+    let word : (v : Fin n) → Fin (d v) → Fin 2 → Fin (d v) → Fin 4 := fun _ a z j =>
+      if j < a then 0 else if j = a then sym z else 3
+    let V : Matrix ((v : Fin n) → Fin (d v) → Fin 4) (Fin n → Fin 2) ℂ := Matrix.of fun x z =>
+      ∏ v, ∑ a : Fin (d v), if x v = word v a (z v) then ((Real.sqrt (d v))⁻¹ : ℂ) else 0
+    let R : Matrix ((v : Fin n) → Fin (d v) → Fin 4) ((v : Fin n) → Fin (d v) → Fin 4) ℂ :=
+      Matrix.of fun x y =>
+        if ∀ v j, j ≠ s v → x v j = y v j then
+          ∑ z, ∑ z', if ∀ v, x v (s v) = sym (z v) ∧ y v (s v) = sym (z' v) then h z z' else 0
+        else 0
+    Vᴴ * V = 1 ∧ Vᴴ * R * V = ((∏ v, (d v : ℂ)⁻¹)) • h
+
+open scoped ComplexOrder in
+/-- A positive score approximates a filter: for unitaries `C, U` with `K = C (U - 1) = A + i B`
+(`A`, `B` Hermitian), `A ≥ 0`, `-β A ≤ B ≤ β A` and `0 ≤ β ≤ 1/128`, and every integer `n ≥ 1`,
+`‖(1 + n |U - 1|)^{-1/2} - (1 + n A)^{-1/2}‖ ≤ β / (2 (1 - β))`, and
+`ker K = ker Kᴴ = ker A ⊆ ker B`; here `X = |U - 1|` and the two inverse square roots `F₁`,
+`F₂` are given by their defining properties (positive semidefinite, with the stated
+squares), and `0 ≤ β` is written out. The page says "uniformly in n ≥ 1"; `n` is taken to be a
+natural number, a narrowing. Source: Continuation 51, PDF page 108, E15 "When a positive score
+approximates a filter", the boxed display and the sentence below it. -/
+def S150 : Prop :=
+  ∀ (N : ℕ) (C U X F₁ F₂ : Matrix (Fin N) (Fin N) ℂ) (β : ℝ) (n : ℕ),
+    C ∈ Matrix.unitaryGroup (Fin N) ℂ → U ∈ Matrix.unitaryGroup (Fin N) ℂ →
+    let K : Matrix (Fin N) (Fin N) ℂ := C * (U - 1)
+    let A : Matrix (Fin N) (Fin N) ℂ := (1 / 2 : ℂ) • (K + Kᴴ)
+    let B : Matrix (Fin N) (Fin N) ℂ := (1 / (2 * Complex.I)) • (K - Kᴴ)
+    A.PosSemidef → ((β : ℂ) • A - B).PosSemidef → (B + (β : ℂ) • A).PosSemidef →
+    0 ≤ β → β ≤ 1 / 128 → 1 ≤ n →
+    X.PosSemidef → X * X = (U - 1)ᴴ * (U - 1) →
+    F₁.PosSemidef → F₁ * F₁ * (1 + (n : ℂ) • X) = 1 →
+    F₂.PosSemidef → F₂ * F₂ * (1 + (n : ℂ) • A) = 1 →
+    (∀ v : Fin N → ℂ,
+      (star ((F₁ - F₂) *ᵥ v) ⬝ᵥ ((F₁ - F₂) *ᵥ v)).re ≤
+        (β / (2 * (1 - β))) ^ 2 * (star v ⬝ᵥ v).re) ∧
+    ∀ v : Fin N → ℂ, (K *ᵥ v = 0 ↔ Kᴴ *ᵥ v = 0) ∧ (K *ᵥ v = 0 ↔ A *ᵥ v = 0) ∧
+      (A *ᵥ v = 0 → B *ᵥ v = 0)
+
+/-- Balancing the two ends: for `n ≥ 1` put `g_j = √((j+1)(n-j))`, `d_j = n/(n + g_j²)`,
+`e_j = ((n - 2j - 1)/(8n)) d_j`, `α_j = g_j (1 - e_j)`, `β_j = g_j (1 + e_j)`, and
+`f_j = ∏_{i<j} β_i/α_i`; then `f_{n-j} = f_j`,
+`¼ (1 + min(j, n-j))^{1/4} ≤ f_j ≤ √2 (1 + min(j, n-j))^{1/4}` for `j ≤ n`,
+`∑_{j ≤ n} f_j⁻² ≤ 64 √n` (the sum is taken over `j ≤ n`) and `∑_{j<n} f_j²/α_j² ≤ 32/√n`.
+The constant `κ` of the same page is not stated. Source: Continuation 51, PDF page 65, C21
+"Balancing the two ends". -/
+def S151 : Prop :=
+  ∀ n : ℕ, 1 ≤ n →
+    let g : ℕ → ℝ := fun j => Real.sqrt (((j : ℝ) + 1) * ((n : ℝ) - (j : ℝ)))
+    let d : ℕ → ℝ := fun j => (n : ℝ) / ((n : ℝ) + g j ^ 2)
+    let e : ℕ → ℝ := fun j => ((n : ℝ) - 2 * (j : ℝ) - 1) / (8 * (n : ℝ)) * d j
+    let α : ℕ → ℝ := fun j => g j * (1 - e j)
+    let β : ℕ → ℝ := fun j => g j * (1 + e j)
+    let f : ℕ → ℝ := fun j => ∏ i ∈ Finset.range j, β i / α i
+    let m : ℕ → ℝ := fun j => 1 + ((min j (n - j) : ℕ) : ℝ)
+    (∀ j, j ≤ n → f (n - j) = f j) ∧
+    (∀ j, j ≤ n → (1 / 4) * m j ^ (1 / 4 : ℝ) ≤ f j ∧
+      f j ≤ Real.sqrt 2 * m j ^ (1 / 4 : ℝ)) ∧
+    (∑ j ∈ Finset.range (n + 1), (f j)⁻¹ ^ 2 ≤ 64 * Real.sqrt n) ∧
+    ∑ j ∈ Finset.range n, f j ^ 2 / α j ^ 2 ≤ 32 / Real.sqrt n
+
+/-- A second-derivative quadrature for trigonometric polynomials of degree `d ≥ 1`: with
+`x_j = π j / d`, `w₀ = -(2d² + 1)/6` and `w_j = (-1)^{j+1} / (2 sin²(x_j/2))` for
+`0 < j < 2d`, `P''(x) = ∑_{j<2d} w_j P(x + x_j)`, `∑ |w_j| = d²`, and hence
+`sup |P''| ≤ d² sup |P|`; scalar coefficients, and `P''` is written termwise as
+`∑ -ℓ² c_ℓ e^{iℓx}`. Source: Continuation 51, PDF page 86, D14 "Two grids of the same matrix
+function", subsection "A norm estimate independent of local dimension". -/
+def S152 : Prop :=
+  ∀ (d : ℕ) (c : ℤ → ℂ), 1 ≤ d →
+    let P : ℝ → ℂ := fun t =>
+      ∑ l ∈ Finset.Icc (-(d : ℤ)) d, c l * Complex.exp (Complex.I * (l : ℂ) * (t : ℂ))
+    let P'' : ℝ → ℂ := fun t =>
+      ∑ l ∈ Finset.Icc (-(d : ℤ)) d,
+        -((l : ℂ) ^ 2) * c l * Complex.exp (Complex.I * (l : ℂ) * (t : ℂ))
+    let w : ℕ → ℝ := fun j =>
+      if j = 0 then -(2 * (d : ℝ) ^ 2 + 1) / 6
+      else (-1) ^ (j + 1) / (2 * Real.sin (Real.pi * j / d / 2) ^ 2)
+    (∀ x : ℝ, P'' x = ∑ j ∈ Finset.range (2 * d), (w j : ℂ) * P (x + Real.pi * j / d)) ∧
+    (∑ j ∈ Finset.range (2 * d), |w j| = (d : ℝ) ^ 2) ∧
+    ∀ M : ℝ, (∀ t, ‖P t‖ ≤ M) → ∀ t, ‖P'' t‖ ≤ (d : ℝ) ^ 2 * M
+
+/-- The expansion estimate of the shear graph: on `ℤ_s²`, `s ≥ 2`, with the two coordinate
+translations and the shears `(a, b) ↦ (a + 3b, b)` and `(a, b) ↦ (a, b + 3a)`, every
+mean-zero unit vector `f` has `E = ∑_{i=1}^4 ∑_v |f(σ_i v) - f(v)|² > 1/32`; `E` is written
+as the page's sum of four squared differences, and `s = k + 2` covers every `s = ⌈√m⌉`,
+`m ≥ 2`. The folding claim is not stated. Source: Continuation 51, PDF page 57, C13 "The graph and
+its expansion estimate". -/
+def S153 : Prop :=
+  ∀ (k : ℕ) (f : ZMod (k + 2) × ZMod (k + 2) → ℂ),
+    ∑ v, f v = 0 → ∑ v, ‖f v‖ ^ 2 = 1 →
+    let σ : Fin 4 → ZMod (k + 2) × ZMod (k + 2) → ZMod (k + 2) × ZMod (k + 2) :=
+      ![fun p => (p.1 + 1, p.2), fun p => (p.1, p.2 + 1),
+        fun p => (p.1 + 3 * p.2, p.2), fun p => (p.1, p.2 + 3 * p.1)]
+    1 / 32 < ∑ i, ∑ v, ‖f (σ i v) - f v‖ ^ 2
+
+/-- A Chebyshev filter of degree below `s`: for `s ≥ 1`,
+`F_s(x) = s⁻¹ ∑_{j<s} T_j(1 - 2x)` has `F_s(0) = 1` and, on `[0, 1]`, `|F_s(x)| ≤ 1` and
+`x F_s(x)² ≤ s⁻²`. The `11^s` coefficient-sum claim is not stated. Source: Continuation 51, PDF page
+133, E40 "The scalar offset cancels", subsection "A filter of degree below s". -/
+def S154 : Prop :=
+  ∀ s : ℕ, 1 ≤ s →
+    let F : ℝ → ℝ := fun x =>
+      (1 / (s : ℝ)) * ∑ j ∈ Finset.range s, (Polynomial.Chebyshev.T ℝ (j : ℤ)).eval (1 - 2 * x)
+    F 0 = 1 ∧ ∀ x : ℝ, 0 ≤ x → x ≤ 1 → |F x| ≤ 1 ∧ x * F x ^ 2 ≤ 1 / (s : ℝ) ^ 2
+
+/-- The path exchange operator on `r ≥ 2` qubits, `H = ∑_{i} (1 - SWAP_{i,i+1})/2` (with
+`F₀ = 1`): its kernel is the symmetric space (vectors fixed by every permutation of the
+qubits), and `H ≥ 1/(4 r⁴)` on vectors whose symmetrization vanishes (the orthogonal
+complement of the symmetric space). Source: the consolidated report after Continuation 49, PDF page
+390, 33 "Selecting the collective spin", first paragraph. -/
+def S155 : Prop :=
+  ∀ r : ℕ, 2 ≤ r →
+    let H : Matrix (Fin r → Fin 2) (Fin r → Fin 2) ℂ :=
+      ∑ i : Fin r, ∑ j : Fin r,
+        if (i : ℕ) + 1 = (j : ℕ) then
+          (1 / 2 : ℂ) • (1 - Matrix.of fun x y : Fin r → Fin 2 =>
+            if y = x ∘ Equiv.swap i j then (1 : ℂ) else 0)
+        else 0
+    (∀ v : (Fin r → Fin 2) → ℂ,
+      H *ᵥ v = 0 ↔ ∀ σ : Equiv.Perm (Fin r), (fun x => v (x ∘ σ)) = v) ∧
+    ∀ v : (Fin r → Fin 2) → ℂ, (∑ σ : Equiv.Perm (Fin r), fun x => v (x ∘ σ)) = 0 →
+      (1 / (4 * (r : ℝ) ^ 4)) * (star v ⬝ᵥ v).re ≤ energyOn H v
+
+/-- Swaps around a vertex and the mean swap of a regular graph: on `n` qubits, the sum of the
+swaps of one qubit `u` with any set of other qubits is at least `-1`; and for a simple
+`D`-regular graph, `D ≥ 1`, with `M = nD/2` edges, `T = M⁻¹ ∑_e SWAP_e` has
+`λ_min(T) ≥ -1/D`. The edge sum is written over ordered adjacent pairs, so
+`T = (n D)⁻¹ ∑_{u ~ w} SWAP_{u w}`. Source: the consolidated report after Continuation 49, PDF page
+403, 46 "Noise and the spectrum of the mean swap", second paragraph. -/
+def S156 : Prop :=
+  (∀ (n : ℕ) (u : Fin n) (Nb : Finset (Fin n)), u ∉ Nb →
+    ∀ ψ : (Fin n → Fin 2) → ℂ,
+      -(star ψ ⬝ᵥ ψ).re ≤
+        energyOn (∑ w ∈ Nb, Matrix.of fun x y : Fin n → Fin 2 =>
+          if y = x ∘ Equiv.swap u w then (1 : ℂ) else 0) ψ) ∧
+  ∀ (n D : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+    G.IsRegularOfDegree D → 1 ≤ D →
+    let T : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+      (((1 / ((n : ℝ) * (D : ℝ)) : ℝ)) : ℂ) • ∑ u : Fin n, ∑ w : Fin n,
+        if G.Adj u w then (Matrix.of fun x y : Fin n → Fin 2 =>
+          if y = x ∘ Equiv.swap u w then (1 : ℂ) else 0) else 0
+    ∀ ψ : (Fin n → Fin 2) → ℂ, -(1 / (D : ℝ)) * (star ψ ⬝ᵥ ψ).re ≤ energyOn T ψ
+
+/-- Combining two affine comparisons: with `L(a, b) = ⟨10| - a⟨00| - b⟨01|` and `J = L†L`,
+on three qubits `X, Y, Z` and for `|a|, |b|, |c| ≤ 1`, `|d| ≤ 2`,
+`J_XZ(a + bc, bd) ≤ 12 J_XY(a, b) + 6 J_YZ(c, d)`, written as quadratic forms on
+`ψ(x, y, z)`. Source: the consolidated report after Continuation 49, PDF page 236, 09 "How the
+digits enter the physical tests", subsection "Short comparisons can be combined". -/
+def S157 : Prop :=
+  ∀ (a b c d : ℂ), ‖a‖ ≤ 1 → ‖b‖ ≤ 1 → ‖c‖ ≤ 1 → ‖d‖ ≤ 2 →
+    ∀ ψ : Fin 2 → Fin 2 → Fin 2 → ℂ,
+      ∑ y, ‖ψ 1 y 0 - (a + b * c) * ψ 0 y 0 - b * d * ψ 0 y 1‖ ^ 2 ≤
+        12 * ∑ z, ‖ψ 1 0 z - a * ψ 0 0 z - b * ψ 0 1 z‖ ^ 2 +
+          6 * ∑ x, ‖ψ x 1 0 - c * ψ x 0 0 - d * ψ x 0 1‖ ^ 2
+
+/-- Ordered pinching: for orthogonal projections `E₀, …, E_{b-1}` summing to the identity, with
+cutoffs `Q_l = ∑_{t ≥ l} E_t` (`1 ≤ l < b`) and `H_b = ∑_{i=1}^b 1/i`, every Hermitian `A` obeys
+`‖A - ∑_t E_t A E_t‖ ≤ 2 H_b max_l ‖[A, Q_l]‖`; the maximum is replaced by any `c ≥ 0` bounding
+every commutator norm (zero for an empty maximum), which is equivalent. Source: the consolidated
+report after Continuation 49, PDF page 29, R 13 "The logarithm for ordered cutoffs", boxed "Ordered
+pinching inequality". -/
+def S158 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (b : ℕ) (E : Fin b → Matrix ι ι ℂ)
+    (A : Matrix ι ι ℂ) (c : ℝ),
+    (∀ t, IsStarProjection (E t)) → ∑ t, E t = 1 → A.IsHermitian → 0 ≤ c →
+    let Q : Fin b → Matrix ι ι ℂ := fun l => ∑ t ∈ Finset.univ.filter (fun t => l ≤ t), E t
+    (∀ l : Fin b, 1 ≤ l.val → ∀ v : ι → ℂ,
+      (star ((A * Q l - Q l * A) *ᵥ v) ⬝ᵥ ((A * Q l - Q l * A) *ᵥ v)).re ≤
+        c ^ 2 * (star v ⬝ᵥ v).re) →
+    let H : ℝ := ∑ i ∈ Finset.range b, (1 : ℝ) / ((i : ℝ) + 1)
+    let X : Matrix ι ι ℂ := A - ∑ t, E t * A * E t
+    ∀ v : ι → ℂ, (star (X *ᵥ v) ⬝ᵥ (X *ᵥ v)).re ≤ (2 * H * c) ^ 2 * (star v ⬝ᵥ v).re
+
+open scoped ComplexOrder in
+/-- The moment (clip) lemma: if `D₁ ≥ 0`, the block matrix `[[X, D₁], [D₁, D₂]]` is positive
+semidefinite and `D₂ ≤ u D₁ + v D₁²` with `u > 0`, `v ≥ 0`, then `D₁ (u + v D₁)⁻¹ ≤ X`; if moreover
+`X ≤ 1` and `X ≤ D₁`, then `X ≤ 2 F(D₁)` with `F(S) = 1 - (1 + S)⁻¹`. `D₁ ≥ 0` is taken from the
+page's setting (`D₁ = 𝔼K`); the probabilistic origin of the block matrix is not modelled. Source:
+the consolidated report after Continuation 49, PDF page 22, R 06 "Turning counts into energies",
+subsection "A useful moment inequality". -/
+def S159 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (X D₁ D₂ : Matrix ι ι ℂ) (u v : ℝ),
+    D₁.PosSemidef → (Matrix.fromBlocks X D₁ D₁ D₂).PosSemidef → 0 < u → 0 ≤ v →
+    ((u : ℂ) • D₁ + (v : ℂ) • (D₁ * D₁) - D₂).PosSemidef →
+    (X - D₁ * ((u : ℂ) • 1 + (v : ℂ) • D₁)⁻¹).PosSemidef ∧
+      ((1 - X).PosSemidef → (D₁ - X).PosSemidef →
+        ((2 : ℂ) • (1 - (1 + D₁)⁻¹) - X).PosSemidef)
+
+open scoped ComplexOrder in
+/-- Resolvent comparisons inside one group: for `A ≥ 0` and `0 ≤ B ≤ 1`, with
+`F(S) = 1 - (1 + S)⁻¹` and `T = F(A + B)`, one has
+`F(A + B) - F(A) ≤ (1 + A)⁻¹ B (1 + A)⁻¹`, `T ≤ 3 F(A) + 2 B`, `F(A) ≤ T` and `B ≤ 2 T`.
+The cross-group comparisons on the same page are not stated. Source: the consolidated report after
+Continuation 49, PDF page 37, R 21 "Why two saturating tests suffice", subsection "Inside one
+group". -/
+def S160 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (A B : Matrix ι ι ℂ),
+    A.PosSemidef → B.PosSemidef → (1 - B).PosSemidef →
+    let F : Matrix ι ι ℂ → Matrix ι ι ℂ := fun S => 1 - (1 + S)⁻¹
+    let R : Matrix ι ι ℂ := (1 + A)⁻¹
+    (R * B * R - (F (A + B) - F A)).PosSemidef ∧
+      ((3 : ℂ) • F A + (2 : ℂ) • B - F (A + B)).PosSemidef ∧
+      (F (A + B) - F A).PosSemidef ∧ ((2 : ℂ) • F (A + B) - B).PosSemidef
+
+open scoped ComplexOrder in
+/-- Uniform Chebyshev comparison: for `0 ≤ U ≤ N`, `N ≥ b > 0` and `h = ⌈√(N/b)⌉`, the matrix
+`P = (1/(2h)) ∑_{j=1}^h (1 - T_j(1 - 2U/N))` is a positive contraction, vanishes on the kernel of
+`U`, and obeys `(1/8) F(U/b) ≤ P ≤ 5 F(U/b)` with `F(S) = 1 - (1 + S)⁻¹`. Source: the consolidated
+report after Continuation 49, PDF page 34, R 18 "A positive approximation at every energy", boxed
+"Uniform comparison". -/
+def S161 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (U : Matrix ι ι ℂ) (N b : ℝ),
+    U.PosSemidef → ((N : ℂ) • 1 - U).PosSemidef → 0 < b → b ≤ N →
+    let h : ℕ := ⌈Real.sqrt (N / b)⌉₊
+    let P : Matrix ι ι ℂ := ((1 / (2 * (h : ℝ)) : ℝ) : ℂ) • ∑ j ∈ Finset.Icc 1 h,
+      (1 - Polynomial.aeval (1 - ((2 / N : ℝ) : ℂ) • U) (Polynomial.Chebyshev.T ℂ (j : ℤ)))
+    let F : Matrix ι ι ℂ → Matrix ι ι ℂ := fun S => 1 - (1 + S)⁻¹
+    P.PosSemidef ∧ (1 - P).PosSemidef ∧ (∀ v : ι → ℂ, U *ᵥ v = 0 → P *ᵥ v = 0) ∧
+      (P - ((1 / 8 : ℝ) : ℂ) • F (((1 / b : ℝ) : ℂ) • U)).PosSemidef ∧
+      ((5 : ℂ) • F (((1 / b : ℝ) : ℂ) • U) - P).PosSemidef
+
+/-- A Chebyshev profile uniform over all weights: for integers `k, m ≥ 1` and real
+`w ∈ [0, m]`, `P_k(w) = (1/(2k)) ∑_{j=1}^k (1 - T_j(1 - 2w/m))` satisfies
+`(1/8) min(1, k² w/m) ≤ P_k(w) ≤ min(1, k² w/m)`. The qubit operator `P_k(N)` built from it is
+not modelled. Source: the consolidated report after Continuation 49, PDF page 110, S 11 "An
+oscillating polynomial with no extra zeros", subsection "A profile uniform over all weights". -/
+def S162 : Prop :=
+  ∀ (k m : ℕ) (w : ℝ), 1 ≤ k → 1 ≤ m → 0 ≤ w → w ≤ m →
+    let P : ℝ := 1 / (2 * (k : ℝ)) * ∑ j ∈ Finset.Icc 1 k,
+      (1 - (Polynomial.Chebyshev.T ℝ (j : ℤ)).eval (1 - 2 * w / m))
+    1 / 8 * min 1 ((k : ℝ) ^ 2 * w / m) ≤ P ∧ P ≤ min 1 ((k : ℝ) ^ 2 * w / m)
+
+/-- The independent-set bound with the printed constant: in a finite simple graph on `n` vertices with `E`
+edges in which, for every edge `uv`, the closed neighbourhoods of `u` and `v` together have at most 38
+vertices, the independence polynomial at `0 < x < 1` satisfies `Z(x) ≤ (1 + x)^n e^{-E g}` with
+`g = x²/(1 + x)^38`. The page requires the neighbourhood bound before each edge is inserted; requiring it in
+the whole graph is stronger, so this is a narrowing. Source: the consolidated report after
+Continuation 49, PDF page 73, Q 26 "An exponential supply of translations". -/
+def S163 : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (x : ℝ), 0 < x → x < 1 →
+    (∀ u v, G.Adj u v →
+      (Finset.univ.filter (fun w => w = u ∨ w = v ∨ G.Adj u w ∨ G.Adj v w)).card ≤ 38) →
+    let Z : ℝ := ∑ I ∈ Finset.univ.filter
+      (fun I : Finset (Fin n) => ∀ a ∈ I, ∀ b ∈ I, ¬ G.Adj a b), x ^ I.card
+    Z ≤ (1 + x) ^ n * Real.exp (-(G.edgeFinset.card : ℝ) * (x ^ 2 / (1 + x) ^ 38))
+
+/-- A clock with weak long-range couplings: on `n ≥ 1` times, with `H_n = ∑_{i=1}^n 1/i`, the
+matrix `C` (off-diagonal `-(4/H_n)/|t - s|`, diagonal the row sums of their absolute values) has
+quadratic form `(4/H_n) ∑_{s<t} |x_s - x_t|²/(t - s)`, dominates the half path Laplacian, and each
+commutator with a time cutoff `Q_i = ∑_{t ≥ i} |t⟩⟨t|` (`1 ≤ i < n`) has norm at most `8π/H_n`.
+Times carry scalar amplitudes here (the page's `x_t` are vectors; the operator is `C ⊗ 1`). Source:
+the consolidated report after Continuation 49, PDF page 31, R 15 "A clock with weak long-range
+couplings". -/
+def S164 : Prop :=
+  ∀ n : ℕ, 1 ≤ n →
+    let H : ℝ := ∑ i ∈ Finset.range n, (1 : ℝ) / ((i : ℝ) + 1)
+    let C : Matrix (Fin n) (Fin n) ℂ := Matrix.of fun s t =>
+      if s = t then (((4 / H) * ∑ r ∈ Finset.univ.erase s, 1 / |(r : ℝ) - (s : ℝ)| : ℝ) : ℂ)
+      else ((-(4 / H) / |(t : ℝ) - (s : ℝ)| : ℝ) : ℂ)
+    (∀ x : Fin n → ℂ, energyOn C x =
+      4 / H * ∑ s, ∑ t, if s < t then ‖x s - x t‖ ^ 2 / ((t : ℝ) - (s : ℝ)) else 0) ∧
+    (∀ x : Fin n → ℂ,
+      1 / 2 * ∑ s : Fin n, ∑ t : Fin n, (if t.val = s.val + 1 then ‖x s - x t‖ ^ 2 else 0) ≤
+        energyOn C x) ∧
+    ∀ i : Fin n, 1 ≤ i.val →
+      let Q : Matrix (Fin n) (Fin n) ℂ := Matrix.diagonal fun t => if i ≤ t then 1 else 0
+      ∀ v : Fin n → ℂ, (star ((C * Q - Q * C) *ᵥ v) ⬝ᵥ ((C * Q - Q * C) *ᵥ v)).re ≤
+        (8 * Real.pi / H) ^ 2 * (star v ⬝ᵥ v).re
+
+/-- Path Laplacian spectra: on `l ≥ 1` times let `L` be the half path Laplacian
+`½ ∑_t (|t⟩ - |t+1⟩)(⟨t| - ⟨t+1|)` and add weight one on the diagonal at each pinned end. For
+free–free ends `cos((j' + ½)θ)`, `θ = πj/l`, `0 ≤ j < l`; for pinned–free ends
+`sin((j' + ½)θ)`, `θ = π(j - ½)/l`, `1 ≤ j ≤ l`; and for pinned–pinned ends `sin((j' + ½)θ)`,
+`θ = πj/l`, `1 ≤ j ≤ l`, are nonzero eigenvectors with eigenvalue `1 - cos θ`. Also
+`l⁻²(1 - Π) ≤ L ≤ 2` with `Π` the projection on the uniform vector (the free–free corollary).
+Real coefficients; orthogonality and distinctness are not stated. Source: the consolidated report
+after Continuation 49, PDF page 192, 12 "Match the low mode without solving the circuit", and for
+the corollary PDF page 24, R 08. -/
+def S165 : Prop :=
+  ∀ l : ℕ, 1 ≤ l →
+    let L : Matrix (Fin l) (Fin l) ℝ := Matrix.of fun a c =>
+      if a = c then (if a.val = 0 then 0 else 1 / 2) + (if a.val + 1 = l then 0 else 1 / 2)
+      else if a.val + 1 = c.val ∨ c.val + 1 = a.val then -1 / 2 else 0
+    let pinL : Matrix (Fin l) (Fin l) ℝ := Matrix.diagonal fun a => if a.val = 0 then 1 else 0
+    let pinR : Matrix (Fin l) (Fin l) ℝ := Matrix.diagonal fun a => if a.val + 1 = l then 1 else 0
+    (∀ j : ℕ, j < l →
+      let θ : ℝ := Real.pi * j / l
+      let w : Fin l → ℝ := fun a => Real.cos (((a : ℝ) + 1 / 2) * θ)
+      w ≠ 0 ∧ L *ᵥ w = (1 - Real.cos θ) • w) ∧
+    (∀ j : ℕ, 1 ≤ j → j ≤ l →
+      let θ : ℝ := Real.pi * ((j : ℝ) - 1 / 2) / l
+      let w : Fin l → ℝ := fun a => Real.sin (((a : ℝ) + 1 / 2) * θ)
+      w ≠ 0 ∧ (L + pinL) *ᵥ w = (1 - Real.cos θ) • w) ∧
+    (∀ j : ℕ, 1 ≤ j → j ≤ l →
+      let θ : ℝ := Real.pi * j / l
+      let w : Fin l → ℝ := fun a => Real.sin (((a : ℝ) + 1 / 2) * θ)
+      w ≠ 0 ∧ (L + pinL + pinR) *ᵥ w = (1 - Real.cos θ) • w) ∧
+    ∀ v : Fin l → ℝ,
+      1 / (l : ℝ) ^ 2 * (v ⬝ᵥ v - (∑ a, v a) ^ 2 / l) ≤ v ⬝ᵥ (L *ᵥ v) ∧
+        v ⬝ᵥ (L *ᵥ v) ≤ 2 * (v ⬝ᵥ v)
+
+open scoped ComplexOrder in
+/-- Repetition bounds: for effects `0 ≤ hᵢ ≤ 1` on `ι` with prices `pᵢ > 0` summing to one, an
+integer `r ≥ 2` and a real `a ≥ 1`, let `κ_r` be the least eigenvalue of
+`∑ pᵢ (1 - (1 - hᵢ)^{⊗r})` and `𝒫_c = min_F (∑_{i ∈ F} pᵢ + c λ_min(∑_{i ∉ F} pᵢ hᵢ))`. Then
+`(1 - (1 - 1/a)^{r/2}) 𝒫_a ≤ κ_r ≤ 𝒫_r`. Both minima are unfolded into quadratic forms: the lower
+bound says every unit `ψ` (entangled across copies) has energy at least the left side for some `F`
+and unit `φ`; the upper bound says every `F` and unit `φ` admit a unit `ψ` at energy at most
+`∑_F p + r ⟨φ, Res_F φ⟩`. Restated from Continuation 49, Chapters 1–2. Source: the consolidated
+report after Continuation 49, PDF page 5, A 05 "Why repeating a single check saturates". -/
+def S166 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (m r : ℕ) (h : Fin m → Matrix ι ι ℂ)
+    (p : Fin m → ℝ) (a : ℝ),
+    (∀ i, (h i).PosSemidef) → (∀ i, (1 - h i).PosSemidef) → (∀ i, 0 < p i) → ∑ i, p i = 1 →
+    2 ≤ r → 1 ≤ a →
+    let Hr : Matrix (Fin r → ι) (Fin r → ι) ℂ :=
+      ∑ i, (p i : ℂ) • (1 - Matrix.of fun x y => ∏ k, (1 - h i) (x k) (y k))
+    let Res : Finset (Fin m) → Matrix ι ι ℂ := fun F =>
+      ∑ i ∈ Finset.univ.filter (fun i => i ∉ F), (p i : ℂ) • h i
+    (∀ ψ : (Fin r → ι) → ℂ, IsStateOn ψ → ∃ (F : Finset (Fin m)) (φ : ι → ℂ), IsStateOn φ ∧
+      (1 - (1 - 1 / a) ^ ((r : ℝ) / 2)) * (∑ i ∈ F, p i + a * energyOn (Res F) φ) ≤
+        energyOn Hr ψ) ∧
+    (∀ (F : Finset (Fin m)) (φ : ι → ℂ), IsStateOn φ → ∃ ψ : (Fin r → ι) → ℂ, IsStateOn ψ ∧
+      energyOn Hr ψ ≤ ∑ i ∈ F, p i + r * energyOn (Res F) φ)
+
+/-- A binomial ratio bound: for a binomial count `W ~ Bin(N, q)` with mean `μ = N q > 0` and reals
+`b, u > 0`, `𝔼[W / (b + u W)] ≥ μ / (b + u (1 + μ))`, the expectation written as a finite sum.
+Source: the consolidated report after Continuation 49, PDF page 33, R 17 "Two ways to disturb the
+computation". -/
+def S167 : Prop :=
+  ∀ (N : ℕ) (q b u : ℝ), 1 ≤ N → 0 < q → q ≤ 1 → 0 < b → 0 < u →
+    let μ : ℝ := N * q
+    μ / (b + u * (1 + μ)) ≤
+      ∑ k ∈ Finset.range (N + 1),
+        (N.choose k : ℝ) * q ^ k * (1 - q) ^ (N - k) * ((k : ℝ) / (b + u * k))
 
 end QPCP.Statement

@@ -686,6 +686,31 @@ proof text, ever.
   (check 4) allow exactly those records, and `tests/test_onboarding.py`'s
   pilot sheet is re-recorded at the statements commit. Admitted so far (cumulative): S121
   to S133.
+- Under the volumes admissions decision
+  (`docs/volumes-admissions-decision.html`), a theorem, lemma, proposition or
+  corollary printed in a published research volume listed in
+  `docs/volumes/index.json` may be admitted as a founding step when the
+  statement as admitted has been read on the cited PDF page and says the same
+  thing, or a stated narrowing of it. The PDF is the authority; recovered
+  LaTeX or any other copy is a finding aid only and no record cites it. It
+  applies only to steps from the volumes. Such a step has no `derivedFrom`,
+  whatever the volume; its record binds the PDF file name, its SHA-256 as
+  `docs/volumes/index.json` gives it, the PDF page, the printed page and the
+  volume's own label, and takes the shorter form of the discussion decision
+  with source rows in place of the thread, note, check and outside-Lean rows,
+  with the class line "from the research volumes; statement reviewed
+  internally; no specialist review", which `scripts/create_issues.py` also
+  puts in the issue text of a step in a "Volumes admissions batch" section.
+  Every statement is reviewed internally by an AI agent the maintainer
+  operates before merge; the review is not posted, is not independent
+  validation, and no record names it. A statement qualifies only if it needs
+  no definition the repository lacks (inline `let` excepted), is not already
+  a step and does not restate a lemma of the pinned Mathlib.
+  `tests/test_admissions.py` (check 2 and section 18),
+  `tests/test_volumes_batch.py` (check 9) and the per-volume guards allow
+  exactly those records to name their own source; the published Volume VIII
+  and Volume XI decisions stay as dated history. Admitted so far
+  (cumulative): S134 to S167.
 - Issues come from `python3 scripts/create_issues.py` after the merge, never
   before (an issue invites claims on a statement that is not on main), and not
   through the contributed `L<issue>` proposal route.

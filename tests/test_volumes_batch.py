@@ -189,14 +189,15 @@ NOTE = "qpcp_continuation_40-1.pdf"
 XLII = "qpcp_continuation_42.pdf"
 UNCHANGED = {
     # Re-pinned deliberately by discussion batch 1 (S121 to S128) and again by discussion batch 2 (S129 to S133), under
-    # the discussion admissions decision (docs/discussions-admissions-decision.html): a founding batch, not a batch
-    # volume, changes these two files.
-    "steps.json": "d206329ea10eb9c53b8d62d4e9509aa76544e74c1cbaed9b9b51e7f827d2dc72",
+    # the discussion admissions decision (docs/discussions-admissions-decision.html), and by volumes admissions batch 1
+    # (S134 to S167), under the volumes admissions decision (docs/volumes-admissions-decision.html): a founding batch,
+    # not a batch volume, changes these two files.
+    "steps.json": "77e7ceaf5400b3b64a2268e1d4c59d599b7c0830300f95119cbd9cb186feed1e",
     # Re-pinned deliberately by discussion batch 2's stage 3 map (S129 to S133 to issues #437 to #441), as by batch
     # 1's (S121 to S128 to #414 to #421): the staged update's reviewed map pull request, not a batch volume, changes
     # this file.
     "step-issues.json": "f6fd20f2a0e87f24bcb116b203a703114f9542fc9df55d0ffa6f20218493dbc1",
-    "QPCP/Statements.lean": "d193c504824856e05b677e52100e2e54847131c9dc336d82680570f602b9e702",
+    "QPCP/Statements.lean": "2fad8e146ba0ca5871895b628e2d366839f48736a92c31fc7f0407ff9f3ae1d5",
     "scripts/build_status.py": "c8fec5584ac2afad45b435a9009dd8b43c2d1fb55fda7d31111658a62b6247ae",
     "scripts/volumes_ledger.py": "7095705dd8e05892305fafd8d40db89a505edc2d4a3451646460d0862f6eb04d",
     "docs/volumes/ledger.csv": "ebb07ca0137f1f21ed1624f9b12639b479c9c822fd978ae82d4c31389fc52b7c",
@@ -546,7 +547,10 @@ DISCUSSION_SOURCES = {"admissions/S123.md": "qpcp_continuation_40-1.pdf", "admis
                       "admissions/S126.md": "qpcp_continuation_22.pdf", "admissions/S128.md": "qpcp_continuation_45.pdf",
                       # Discussion batch 2 (S129 to S133), under the same decision.
                       "admissions/S129.md": "qpcp_continuation_39.pdf", "admissions/S130.md": "qpcp_continuation_17.pdf",
-                      "admissions/S131.md": "qpcp_continuation_19.pdf"}
+                      "admissions/S131.md": "qpcp_continuation_19.pdf",
+                      # The volumes admissions decision (docs/volumes-admissions-decision.html): each record admitted
+                      # under it names its own source, and nothing else from the batch (volumes admissions batch 1).
+                      **{f"admissions/S{n}.md": "qpcp_continuation_47.pdf" for n in range(143, 148)}}
 
 
 def batch_names(t):
@@ -567,7 +571,7 @@ for p in watched:
         if batch_hit(str(p.relative_to(ROOT)), t):
             hits.append(str(p.relative_to(ROOT)))
 check("9. no feed builder, step or admission record, statement file, ledger or older decision names a batch file or hash, "
-      "except that each discussion-decision record names its own manuscript source", not hits, hits)
+      "except that each discussion-decision or volumes-admissions record names its own source", not hits, hits)
 _s124 = (ROOT / "admissions" / "S124.md").read_text() if (ROOT / "admissions" / "S124.md").is_file() else ""
 check("9. negative controls: a discussion record naming another batch file, and another record naming a batch file, fail",
       batch_hit("admissions/S124.md", _s124 + "\nqpcp_continuation_45.pdf\n")
