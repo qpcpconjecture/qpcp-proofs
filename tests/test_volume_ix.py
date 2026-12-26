@@ -27,7 +27,8 @@
      precedent; every rule unchanged; formal proof credit follows the verified Lean proof; no
      independence inferred; not in any ledger.
   4. Outside every count and credit: no feed builder, step record, admission record, Statements.lean,
-     ledger file or other data file names the Volume IX file or its hash; the ledger files, the ledger
+     ledger file or other data file names the Volume IX file or its hash (except the one record admitted under the volumes
+     admissions decision that cites it as its own source, S190); the ledger files, the ledger
      page, the Volume VIII ledger decision and the questions files are byte for byte what they were.
   5. Neither page names the maintainer's account or a personal name, an email address or a local home
      path.
@@ -138,8 +139,11 @@ NEEDLES = (
         ("not machine-checked, not reviewed by a specialist", "The volume's own proofs are not checked in Lean, and it is not reviewed by a specialist."),
         ("outside every count and credit",
          "It stays outside every proof count and every credit total on this site. It admits, proves and credits nothing"),
-        ("in no volumes ledger", "Not in any volumes ledger. This file is not indexed in the volumes ledger, in the Volume VIII "
-                                 "ledger or in any other ledger, and no step is derived from it."),
+        # Reworded by volumes admissions batch 2: S190 cites this file as its own source under the volumes admissions decision.
+        ("in no volumes ledger",
+         "Not in any volumes ledger. This file is not indexed in the volumes ledger, in the Volume VIII ledger or in any "
+         "other ledger, and no step has it as its derivedFrom source. One step admitted under the volumes admissions "
+         "decision, S190, cites it as its source; see the volumes admissions decision."),
         ("S108 a near-proof by routine adaptation and assembly, pages 49-50, reverse split not printed", S108_PAGE),
         ("S109 a near-proof, pages 49-50", "a near-proof of S109 (pages 49–50"),
         ("the partial overlaps", "and partial overlap with S043, S096 and S097."),
@@ -350,7 +354,19 @@ def names_ix(p):
     return "continuation_IX" in text or SHA in text
 
 
-hits = [str(p.relative_to(ROOT)) for p in watched if names_ix(p)]
+# The volumes admissions decision (docs/volumes-admissions-decision.html) lets a record admitted under it name its own
+# source's file and hash: exactly these records may name Volume IX on that ground (volumes admissions batch 2).
+VOLUMES_SOURCE_IX = {"admissions/S190.md"}
+def allowed_ix(rel, text):
+    return rel in VOLUMES_SOURCE_IX and "volumes admissions decision" in text
+
+
+hits = [str(p.relative_to(ROOT)) for p in watched if names_ix(p)
+        and not allowed_ix(str(p.relative_to(ROOT)), p.read_text(errors="replace"))]
+_rec_ix = (ROOT / "admissions/S190.md").read_text() if (ROOT / "admissions/S190.md").is_file() else ""
+check("4. negative controls: another record naming the Volume IX file, or this record without the decision, is "
+      "refused", not allowed_ix("admissions/S189.md", _rec_ix)
+      and not allowed_ix("admissions/S190.md", _rec_ix.replace("volumes admissions decision", "a decision")))
 check("4. no feed builder, step or admission record, statement file, ledger or data file names the Volume IX file or hash",
       not hits and (ROOT / "scripts" / "build_status.py") in watched and (ROOT / "docs" / "volumes" / "ledger.json") in watched
       and (ROOT / "docs" / "volumes" / "ledger-viii.json") in watched and (ROOT / "QPCP" / "Statements.lean") in watched, hits)
