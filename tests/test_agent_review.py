@@ -275,10 +275,27 @@ POSTED_POLICY = {"amendment": "https://github.com/qpcpconjecture/qpcp-proofs/iss
                  "posted": "2026-12-21T12:50:52Z", "effective": "2026-12-21T12:50:52Z"}
 check("1. its policy is exactly the posted amendment (URL, posted and effective instants)", main_reg["policy"] == POSTED_POLICY,
       main_reg["policy"])
-check("1. no shared control is recorded (the declared state), and every listed account is distinct",
-      main_reg["sharedControl"] == []
+# Known shared control, declared by the maintainer in comment 8095335087 on #160: the proposer's operator and the
+# listed reviewer's operator, 2026-11-26 to 2026-12-26. The schema has no end instant, so it applies at every date.
+MAIN_SHARED = [{"operators": ["nareshgoud274", "ApoorvaKatragadda"], "recorded": "2026-12-26T14:27:57Z"}]
+check("1. exactly one shared control is recorded, between the listed proposer's and reviewer's operators, and every "
+      "listed account is distinct",
+      [{k: g[k] for k in ("operators", "recorded")} for g in main_reg["sharedControl"]] == MAIN_SHARED
+      and all(s_ in main_reg["sharedControl"][0]["note"] for s_ in ("2026-11-26", "2026-12-26", "#156", "8095335087", "2026-12-26T08:13:44Z",
+                                                           "used an AI agent session on that computer, in the maintainer's user account and with the maintainer's tools",
+                                                           "no record is known that any did, and it cannot be excluded"))
       and len({e["githubId"] for e in main_reg["reviewers"] + main_reg["proposers"]})
       == len(main_reg["reviewers"]) + len(main_reg["proposers"]))
+_t_in, _t_after = "2026-12-22T00:00:00Z", "2027-01-15T00:00:00Z"
+for _t in (_t_in, _t_after):
+    _e = ar.eligibility(main_reg, 40625465, 84180901, _t)
+    check(f"1. on main, the listed reviewer's approval of the listed proposer at {_t} is disqualified by the shared control",
+          _e == ("disqualified", "the reviewer's and the proposer's operators are known to share control"), _e)
+_e = ar.eligibility(dict(main_reg, sharedControl=[]), 40625465, 84180901, _t_in)
+check("1. without that entry the same pair is eligible, so the entry alone disqualifies it", _e[0] == "eligible", _e)
+check("1. the registry note no longer says that no shared control is known",
+      "not as shared control" not in main_reg["note"] and "No shared control is declared by either" not in main_reg["note"]
+      and "recorded under `sharedControl`" in main_reg["note"])
 check("1. a listed reviewer is not maintainer-operated, and a listed proposer's declaration is open",
       all(not p_["maintainerOperated"] for r_ in main_reg["reviewers"] for p_ in r_["periods"])
       and all(e["declarations"][-1]["superseded"] is None for e in main_reg["proposers"]))
