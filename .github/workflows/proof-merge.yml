@@ -1,0 +1,76 @@
+name: proof-merge
+
+# The interim proof merger (MAINTAINERS.md, "Automatic merging of proofs (interim)"). OFF unless the
+# repository variable PROOF_MERGE is exactly "on": the first step reads it, and every later step runs
+# only if it said on. Flipping the variable needs no pull request.
+#
+# After each completed `check` run (or by hand, for one pull request), scripts/proof_merge.py decides
+# from fresh API reads whether that pull request adds exactly one proof QPCP/Proofs/S<N>.lean of an
+# open step, with every rule of the script's docstring holding, and if so merges it once with a merge
+# commit pinned to the tested head, then dispatches verify-main and status (a merge made with this
+# token starts no push workflow). It runs main's code only: the checkout is main, never a pull
+# request, and nothing from a pull request is checked out, built, imported or run.
+#
+# Not the writer of automerge/DESIGN.md, which stays disabled (automerge-writer.yml, enable.json).
+
+on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "The pull request number to consider"
+        required: true
+        type: string
+
+# Three write permissions (merge, dispatch) and one read: issues, for the step's issue (state, labels,
+# assignee) and the issues a merge would close. Nothing else.
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  issues: read
+
+# One run acts at a time. GitHub keeps at most one pending run per group, so in a burst of completed
+# checks some runs are dropped; a dropped pull request waits for its next check or a manual dispatch.
+concurrency:
+  group: proof-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: The switch (repository variable PROOF_MERGE must be exactly "on")
+        id: switch
+        env:
+          PROOF_MERGE: ${{ vars.PROOF_MERGE }}
+        run: |
+          if [ "$PROOF_MERGE" = on ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+            echo "proof-merge is on"
+          else
+            echo "proof-merge is off (PROOF_MERGE is not \"on\"): nothing done"
+          fi
+
+      - name: Check out main (never a pull request)
+        if: steps.switch.outputs.on == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Decide from fresh API reads, and merge at most one proof
+        if: steps.switch.outputs.on == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROOF_MERGE: ${{ vars.PROOF_MERGE }}
+          PROOF_MERGE_CAP: ${{ vars.PROOF_MERGE_CAP }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_PR: ${{ inputs.pr }}
+        run: python3 -I scripts/proof_merge.py merge

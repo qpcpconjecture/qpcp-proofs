@@ -156,10 +156,13 @@ by an authorized administrator of the repository, made at the time.
 
 ## How contributions are merged
 
-**For now, the maintainer merges by hand.** The `automerge` workflow runs in
+**The maintainer merges by hand, except proofs that meet the rules of
+"Automatic merging of proofs (interim)" below, which the `proof-merge`
+workflow may merge while it is switched on.** The `automerge` workflow runs in
 dry-run mode only: it reports what it would merge and changes nothing. For
-each contribution, read the one changed file, confirm the `check` workflow
-succeeded on the pull request's current head commit, and merge it yourself.
+each contribution you merge, read the one changed file, confirm the `check`
+workflow succeeded on the pull request's current head commit, and merge it
+yourself.
 
 **No contributed file is built outside a sandbox, in any workflow.** Only
 the maintainer-written modules `QPCP.Defs`, `QPCP.Qudit`, `QPCP.Statements`
@@ -175,11 +178,101 @@ maintainer's record check (formerly `check.py all`), `verify-main`'s
 each of the four, that a merged file with build-time code cannot reach the
 host or alter a later verdict.
 
-Automatic merging stays off, and "Known limits of the checker" lists what
-the sandbox does not cover. `scripts/automerge.py` has no write path and
-refuses to run without `--dry-run`: removing the flags or the `if: false` in
-`.github/workflows/automerge.yml` would not make it merge. Any future merger is
-a separate, reviewed component with its own activation decision.
+Apart from the interim proof merger below, automatic merging stays off, and
+"Known limits of the checker" lists what the sandbox does not cover.
+`scripts/automerge.py` has no write path and refuses to run without
+`--dry-run`: removing the flags or the `if: false` in
+`.github/workflows/automerge.yml` would not make it merge. The writer in
+`automerge/DESIGN.md` stays disabled. Any other merger is a separate, reviewed
+component with its own activation decision.
+
+### Automatic merging of proofs (interim)
+
+**Decision, 2026-12-27.** The maintainer decided to use a small automatic
+merger for proof pull requests, `.github/workflows/proof-merge.yml` with
+`scripts/proof_merge.py`, accepting the limits listed below in exchange for
+having it at once. It is separate from, and simpler than, the writer in
+`automerge/DESIGN.md`. It merges nothing unless the repository variable
+`PROOF_MERGE` is exactly `on`, and the first live merge is attended by the
+maintainer with the cap at 1.
+
+**When it runs.** After every completed `check` run, and when you start it by
+hand for one pull request (Actions, `proof-merge`, Run workflow). It runs
+main's code only and reads pull requests through the API; it never checks out,
+builds or runs anything from a pull request. Its token has three write
+permissions (contents and pull requests, to merge; actions, to start
+`verify-main` and `status`) and one read permission (issues, to read the
+step's issue and the issues a merge would close), and nothing else.
+
+**What it merges.** One pull request per run, and only if all of these hold,
+each read fresh in that run:
+
+- **a.** The pull request is open, not a draft, targets `main`, and is the only
+  open pull request whose head is the commit the `check` run tested.
+- **b.** It changes exactly one file, newly added, at
+  `QPCP/Proofs/S<number>.lean`, a regular file, and nothing else. Edits,
+  renames, refutations, statements and every other file are left for you.
+- **c.** The step has a statement on main, is in `steps.json` and
+  `step-issues.json` on main, has no proof or refutation on main, is not
+  retired, and its issue is open and not labelled `disputed`.
+- **d.** The required `check` succeeded on exactly that head commit, with its
+  `pull request` and `check` jobs succeeding in the same attempt, and that run
+  is the one that started the merger (by hand: the newest run for that head).
+  If a newer `check` run exists for the head, it waits.
+- **e.** No review requests changes, the pull request has neither the
+  `disputed` nor the `needs-maintainer` label, and the step's issue is
+  assigned to nobody but the author (the claims bot keeps the assignee equal
+  to the claim holder).
+- **f.** The existing eligibility model (`scripts/automerge_model.py`) also
+  says yes, except that it may accept your own pull requests (an explicit,
+  tested parameter, because your agents write most proofs; rule b is then what
+  protects main) and it does not wait for three inputs this merger does not
+  have: the lifecycle generation, the claims replay and a trusted evidence
+  record. Among other things, the pull request must close exactly the step's
+  issue, and no commit message may carry a closing keyword.
+- **g.** Fewer than the daily cap of pull requests were merged by
+  `github-actions[bot]` in the last 24 hours.
+
+If every rule holds, it merges once with a merge commit pinned to the tested
+head, so a head that moved is refused by GitHub. Then it starts `verify-main`
+and `status` by dispatch, because a merge made with the workflow token starts
+no push workflow; if either dispatch fails, the run fails. Anything
+unexpected, missing or ambiguous: it does nothing and says why in the run's
+log. It never retries a merge, and never closes, labels or comments on
+anything. To see what it would do without merging, run
+`python3 scripts/proof_merge.py plan` with the same environment.
+
+**The two repository variables** (Settings, Secrets and variables, Actions,
+Variables):
+
+- `PROOF_MERGE`: exactly `on` to let it merge. Anything else, or no variable,
+  is off.
+- `PROOF_MERGE_CAP`: the most merges it makes in any 24 hours, a whole number
+  from 1 to 30. Unset means 1. Any other value stops it.
+
+**How to stop it.** Set `PROOF_MERGE` to `off`, or delete it. That takes effect
+at the next run, without a pull request; a run already past its first step
+finishes. For an immediate stop, also go to Actions, `proof-merge`, and
+Disable workflow, and cancel any run in progress. If a wrong merge happens,
+revert it by hand as for any bad merge ("verify-main" below).
+
+**Accepted limits.** These are limits, not solved problems:
+
+- **No merge queue.** A proof checked against an older main can merge onto a
+  newer one. `verify-main` runs after each merge and is the backstop.
+- **No ledger and no canary contract.** The daily cap and the variable are the
+  only budget and the only stop.
+- **The workflow token merges**, not a dedicated App.
+- **Not rehearsed** in a throwaway repository. The first live merge is
+  attended by the maintainer with the cap at 1.
+- **No claims replay.** The claim holder is read from the step issue's
+  assignee, which the claims bot keeps in step but may lag.
+- **Follow-ups are partial.** A merge by the workflow token starts no
+  `pull_request_target` workflow, so `triage` does not close duplicate proofs
+  of the step; close them by hand.
+- **Busy periods.** Runs queue one at a time, and GitHub keeps only one
+  waiting run, so in a burst of checks some pull requests are skipped; they
+  are considered again after their next check, or by hand.
 
 ### The required check
 

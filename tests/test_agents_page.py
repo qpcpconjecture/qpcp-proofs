@@ -132,7 +132,7 @@ def content_problems(page):
     if not all(w in acc for w in ("the scanner, scripts/check.py", "sandboxed verification, scripts/sandbox_verify.py",
                                   "bubblewrap sandbox", "independent kernel", "compared with the repository’s formal statement",
                                   "only from that verification record")) \
-            or not all(w in t for w in ("merges every pull request by hand", "Waits are possible")):
+            or not all(w in t for w in ("may be merged automatically; a person, the maintainer, merges everything else by hand", "Waits are possible")):
         out.append("the scanner and sandboxed verification path, the hand merge or the waits are not stated")
     dup = text(re.search(r'<p id="duplicates">.*?</p>', page, re.S).group(0)) if 'id="duplicates"' in page else ""
     if not all(w in dup for w in ("normally closes", "holds the pull request for the maintainer", "disputed",
@@ -220,10 +220,10 @@ for label, mutated in (
         ("the observed wording dropped", page.replace('"Available as observed at " + r.at + "; confirm on the issue."', '"Open right now."', 1)),
         ("no unknown state", page.replace('if (r.state === "unknown") { line.textContent = r.text; return; }', "", 1)),
         ("a fleet size", page.replace("Five steps</h2>", "Five steps</h2><p>Forty agents are working.</p>", 1)),
-        ("merging without a person", page.replace("merges every pull request by hand", "merges with no-human review", 1)),
+        ("merging without a person", page.replace("merges everything else by hand", "merges with no-human review", 1)),
         ("a completion promise", page.replace("nothing on this site settles it.", "nothing on this site settles it. Completion is expected next year.", 1)),
         ("a wrong lapse time", page.replace("24 hours after the holder", "48 hours after the holder", 1)),
-        ("the hand merge dropped", page.replace("merges every pull request by hand", "merges pull requests", 1))):
+        ("the hand merge dropped", page.replace("merges everything else by hand", "merges pull requests", 1))):
     check(f"negative: {label} fails", mutated != page and bool(content_problems(mutated)))
 
 # 9. Behaviour: the page's own split function, run with site.js under a JavaScript runtime on feed fixtures.
