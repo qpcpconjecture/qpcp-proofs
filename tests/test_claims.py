@@ -63,6 +63,13 @@
      second; a comment in the same second as a transition is judged against
      the issue's state at the end of that second; and a history that replays
      to a state other than the issue's is a fault naming the issue.
+ 18. When a proof merges, its step's issue (step-issues.json on main) is
+     closed with one comment naming the pull request, only while the proof on
+     main is the one that pull request added; a rerun, or a run after a
+     comment that was not followed by its close, posts no second comment; an
+     issue already closed, disputed, unmapped, or titled for another step is
+     left alone; a proof no longer on main closes nothing. triage.yml checks
+     out step-issues.json.
 """
 
 import json
@@ -525,6 +532,84 @@ def main():
             fault = str(f)
         check("17. a history that replays to closed while the issue is open is a fault naming the issue",
               fault.startswith("#7:") and "replays to closed" in fault, fault)
+        # 18. The step's issue is closed when its proof merges (a token merge closes none by keyword).
+        r18 = base / "issue-repo"
+        r18.mkdir()
+        def git18(*a):
+            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@e.invalid", "-c", "commit.gpgsign=false",
+                                   "-C", str(r18), *a], capture_output=True, text=True, check=True).stdout.strip()
+        git18("init", "-q", "-b", "main")
+        (r18 / "QPCP" / "Proofs").mkdir(parents=True)
+        (r18 / "step-issues.json").write_text(json.dumps({"repository_id": 1, "schema": "qpcp-step-issues/1", "steps": {
+            "S900040": 500, "S900041": 501, "S900042": 502, "S900043": 503, "S900045": 505, "S900046": 506}}))
+        for sid in ("S900040", "S900041", "S900042", "S900043", "S900044", "S900045"):
+            (r18 / "QPCP" / "Proofs" / f"{sid}.lean").write_text("p\n")
+        git18("add", "-A"); git18("commit", "-q", "-m", "proofs")
+        c18 = git18("rev-parse", "HEAD")
+        merged = "2026-12-27T08:43:16Z"
+        pulls18 = {str(n): pr(n, f"QPCP/Proofs/{sid}.lean", "closed", merged) for n, sid in (
+            (400, "S900040"), (401, "S900041"), (402, "S900042"), (403, "S900043"), (404, "S900044"),
+            (405, "S900045"), (406, "S900046"), (407, "S900040"))}
+        state18 = {
+            "issues": {"500": issue(500, "S900040: x", ("step", "claimed"), ["alice"]),
+                       "501": issue(501, "S900041: x"),
+                       "502": issue(502, "S900042: x", ("step", "disputed")),
+                       "503": issue(503, "S900099: another step"),
+                       "505": issue(505, "S900045: x", comments=[(950, "github-actions[bot]",
+                                                                  "Proved in #405: earlier run.\n\n<!-- qpcp:proved #405 -->", NOW - 60)]),
+                       "506": issue(506, "S900046: x")},
+            "pulls": pulls18,
+            "main_files": [f"QPCP/Proofs/S90004{i}.lean" for i in range(6)],
+            "commit_pulls": {c18: [{"number": 400, "merged_at": merged, "base": {"ref": "main"}}]},
+        }
+        state18["issues"]["501"].update(state="closed", closed_at=iso(NOW - H))
+        e = Env(base / "i", state18)
+        e.env["QPCP_REPO"] = str(r18)
+        out400, _ = e.call("pr-merged", 400)
+        st = e.get()
+        said = bot_says(st, 500)
+        check("18. a merged proof closes its step's issue, with one comment naming the pull request",
+              st["issues"]["500"]["state"] == "closed" and st["issues"]["500"].get("state_reason") == "completed"
+              and len(said) == 1 and said[0].startswith("Proved in #400: `QPCP/Proofs/S900040.lean` is on main.")
+              and "closed issue #500" in out400, (out400, st["issues"]["500"]["state"], said))
+        again, _ = e.call("pr-merged", 400)
+        st = e.get()
+        check("18. a rerun leaves the closed issue alone: no second comment, no second close",
+              "already closed" in again and len(bot_says(st, 500)) == 1
+              and sum(1 for m, u, b in st["log"] if m == "PATCH" and u.endswith("/issues/500")) == 1, (again, bot_says(st, 500)))
+        # The proof on main was added by #400; #407 (another proof of the same step) did not add it.
+        e2 = Env(base / "i2", dict(state18, issues={"500": issue(500, "S900040: x")}))
+        e2.env["QPCP_REPO"] = str(r18)
+        out407, _ = e2.call("pr-merged", 407)
+        st2 = e2.get()
+        check("18. not closed when the proof on main was added by another pull request",
+              st2["issues"]["500"]["state"] == "open" and "not added by #407" in out407, out407)
+        # In state18 the proofs of S900041-S900046 were added (per commit_pulls) by #400 only, so give each its own adder.
+        for n, sid, why in ((401, "S900041", "already closed"), (402, "S900042", "disputed"),
+                            (403, "S900043", "not the issue of S900043"), (404, "S900044", "not in step-issues.json")):
+            st_now = e.get()
+            st_now["commit_pulls"] = {c18: [{"number": n, "merged_at": merged, "base": {"ref": "main"}}]}
+            e.state.write_text(json.dumps(st_now))
+            o, _ = e.call("pr-merged", n)
+            st = e.get()
+            num = str(500 + n - 400)
+            check(f"18. #{n}: {why}: the issue is left as it was, with no comment",
+                  why in o and (num not in st["issues"] or (st["issues"][num]["state"] == state18["issues"][num]["state"]
+                                                           and bot_says(st, int(num)) == [])), (o, st["issues"].get(num)))
+        st_now = e.get()
+        st_now["commit_pulls"] = {c18: [{"number": 405, "merged_at": merged, "base": {"ref": "main"}}]}
+        e.state.write_text(json.dumps(st_now))
+        o, _ = e.call("pr-merged", 405)
+        st = e.get()
+        check("18. a run after a comment that was not followed by its close: closes, with no second comment",
+              st["issues"]["505"]["state"] == "closed" and len([b for b in bot_says(st, 505) if "qpcp:proved #405" in b]) == 1, (o, bot_says(st, 505)))
+        o, _ = e.call("pr-merged", 406)
+        st = e.get()
+        check("18. a proof no longer on main closes nothing",
+              o == "nothing to close" and st["issues"]["506"]["state"] == "open" and bot_says(st, 506) == [], o)
+        wf = (ROOT / ".github" / "workflows" / "triage.yml").read_text()
+        check("18. triage.yml checks out step-issues.json from main, and may write issues",
+              "            step-issues.json\n" in wf and "  issues: write\n" in wf)
     except Exception as e:  # a crash is a failure, never a skip
         import traceback
         traceback.print_exc()

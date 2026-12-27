@@ -14,7 +14,11 @@
     triage.py pr-merged <pr>
         triage.yml: when a PROOF merges, other open pull requests that add a
         proof of the same step are closed as confirmed duplicates, naming the
-        merged one. Refutations of that step are flagged, never closed.
+        merged one. Refutations of that step are flagged, never closed. Then
+        the step's issue (step-issues.json on main) is closed, with a comment
+        naming the pull request, if it is still open: a merge made with the
+        workflow token closes no issue through "Closes #N" (proof-merge.yml
+        dispatches this path after its merge).
 
 Rules (JOIN.md, "Claims"):
   - A claim is a courtesy, not a lock. Exercises need no claim.
@@ -609,7 +613,40 @@ def pr_merged(n):
             flag(other["number"], f"Flagged for the maintainer: #{n}, a proof of {sid}, has merged while this "
                                   "refutation is open. It is not closed automatically.")
             done.append(f"flagged #{other['number']}")
+    done += close_step_issue(n, sid)
     return done
+
+
+PROVED = "<!-- qpcp:proved #{} -->"
+
+
+def close_step_issue(n, sid):
+    """Close sid's issue, naming #n, only while the proof on main is the one #n added. Idempotent: an issue
+    already closed is left alone, and the comment is posted once (marked), even if a run stops between the
+    comment and the close. An issue labelled disputed is never closed automatically."""
+    repo_dir = Path(os.environ.get("QPCP_REPO") or ROOT)
+    try:
+        mapping = json.loads((repo_dir / "step-issues.json").read_text())
+        number = (mapping.get("steps") or {}).get(sid)
+    except (OSError, ValueError, AttributeError):
+        return [f"issue of {sid}: step-issues.json on main could not be read; not closed"]
+    if type(number) is not int or number <= 0:
+        return [f"issue of {sid}: not in step-issues.json on main; not closed"]
+    by = settled_by("proof", sid)
+    if not by or by.get("number") != n:
+        return [f"issue #{number}: the proof of {sid} on main was not added by #{n}; not closed"]
+    issue = api("GET", f"issues/{number}")
+    if "pull_request" in issue or issue.get("number") != number or step_of(issue) != sid:
+        return [f"issue #{number}: not the issue of {sid}; not closed"]
+    if issue.get("state") != "open":
+        return [f"issue #{number}: already closed"]
+    if "disputed" in {l["name"] for l in issue.get("labels", [])}:
+        return [f"issue #{number}: disputed; not closed"]
+    marker = PROVED.format(n)
+    if not any(marker in (c.get("body") or "") for c in comments_of(number)):
+        comment(number, f"Proved in #{n}: `QPCP/Proofs/{sid}.lean` is on main. Closing this issue.\n\n{marker}")
+    api("PATCH", f"issues/{number}", {"state": "closed", "state_reason": "completed"})
+    return [f"closed issue #{number}"]
 
 
 def main(argv):

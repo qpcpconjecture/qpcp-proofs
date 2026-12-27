@@ -10,15 +10,22 @@ name: triage
 #   - Merged: when a PROOF merges, other open pull requests that add a proof of
 #     the same step are closed as confirmed duplicates, naming the merged one.
 #     Refutations of that step are flagged, never closed. Nothing is closed
-#     merely because another pull request arrived first.
+#     merely because another pull request arrived first. Then the step's issue
+#     (step-issues.json on main) is closed with a comment naming the pull
+#     request, only while the proof on main is the one it added, and only if
+#     the issue is still open and not disputed. A person's merge usually has
+#     closed it already through "Closes #N"; a merge made with the workflow
+#     token did not on its first live run (#563), and starts no
+#     pull_request_target run, so proof-merge.yml dispatches this workflow
+#     (event "merged") after its merge.
 #
 # Only pull requests into main are acted on, and only while the proof is on main.
 # A pull request labelled disputed or needs-maintainer, or whose step's issue is
 # labelled disputed, is never closed automatically (scripts/triage.py, HOLD).
 #
 # pull_request_target runs main's version of this workflow with a write token;
-# it checks out only scripts/triage.py, scripts/build_status.py and scripts/api_meter.py (request
-# counts, #263) from main and never checks out, builds
+# it checks out only scripts/triage.py, scripts/build_status.py, scripts/api_meter.py (request
+# counts, #263) and step-issues.json from main and never checks out, builds
 # or runs anything from the pull request. Pull request data reaches the script
 # only through the API, never through the shell.
 
@@ -64,6 +71,7 @@ jobs:
             scripts/triage.py
             scripts/build_status.py
             scripts/api_meter.py
+            step-issues.json
           sparse-checkout-cone-mode: false
 
       - name: Triage

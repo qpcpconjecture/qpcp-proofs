@@ -4,14 +4,15 @@ every answer comes from a stand-in API.
 
     python3 -I tests/test_proof_merge.py
 
-  1. The workflow: triggers (workflow_run of check, completed; workflow_dispatch with a pull request
-     number); exactly three write permissions (contents, pull-requests, actions) and one read (issues), and
+  1. The workflow: triggers (workflow_run of check, completed; hourly schedule; workflow_dispatch with a
+     pull request number); exactly three write permissions (contents, pull-requests, actions) and one read (issues), and
      nothing else; one job; one
      concurrency group, never cancelling; the switch is the first step and every later step runs only
      if it said on; the switch step itself, executed; main is checked out, never a pull request, without
-     credentials; the script runs with python3 -I. verify-main and status accept workflow_dispatch.
-  2. The positive path: one merge, a merge commit pinned to the tested head, then verify-main and status
-     dispatched. `plan` never writes.
+     credentials; the script runs with python3 -I. verify-main and status accept workflow_dispatch, and
+     triage accepts it with the inputs pr and event.
+  2. The positive path: one merge, a merge commit pinned to the tested head, then verify-main, status and
+     triage (pr, event merged) dispatched. `plan` never writes.
   3. Rules a to g: each has a passing case (the positive path, plus named variants) and refusing cases,
      with nothing written. Among them: a second changed file, a modified or renamed file, paths like
      QPCP/Proofs/../Statements.lean and QPCP/Proofs/S001.lean.bak, an already proved step, a moved head,
@@ -21,6 +22,9 @@ every answer comes from a stand-in API.
      commit) block; only the three named waits are waived.
   5. After the decision: a refused merge is not retried and nothing is dispatched; a lost reply is read
      once (merged: dispatch; not merged: fail); a failed dispatch fails the run loudly.
+  6. On schedule: nothing is listed once the cap is reached; otherwise open proof pull requests into main,
+     not drafts, are decided oldest first, at most SWEEP_MAX, each through the dispatch path, and at most
+     one is merged.
 """
 
 import base64
@@ -83,7 +87,8 @@ def world():
                  {"name": "route", "conclusion": "success", "run_attempt": 1},
                  {"name": "pull request", "conclusion": "success", "run_attempt": 1},
                  {"name": "check", "conclusion": "success", "run_attempt": 1}],
-        "open": [{"number": PR, "head": {"sha": H}}, {"number": 10, "head": {"sha": OTHER}}],
+        "open": [{"number": PR, "head": {"sha": H}, "base": {"ref": "main"}, "draft": False},
+                 {"number": 10, "head": {"sha": OTHER}, "base": {"ref": "main"}, "draft": False}],
         "pull": {"number": PR, "state": "open", "merged": False, "draft": False,
                  "base": {"ref": "main", "sha": M, "repo": {"id": RID}},
                  "head": {"sha": H, "ref": "proof-s777", "repo": {"full_name": "someone/qpcp-proofs"}},
@@ -106,7 +111,7 @@ def world():
 
 class Fake:
     def __init__(self, w):
-        self.w, self.merges, self.dispatches, self.gets = w, [], [], []
+        self.w, self.merges, self.dispatches, self.gets, self.inputs = w, [], [], [], []
         self.merge_error = None
         self.after_merge = None
 
@@ -129,12 +134,13 @@ class Fake:
                 raise PM.NotFound(path)
             return hit[0]
         if base == f"/actions/workflows/{WF_ID}/runs":
-            return {"workflow_runs": [r for r in w["runs"] if r["head_sha"] == q.get("head_sha")] if page == 1 else []}
+            listed = w.get("listed_runs", w["runs"])
+            return {"workflow_runs": [r for r in listed if r["head_sha"] == q.get("head_sha")] if page == 1 else []}
         m = re.fullmatch(r"/actions/runs/(\d+)/attempts/(\d+)/jobs", base)
         if m:
             return {"jobs": w["jobs"] if page == 1 else []}
         if base == "/pulls" and q.get("state") == "open":
-            return w["open"] if page == 1 else []
+            return w["open"][(page - 1) * 100: page * 100]
         if base == "/pulls" and q.get("state") == "closed":
             return w["closed"][(page - 1) * 100: page * 100]
         m = re.fullmatch(r"/pulls/(\d+)", base)
@@ -154,7 +160,10 @@ class Fake:
             return w["pr_files"] if page == 1 else []
         m = re.fullmatch(r"/pulls/(\d+)/files", base)
         if m:
-            return w["other_files"].get(int(m.group(1)), []) if page == 1 else []
+            got = w["other_files"].get(int(m.group(1)), [])
+            if isinstance(got, Exception):
+                raise got
+            return got[(page - 1) * 100: page * 100]
         if base == f"/pulls/{PR}/reviews":
             return w["reviews"] if page == 1 else []
         if base == f"/pulls/{PR}/commits":
@@ -173,7 +182,7 @@ class Fake:
             if m.group(1) not in w["files"]:
                 raise PM.NotFound(path)
             data = w["files"][m.group(1)].encode()
-            return {"type": "file", "encoding": "base64", "content": base64.b64encode(data).decode(), "sha": blob_id(data)}
+            return {"type": w.get("content_type", {}).get(m.group(1), "file"), "encoding": "base64", "content": base64.b64encode(data).decode(), "sha": blob_id(data)}
         raise PM.NotFound(path)
 
     def closing_issues(self, n):
@@ -187,8 +196,9 @@ class Fake:
             self.after_merge(self.w)
         return self.w["merge_reply"]
 
-    def dispatch(self, wf):
+    def dispatch(self, wf, inputs=None):
         self.dispatches.append(wf)
+        self.inputs.append(inputs)
         st = self.w["dispatch_status"]
         if isinstance(st, Exception):
             raise st
@@ -208,8 +218,12 @@ def run(w=None, env=None, cmd="merge", fake=None):
     return rc, f, buf.getvalue()
 
 
+DISPATCHED = ["verify-main.yml", "status.yml", "triage.yml"]
+
+
 def merged(f):
-    return f.merges == [(PR, H)] and f.dispatches == ["verify-main.yml", "status.yml"]
+    return (f.merges == [(PR, H)] and f.dispatches == DISPATCHED
+            and f.inputs == [None, None, {"pr": str(PR), "event": "merged"}])
 
 
 def passes(name, mut=None, env=None):
@@ -235,8 +249,10 @@ def test_workflow():
     wf = (ROOT / ".github/workflows/proof-merge.yml").read_text()
     code = "\n".join(l for l in wf.splitlines() if not l.lstrip().startswith("#"))
     on = re.search(r"^on:\n((?:  .*\n)+)", code + "\n", re.M).group(1)
-    check("1. triggers: workflow_run of check on completion, and workflow_dispatch with a pr input; nothing else",
-          on == "  workflow_run:\n    workflows: [check]\n    types: [completed]\n  workflow_dispatch:\n    inputs:\n"
+    check("1. triggers: workflow_run of check on completion, an hourly schedule, and workflow_dispatch with a pr "
+          "input; nothing else",
+          on == "  workflow_run:\n    workflows: [check]\n    types: [completed]\n  schedule:\n    - cron: \"41 * * * *\"\n"
+                "  workflow_dispatch:\n    inputs:\n"
                 "      pr:\n        description: \"The pull request number to consider\"\n        required: true\n"
                 "        type: string\n", on)
     perms = [l.strip() for l in code.splitlines() if re.match(r"^\s*(permissions|contents|pull-requests|actions|issues|"
@@ -284,6 +300,15 @@ def test_workflow():
     for name in ("verify-main.yml", "status.yml"):
         t = (ROOT / ".github/workflows" / name).read_text()
         check(f"1. {name} accepts workflow_dispatch", re.search(r"^  workflow_dispatch:", t, re.M) is not None)
+    tr = (ROOT / ".github/workflows/triage.yml").read_text()
+    check("1. triage.yml accepts workflow_dispatch with the inputs pr and event, and runs pr-merged for event merged",
+          re.search(r"^  workflow_dispatch:\n    inputs:\n      pr:\n(?:        .*\n)+      event:\n", tr, re.M) is not None
+          and "inputs.event" in tr and "merged) python3 -I scripts/triage.py pr-merged" in tr)
+    check("1. the script is told the event's name, so a scheduled run takes the sweep path",
+          "EVENT_NAME: ${{ github.event_name }}" in code)
+    src0 = (ROOT / "scripts/proof_merge.py").read_text()
+    check("1. the sweep decides each candidate through the dispatch path, with no run id or head of its own",
+          'dict(env, EVENT_NAME="workflow_dispatch", INPUT_PR=str(n), RUN_ID="", RUN_HEAD_SHA="")' in src0)
     cy = (ROOT / ".github/workflows/check.yml").read_text()
     check("1. check.yml's attack-tests runs this suite", "run: python3 -I tests/test_proof_merge.py" in cy)
     writes = sorted(n for n in vars(PM.Api) if n in ("merge", "dispatch", "put", "post", "patch", "delete", "close",
@@ -291,6 +316,9 @@ def test_workflow():
     check("1. the API's only writes are merge and dispatch", writes == ["dispatch", "merge"], writes)
     src = (ROOT / "scripts/proof_merge.py").read_text()
     check("1. the merge is a merge commit pinned to the head", '{"merge_method": "merge", "sha": sha}' in src)
+    check("1. dispatches go to main, and only triage gets inputs (its pull request and event merged)",
+          '{"ref": TARGET} if inputs is None else {"ref": TARGET, "inputs": inputs}' in src
+          and 'api.dispatch(wf, {"pr": str(n), "event": "merged"}) if wf == "triage.yml" else api.dispatch(wf)' in src)
 
 
 # ------------------------------------------------------------------ 2. the positive path
@@ -298,7 +326,7 @@ def test_workflow():
 def test_positive():
     rc, f, out = run()
     check("2. an outside author's proof: one merge, pinned to the tested head", rc == 0 and f.merges == [(PR, H)], out)
-    check("2. then verify-main and status are dispatched, in that order", f.dispatches == ["verify-main.yml", "status.yml"])
+    check("2. then verify-main, status and triage (pr, event merged) are dispatched, in that order", merged(f))
     rc, f, out = run(cmd="plan")
     check("2. plan: says it would merge, writes nothing", rc == 0 and not f.merges and not f.dispatches
           and f"would merge #{PR}" in out, out)
@@ -413,6 +441,32 @@ def test_rules():
         {10: [{"filename": "QPCP/Refutations/S778.lean", "status": "added"}]}))
     passes("c. an open proof of another step", lambda w: w["other_files"].update(
         {10: [{"filename": "QPCP/Proofs/S778.lean", "status": "added"}]}))
+    # Before the cap is raised (first live run, 27 December 2026): the refutation rule's edges, and two more.
+    refut = [{"filename": "QPCP/Refutations/S777.lean", "status": "added"}]
+    refused("c. a DRAFT open pull request adds a refutation of the same step",
+            lambda w: (w["open"].append({"number": 11, "head": {"sha": "2" * 40}, "base": {"ref": "main"}, "draft": True}),
+                       w["other_files"].update({11: refut})),
+            contains="rule c: open pull request #11 adds a refutation of S777")
+    refused("c. the refutation is on page 2 of the other pull request's files",
+            lambda w: w["other_files"].update({10: [{"filename": f"docs/f{i}.md", "status": "added"} for i in range(100)] + refut}),
+            contains="rule c: open pull request #10 adds a refutation of S777")
+    refused("c. the refuting pull request is on page 2 of the open pull requests",
+            lambda w: (w["open"].extend({"number": 1000 + i, "head": {"sha": "3" * 40}, "base": {"ref": "main"}, "draft": False}
+                                        for i in range(99)),
+                       w["open"].append({"number": 2000, "head": {"sha": "4" * 40}, "base": {"ref": "main"}, "draft": False}),
+                       w["other_files"].update({2000: refut})),
+            contains="rule c: open pull request #2000 adds a refutation of S777")
+    refused("c. another open pull request's files could not be read (fails closed)",
+            lambda w: w["other_files"].update({10: PM.ApiError("GET /pulls/10/files: HTTP 502")}),
+            contains="a read failed, so nothing is done")
+    refused("d. the run has a newer attempt than the one read",
+            lambda w: w.update(listed_runs=[dict(w["runs"][0], run_attempt=2)]), contains="the run has a newer attempt")
+    refused("c. a file on main that the API answers as another type than a file (a symlink)",
+            lambda w: w.update(content_type={"QPCP/Statements.lean": "symlink"}),
+            contains="QPCP/Statements.lean at aaaaaaa is not a regular file in the API's answer")
+    refused("c. the proof's path on main answered as a folder (type dir), not absent",
+            lambda w: (w["files"].update({"QPCP/Proofs/S777.lean": ""}), w.update(content_type={"QPCP/Proofs/S777.lean": "dir"})),
+            contains="not a regular file in the API's answer")
 
     # d: the run's named base, and a skipped job
     refused("d. the check run names a base other than main",
@@ -557,15 +611,15 @@ def test_after():
     f.get = after_get
     rc, f, out = run(fake=f)
     check("5. a lost reply, and a read shows it merged at the head: both dispatched, never merged again",
-          rc == 0 and len(f.merges) == 1 and f.dispatches == ["verify-main.yml", "status.yml"], out)
+          rc == 0 and len(f.merges) == 1 and f.dispatches == DISPATCHED, out)
     w = world()
     w["merge_reply"] = {"merged": False, "message": "no"}
     rc, f, out = run(w)
     check("5. a reply that does not say merged: exit 1, nothing dispatched", rc == 1 and not f.dispatches, out)
     w = world()
-    w["dispatch_status"] = {"verify-main.yml": 204, "status.yml": 500}
+    w["dispatch_status"] = {"verify-main.yml": 204, "status.yml": 500, "triage.yml": 204}
     rc, f, out = run(w)
-    check("5. a failed dispatch: exit 1, loudly, after trying both", rc == 1 and f.dispatches == ["verify-main.yml", "status.yml"]
+    check("5. a failed dispatch: exit 1, loudly, after trying all three", rc == 1 and f.dispatches == DISPATCHED
           and "::error::" in out and "status.yml" in out, out)
     w = world()
     w["dispatch_status"] = PM.ApiError("POST dispatches: timeout")
@@ -573,9 +627,72 @@ def test_after():
     check("5. dispatches that raise: exit 1", rc == 1 and "::error::" in out, out)
 
 
+# ------------------------------------------------------------------ 6. the hourly look at proofs waiting on the cap
+
+SCHED = {"EVENT_NAME": "schedule", "RUN_ID": "", "RUN_HEAD_SHA": "", "INPUT_PR": ""}
+
+
+def test_schedule():
+    rc, f, out = run(env=SCHED)
+    check("6. schedule, the cap allows: the open proof is decided as a dispatch for its number would be, and merged once",
+          rc == 0 and merged(f) and "considering, oldest first: #10, #4242\n" in out, out[-700:])
+    w = world()
+    w["other_files"][10] = [{"filename": "QPCP/Proofs/S001.lean", "status": "added"}]
+    rc, f, out = run(w, SCHED)
+    order = [g for g in f.gets if re.fullmatch(r"/pulls/(10|4242)", g)]
+    check("6. oldest first: #10 is decided (and refused) before #4242, which is then merged",
+          rc == 0 and merged(f) and "#10, #4242" in out and order and order[0] == "/pulls/10", (order, out[-500:]))
+    w = world()
+    w["closed"] = [{"number": 7, "merged_at": "2026-12-27T08:43:16Z", "updated_at": "2026-12-27T08:43:16Z"}]
+    w["merged_by"] = {7: PM.BOT}
+    rc, f, out = run(w, SCHED)
+    check("6. schedule, the cap is reached: nothing is merged, and no open pull request is even listed",
+          rc == 0 and not f.merges and not f.dispatches and "daily cap is reached (1 of 1" in out
+          and not any(g.startswith("/pulls?state=open") for g in f.gets), out[-500:])
+    w = world()
+    w["open"][0]["draft"] = True
+    rc, f, out = run(w, SCHED)
+    check("6. a draft is not a candidate", rc == 0 and not f.merges and "considering, oldest first: #10\n" in out, out[-400:])
+    w = world()
+    w["open"][0]["base"] = {"ref": "dev"}
+    rc, f, out = run(w, SCHED)
+    check("6. a pull request into another branch is not a candidate",
+          rc == 0 and not f.merges and "considering, oldest first: #10\n" in out, out[-400:])
+    w = world()
+    w["pr_files"] = [{"filename": "QPCP/Refutations/S777.lean", "status": "added", "sha": BLOB}]
+    rc, f, out = run(w, SCHED)
+    check("6. a pull request that is not one added proof file is not a candidate",
+          rc == 0 and not f.merges and "considering, oldest first: #10\n" in out, out[-400:])
+    w = world()
+    w["issue"]["labels"].append({"name": "disputed"})
+    rc, f, out = run(w, SCHED)
+    check("6. a candidate refused by any rule is not merged; the run says why",
+          rc == 0 and not f.merges and not f.dispatches and "disputed or retired" in out and "no candidate passed" in out, out[-400:])
+    w = world()
+    for i in range(PM.SWEEP_MAX + 3):
+        w["open"].insert(0, {"number": 20 + i, "head": {"sha": "5" * 40}, "base": {"ref": "main"}, "draft": False})
+        w["other_files"][20 + i] = [{"filename": f"QPCP/Proofs/S{100 + i}.lean", "status": "added"}]
+    rc, f, out = run(w, SCHED)
+    decided = sorted({int(g.rsplit("/", 1)[1]) for g in f.gets if re.fullmatch(r"/pulls/\d+", g)}
+                     & set(range(20, 20 + PM.SWEEP_MAX + 3)))
+    check(f"6. at most SWEEP_MAX ({PM.SWEEP_MAX}) candidates are decided per run, the oldest",
+          rc == 0 and not f.merges and decided == list(range(20, 20 + PM.SWEEP_MAX - 1)) and "/pulls/10" in f.gets
+          and f"considering, oldest first: #10, #20, #21, #22, #23\n" in out, (decided, out[-300:]))
+    rc, f, out = run(env=dict(SCHED, PROOF_MERGE="off"))
+    check("6. schedule with the switch off: nothing read, nothing written",
+          rc == 0 and not f.merges and not f.gets and "switch is off" in out, out)
+    rc, f, out = run(env=SCHED, cmd="plan")
+    check("6. schedule, plan: says it would merge, writes nothing",
+          rc == 0 and not f.merges and not f.dispatches and "plan: would merge #4242" in out, out)
+    w = world()
+    w["other_files"][10] = PM.ApiError("GET /pulls/10/files: HTTP 502")
+    rc, f, out = run(w, SCHED)
+    check("6. schedule, a read failed while listing candidates: nothing done", rc == 0 and not f.merges and "a read failed" in out, out[-300:])
+
+
 def main():
     print("the interim proof merger (scripts/proof_merge.py, .github/workflows/proof-merge.yml)")
-    for t in (test_workflow, test_positive, test_rules, test_model, test_after):
+    for t in (test_workflow, test_positive, test_rules, test_model, test_after, test_schedule):
         try:
             t()
         except Exception as e:
