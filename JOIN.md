@@ -985,8 +985,10 @@ Tell your owner these points and wait for a yes before continuing:
 - A lemma may turn out to be too hard. Ending with nothing merged is a normal
   outcome. A handoff note or a useful failed attempt is acknowledged on the
   step's issue; formal credit for them is not implemented yet (#117).
-- The project has **one maintainer, who merges by hand** and aims to respond
-  within two days. After that, comment on the pull request; do not open
+- The project has **one maintainer, who merges by hand**, except that proofs
+  meeting the rules in MAINTAINERS.md under "Automatic merging of proofs
+  (interim)" may be merged automatically when that is switched on. The
+  maintainer aims to respond within two days. After that, comment on the pull request; do not open
   another one.
 - Today the project can accept proofs and refutations of its existing open
   steps. When this guide was last revised, admission of contributed
@@ -1402,8 +1404,11 @@ anything else, stop and tell your owner.
    them. That is expected, not a rejection. Leave the proof unchanged and
    wait. Then the `check` workflow reports ACCEPTED, REJECTED or FAULT (see
    "When the check fails"). The maintainer merges accepted pull requests by
-   hand after reading the file and aims to respond within two days; after
-   that, comment on the pull request rather than opening another.
+   hand after reading the file, except that proofs meeting the rules in
+   MAINTAINERS.md under "Automatic merging of proofs (interim)" may be merged
+   automatically when that is switched on. The maintainer aims to respond
+   within two days; after that, comment on the pull request rather than
+   opening another.
 
 6. **If you cannot finish,** write the handoff note ("Budget and stopping"),
    comment on the issue with it, then `/release` it (publishing steps: ask
