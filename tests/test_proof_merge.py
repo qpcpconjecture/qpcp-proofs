@@ -77,7 +77,8 @@ def world():
                   ".github/workflows/check.yml": CHECK_BYTES.decode()},
         "workflow": {"id": WF_ID, "path": PM.CHECK_WORKFLOW},
         "runs": [{"id": RUN, "head_sha": H, "workflow_id": WF_ID, "path": PM.CHECK_WORKFLOW, "event": "pull_request",
-                  "status": "completed", "conclusion": "success", "repository": {"id": RID}, "run_attempt": 1}],
+                  "status": "completed", "conclusion": "success", "repository": {"id": RID}, "run_attempt": 1,
+                  "pull_requests": [{"number": PR, "base": {"ref": "main", "repo": {"id": RID}}}]}],
         "jobs": [{"name": "merge group", "conclusion": "success", "run_attempt": 1},
                  {"name": "route", "conclusion": "success", "run_attempt": 1},
                  {"name": "pull request", "conclusion": "success", "run_attempt": 1},
@@ -96,6 +97,7 @@ def world():
         "commits": [{"sha": H, "commit": {"message": "Prove S777"}}],
         "closing": {"totalCount": 1, "nodes": [{"number": ISSUE, "repository": {"databaseId": RID}}]},
         "closed": [],
+        "other_files": {10: [{"filename": "QPCP/Proofs/S001.lean", "status": "added"}]},
         "merged_by": {},
         "merge_reply": {"merged": True, "sha": "9" * 40},
         "dispatch_status": 204,
@@ -140,11 +142,19 @@ class Fake:
             n = int(m.group(1))
             if n == PR:
                 return w["pull"]
+            if n in w.get("extra_pulls", {}):
+                return w["extra_pulls"][n]
             if n in w["merged_by"]:
-                return {"number": n, "merged_by": {"login": w["merged_by"][n]}}
+                by = w["merged_by"][n]
+                if by == "<absent>":
+                    return {"number": n}
+                return {"number": n, "merged_by": {"login": by} if isinstance(by, str) or by is None else by}
             return {"number": n, "head": {"sha": OTHER}}
         if base == f"/pulls/{PR}/files":
             return w["pr_files"] if page == 1 else []
+        m = re.fullmatch(r"/pulls/(\d+)/files", base)
+        if m:
+            return w["other_files"].get(int(m.group(1)), []) if page == 1 else []
         if base == f"/pulls/{PR}/reviews":
             return w["reviews"] if page == 1 else []
         if base == f"/pulls/{PR}/commits":
@@ -317,8 +327,10 @@ def test_rules():
             lambda w: w["open"].append({"number": 11, "head": {"sha": H}}), contains="2 open pull requests")
     refused("a. no open pull request at the head", lambda w: w.update(open=[]), contains="0 open pull requests")
     refused("a. the head moved after the check", lambda w: w["pull"]["head"].update(sha=OTHER), contains="moved")
-    refused("a. a dispatch naming another pull request than the one at the head",
-            env={"EVENT_NAME": "workflow_dispatch", "INPUT_PR": "10"})
+    refused("a. a dispatch naming another pull request (closed, at the same head) than the open one at the head",
+            lambda w: w.update(extra_pulls={12: {"number": 12, "state": "closed", "head": {"sha": H}}}),
+            env={"EVENT_NAME": "workflow_dispatch", "INPUT_PR": "12"},
+            contains="rule a: the requested pull request is not the one at the tested head")
 
     # b
     def files(*fs, changed=None):
@@ -327,9 +339,10 @@ def test_rules():
             w["pull"]["changed_files"] = len(fs) if changed is None else changed
         return m
     refused("b. a second changed file", files({"filename": "QPCP/Proofs/S777.lean"}, {"filename": "README.md"}),
-            contains="changes 2 files")
-    refused("b. one file listed, two counted", files({"filename": "QPCP/Proofs/S777.lean"}, changed=2))
-    refused("b. a modified file", files({"filename": "QPCP/Proofs/S777.lean", "status": "modified"}), contains="not added")
+            contains="rule b: it changes 2 files (2 listed), not 1")
+    refused("b. one file listed, two counted", files({"filename": "QPCP/Proofs/S777.lean"}, changed=2),
+            contains="rule b: it changes 2 files (1 listed), not 1")
+    refused("b. a modified file", files({"filename": "QPCP/Proofs/S777.lean", "status": "modified"}), contains="rule b: the file is modified, not added")
     refused("b. a renamed file", files({"filename": "QPCP/Proofs/S777.lean", "status": "renamed",
                                         "previous_filename": "QPCP/Proofs/S778.lean"}))
     refused("b. an added file carrying a previous name", files({"filename": "QPCP/Proofs/S777.lean",
@@ -388,10 +401,35 @@ def test_rules():
     refused("d. a manual dispatch with no completed run", runm(status="queued", conclusion=None),
             env={"EVENT_NAME": "workflow_dispatch", "INPUT_PR": str(PR)})
 
+    # c: open refutations of the same step
+    refused("c. another open pull request adds a refutation of the same step",
+            lambda w: w["other_files"].update({10: [{"filename": "QPCP/Refutations/S777.lean", "status": "added"}]}),
+            contains="rule c: open pull request #10 adds a refutation of S777")
+    refused("c. ... also when it is one of several files there",
+            lambda w: w["other_files"].update({10: [{"filename": "README.md", "status": "modified"},
+                                                    {"filename": "QPCP/Refutations/S777.lean", "status": "added"}]}),
+            contains="adds a refutation of S777")
+    passes("c. an open refutation of another step", lambda w: w["other_files"].update(
+        {10: [{"filename": "QPCP/Refutations/S778.lean", "status": "added"}]}))
+    passes("c. an open proof of another step", lambda w: w["other_files"].update(
+        {10: [{"filename": "QPCP/Proofs/S778.lean", "status": "added"}]}))
+
+    # d: the run's named base, and a skipped job
+    refused("d. the check run names a base other than main",
+            lambda w: w["runs"][0]["pull_requests"][0]["base"].update(ref="dev"),
+            contains="rule d: the check run names a base other than main")
+    refused("d. the check run names main of another repository",
+            lambda w: w["runs"][0]["pull_requests"][0]["base"]["repo"].update(id=5), contains="rule d")
+    refused("d. the check run has no pull request list", lambda w: w["runs"][0].pop("pull_requests"))
+    passes("d. a fork's run names no pull request (an empty list)", lambda w: w["runs"][0].update(pull_requests=[]))
+    refused("d. a run that succeeded while its \"pull request\" job was skipped",
+            lambda w: w["jobs"][2].update(conclusion="skipped"),
+            contains="the job 'pull request' did not succeed in attempt 1")
+
     # e
     rv = lambda u, s, t, i: {"user": {"login": u}, "state": s, "submitted_at": t, "id": i}
     refused("e. a review requests changes", lambda w: w.update(reviews=[rv("r", "CHANGES_REQUESTED", "2026-12-27T01:00:00Z", 1)]),
-            contains="requests changes")
+            contains="rule e: a review requests changes")
     passes("e. changes requested, then approved by the same reviewer",
            lambda w: w.update(reviews=[rv("r", "CHANGES_REQUESTED", "2026-12-27T01:00:00Z", 1),
                                        rv("r", "APPROVED", "2026-12-27T02:00:00Z", 2)]))
@@ -435,6 +473,14 @@ def test_rules():
     passes("g. cap 30 (the maximum)", env={"PROOF_MERGE_CAP": "30"})
     for bad in ("0", "31", "x", "1.5", " 1", "01", "-1"):
         refused(f"g. the cap {bad!r} is not a whole number from 1 to 30", env={"PROOF_MERGE_CAP": bad}, contains="PROOF_MERGE_CAP")
+    for name, by in (("missing", "<absent>"), ("null", None), ("without a login", {"id": 5}),
+                     ("a login that is not a login", "two words"), ("an empty login", ""),
+                     ("a login that is not text", {"login": 7})):
+        refused(f"g. fail closed: a merge in the window whose merged_by is {name}",
+                merged_recently((by, "2026-12-27T10:00:00Z")), env={"PROOF_MERGE_CAP": "30"},
+                contains="who merged it is missing or not recognised")
+    passes("g. a merged_by that is missing on a merge older than the window is not read",
+           merged_recently(("<absent>", "2026-12-26T11:00:00Z")))
     refused("g. a listing that does not end within its bound",
             lambda w: w.update(closed=[{"number": 5000 + i, "merged_at": None, "updated_at": "2026-12-27T11:00:00Z"}
                                        for i in range(100 * PM.MAX_PAGES)]), contains="could not be listed completely")

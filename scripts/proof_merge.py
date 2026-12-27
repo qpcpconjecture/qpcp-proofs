@@ -21,16 +21,19 @@ It merges a pull request only if ALL of these hold, each read fresh from the API
   b. it changes exactly one file, status "added", path QPCP/Proofs/S<N>.lean (not a reserved test id),
      a regular file (Git mode 100644) at the head, and nothing else;
   c. the step has a statement on main, is in steps.json and step-issues.json on main, is not proved,
-     refuted or retired on main, and its issue is open and not labelled disputed or retired;
+     refuted or retired on main, and its issue is open and not labelled disputed or retired; no other open
+     pull request adds QPCP/Refutations/<the same step>.lean;
   d. `check` (.github/workflows/check.yml, event pull_request) concluded success on exactly that head;
      its `pull request` and `check` jobs succeeded in the run's own attempt; the run is the one that
      started this workflow (on dispatch: the newest run for that head), and no newer run exists for it;
+     every pull request the run names has main of this repository as its base;
   e. no review requests changes; no label disputed or needs-maintainer; the step's issue is assigned to
      nobody but the author (the claims bot keeps the assignee equal to the claim holder);
   f. automerge_model.decide(snapshot, allow_maintainer=True) says eligible, or waits only for the inputs
      this merger accepts it does not have (WAIVED below); every refuse or manual reason blocks;
   g. fewer than PROOF_MERGE_CAP (default 1, at most 30) pull requests were merged by
-     github-actions[bot] in the last 24 hours.
+     github-actions[bot] in the last 24 hours; a merge in that window whose merger is missing or not a
+     recognisable login stops it (fail closed).
 Then: PUT pulls/<n>/merge with merge_method "merge" and sha = the head, once. Anything unexpected,
 missing or ambiguous: nothing is done, and the reason is printed. It never retries a merge, and never
 closes, labels or comments, or touches any other pull request.
@@ -70,6 +73,7 @@ RESERVED = re.compile(r"^S9\d{5}$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 HOLD_LABELS = ("disputed", "needs-maintainer")
 BOT = "github-actions[bot]"
+LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\[bot\])?$")   # an account or app login
 DEFAULT_CAP, MAX_CAP = 1, 30
 DISPATCH = ("verify-main.yml", "status.yml")
 MAX_PAGES = 30
@@ -244,6 +248,14 @@ def find_run(api, env, repo_id):
     need(run.get("event") == "pull_request", "the run is not a pull_request run")
     need(run.get("status") == "completed" and run.get("conclusion") == "success", "check did not conclude success")
     need((run.get("repository") or {}).get("id") == repo_id, "the run is not in this repository")
+    # The run's own pull request list (empty for a fork's pull request): every base it names must be main
+    # of this repository.
+    named = run.get("pull_requests")
+    need(type(named) is list, "the run's pull request list is missing")
+    for p in named:
+        base = (p or {}).get("base") or {}
+        need(base.get("ref") == TARGET and (base.get("repo") or {}).get("id") == repo_id,
+             f"rule d: the check run names a base other than main ({str(base.get('ref'))[:100]!r})")
     attempt = run.get("run_attempt")
     need(type(attempt) is int and attempt >= 1, "the run has no attempt number")
     # Newest: no other check run, in any state, exists for this head after this one.
@@ -293,7 +305,7 @@ def evaluate(api, env, now):
         n = at[0]["number"]
         out["pr"] = n
         if env.get("EVENT_NAME") == "workflow_dispatch":
-            need(str(n) == env.get("INPUT_PR"), "the requested pull request is not the one at the tested head")
+            need(str(n) == env.get("INPUT_PR"), "rule a: the requested pull request is not the one at the tested head")
         pr = api.get(f"/pulls/{n}")
         need(pr.get("state") == "open" and pr.get("merged") is False and pr.get("draft") is False,
              "the pull request is not open, or is a draft")
@@ -305,9 +317,9 @@ def evaluate(api, env, now):
 
         # b. exactly one added proof file, a regular file
         files = pages(api, f"/pulls/{n}/files")
-        need(pr.get("changed_files") == 1 and len(files) == 1, f"it changes {pr.get('changed_files')} files, not 1")
+        need(pr.get("changed_files") == 1 and len(files) == 1, f"rule b: it changes {pr.get('changed_files')} files ({len(files)} listed), not 1")
         f = files[0]
-        need(f.get("status") == "added", f"the file is {f.get('status')}, not added")
+        need(f.get("status") == "added", f"rule b: the file is {f.get('status')}, not added")
         need("previous_filename" not in f, "the file is a rename")
         path = f.get("filename")
         m = PROOF.fullmatch(path) if type(path) is str else None
@@ -318,6 +330,14 @@ def evaluate(api, env, now):
         need(entry is not None and entry[0] == "100644" and entry[1] == "blob" and entry[2] == f.get("sha"),
              "the proof is not a regular file (Git mode 100644) with the listed blob at the head")
         out["facts"].update(step=sid, path=path, blob=f["sha"])
+        # No open pull request adds a refutation of the same step (open refutations are flagged by hand).
+        refutation = f"QPCP/Refutations/{sid}.lean"
+        for other in opened:
+            if other.get("number") == n:
+                continue
+            theirs = pages(api, f"/pulls/{other['number']}/files")
+            need(not any(x.get("filename") == refutation for x in theirs),
+                 f"rule c: open pull request #{other['number']} adds a refutation of {sid}")
 
         # c. the step on main
         steps = loads_strict(must_file(api, "steps.json", M)[0])
@@ -345,7 +365,7 @@ def evaluate(api, env, now):
 
         # e. holds and claims
         reviews = effective_reviews(pages(api, f"/pulls/{n}/reviews"))
-        need(not any(r["state"] == "CHANGES_REQUESTED" for r in reviews), "a review requests changes")
+        need(not any(r["state"] == "CHANGES_REQUESTED" for r in reviews), "rule e: a review requests changes")
         labels = sorted(l.get("name") for l in pr.get("labels") or [])
         held = sorted(set(labels) & set(HOLD_LABELS))
         need(not held, f"rule e: the pull request is held by the label {', '.join(held)}")
@@ -404,8 +424,11 @@ def evaluate(api, env, now):
             for p in got:
                 when = instant(p.get("merged_at"))
                 if when is not None and when >= since:
-                    by = (api.get(f"/pulls/{p['number']}").get("merged_by") or {}).get("login")
-                    recent += by == BOT
+                    by = api.get(f"/pulls/{p['number']}").get("merged_by")
+                    login = by.get("login") if type(by) is dict else None
+                    need(type(login) is str and LOGIN.fullmatch(login) is not None,
+                         f"rule g: #{p['number']} merged in the window, but who merged it is missing or not recognised")
+                    recent += login == BOT
             last = instant(got[-1].get("updated_at")) if got else None
             if len(got) < 100 or (last is not None and last < since):
                 break

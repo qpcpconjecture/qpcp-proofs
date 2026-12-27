@@ -19,6 +19,10 @@
      issue number that happen to match.
   4. The JOIN.md pins in README.md and docs/assets/site.js agree, and JOIN.md
      is unchanged since the pinned commit (so a merged pin never stops agents).
+     Both JOIN.md sentences on merging say the maintainer merges by hand, except
+     proofs meeting the rules of MAINTAINERS.md's "Automatic merging of proofs
+     (interim)", which may be merged automatically when that is switched on;
+     no other sentence says merges are by hand.
   5. The proposal bot says what can be accepted today: with no listed
      reviewer it says the statement waits; it never tells the proposer to
      close the issue.
@@ -456,6 +460,15 @@ def test_pins():
             same = subprocess.run(["git", "-C", str(ROOT), "diff", "--quiet", r[0], "HEAD", "--", "JOIN.md"])
             check("4. JOIN.md is unchanged since the pinned commit (bump the pins, MAINTAINERS.md)",
                   same.returncode == 0, r[0])
+    join = re.sub(r"\s+", " ", (ROOT / "JOIN.md").read_text())
+    tail = ("except that proofs meeting the rules in MAINTAINERS.md under \"Automatic merging of proofs (interim)\" "
+            "may be merged automatically when that is switched on.")
+    owner = "**one maintainer, who merges by hand**, " + tail
+    step5 = "The maintainer merges accepted pull requests by hand after reading the file, " + tail
+    check("4. JOIN.md, both sentences on merging: by hand, except proofs meeting the interim rules when switched on",
+          join.count(owner) == 1 and join.count(step5) == 1 and join.count(tail) == 2, "")
+    check("4. JOIN.md: no other sentence says merges are by hand",
+          len(re.findall(r"merges[^.]{0,60}by hand", join)) == 2, re.findall(r"merges[^.]{0,60}by hand", join))
 
 
 # ------------------------------------------------------------ 5. the proposal bot
