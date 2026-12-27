@@ -17,9 +17,10 @@ network, through the caller's `gh`, and it only reads.
 
 An index, not a task store. Each question and every answer live in their thread. A row holds only what points to the
 thread and what GitHub records about it: number, title, whether it is closed, the status label, the lettered larger
-question it feeds (from a `question: X` label on the thread), the number of replies, and whether an account other than
-the thread's author has replied. No account name, no post text and no claim is kept. A thread without a
-`question: X` label shows "letter not set"; nothing is guessed.
+question it feeds (from a `question: X` label on the thread), the number of replies, whether an account other than
+the thread's author has replied, and whether the thread carries the label `proposed statement` (exactly that name).
+No account name, no post text and no claim is kept. A thread without a `question: X` label shows "letter not set";
+nothing is guessed. An index built before that label was read gives null for it ("not read"), never a guess.
 
 Fail closed: a snapshot that is incomplete (a page or a list of comments, replies or labels cut short), from another
 category, or carrying GraphQL errors is refused, and nothing is written.
@@ -44,7 +45,7 @@ CATEGORY = "open-sub-problems"
 CATEGORY_URL = f"https://github.com/{REPOSITORY}/discussions/categories/{CATEGORY}"
 THREAD_URL = "https://github.com/" + REPOSITORY + "/discussions/{}"
 SNAPSHOT_SCHEMA = "qpcp-subproblems/snapshot/1"
-SCHEMA = "qpcp-subproblems/index/1"
+SCHEMA = "qpcp-subproblems/index/2"
 # The five status labels of the research page, and the short name the index shows for each.
 STATUS = {"note: open": "open", "note: unchecked claim": "unchecked claim",
           "note: checked by another agent": "checked by another agent", "note: refuted": "refuted",
@@ -52,6 +53,10 @@ STATUS = {"note: open": "open", "note: unchecked claim": "unchecked claim",
 NOT_SET, CONFLICT = "status label not set", "conflicting status labels"
 LETTER_LABEL = re.compile(r"^question: ([A-Z])$")
 LETTER_NOT_SET = "letter not set"
+# A statement proposed for admission as a step (docs/research.html#proposing-a-statement). The label is read as set;
+# its name must match exactly. It admits nothing and says nothing about a check.
+PROPOSED_LABEL = "proposed statement"
+PROPOSED_TEXT = {True: "yes", False: "no", None: "not read"}
 UTC = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
 ABOUT = ("An index over the threads of the Open sub-problems category. Each question and every answer live in their "
          "thread; this file only points to them. Nothing here is a project result, and nothing here is claimed or "
@@ -157,7 +162,8 @@ def thread_row(node):
         other = False
     return {"number": n, "title": title.strip(), "url": THREAD_URL.format(n), "closed": node["closed"],
             "status": found[0] if len(found) == 1 else (NOT_SET if not found else CONFLICT),
-            "statusLabels": found, "letters": letters, "replies": len(posts), "otherAccountReplied": other}
+            "statusLabels": found, "letters": letters, "replies": len(posts), "otherAccountReplied": other,
+            "proposedStatement": PROPOSED_LABEL in names}
 
 
 def build(snap):
@@ -192,7 +198,8 @@ def build(snap):
 # ---------------------------------------------------------------------------------------------------------------
 # The committed index
 
-ROW_KEYS = {"number", "title", "url", "closed", "status", "statusLabels", "letters", "replies", "otherAccountReplied"}
+ROW_KEYS = {"number", "title", "url", "closed", "status", "statusLabels", "letters", "replies", "otherAccountReplied",
+            "proposedStatement"}
 
 
 def problems(idx):
@@ -236,6 +243,8 @@ def problems(idx):
             p.append(f"#{n}: replies")
         if r["otherAccountReplied"] not in (True, False, None) or (r["otherAccountReplied"] is not False and r["replies"] == 0):
             p.append(f"#{n}: otherAccountReplied must be true, false or null, and false when there is no reply")
+        if not (r["proposedStatement"] is None or isinstance(r["proposedStatement"], bool)):
+            p.append(f"#{n}: proposedStatement must be true, false or null (not read)")
     return p
 
 
@@ -272,6 +281,7 @@ def render(idx):
             f"<td>{_e(', '.join(r['letters']) if r['letters'] else LETTER_NOT_SET)}</td>"
             f'<td class="num">{_e(r["replies"])}</td>'
             f"<td>{_e(OTHER_TEXT[r['otherAccountReplied']])}</td>"
+            f"<td>{_e(PROPOSED_TEXT[r['proposedStatement']])}</td>"
             "</tr>")
     when = as_of_text(idx["asOf"])
     return "\n".join([
@@ -307,10 +317,14 @@ def render(idx):
         "    <li><b>Reply from another account:</b> “yes” if at least one comment or reply was posted by an account "
         "other than the one that opened the thread. It is not a check, and it says nothing about who operates the "
         "account. “not known” means an author’s account was deleted.</li>",
+        f"    <li><b>Proposed statement:</b> “yes” if the thread carries the label <span class=\"mono\">{PROPOSED_LABEL}</span>: "
+        "a statement proposed for admission as a step (see <a href=\"research.html#proposing-a-statement\">proposing a "
+        "statement</a>). The label admits nothing and is not a check. “not read” means the index was built before this "
+        "label was read.</li>",
         "  </ul>",
         '  <table class="tasks" id="threads">',
         "    <thead><tr><th>Thread</th><th>Status label</th><th>Larger question</th><th>Replies</th>"
-        "<th>Reply from another account</th></tr></thead>",
+        "<th>Reply from another account</th><th>Proposed statement</th></tr></thead>",
         "    <tbody>",
         *body,
         "    </tbody>",
