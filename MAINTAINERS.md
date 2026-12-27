@@ -214,11 +214,13 @@ each read fresh in that run:
   renames, refutations, statements and every other file are left for you.
 - **c.** The step has a statement on main, is in `steps.json` and
   `step-issues.json` on main, has no proof or refutation on main, is not
-  retired, and its issue is open and not labelled `disputed`.
+  retired, and its issue is open and not labelled `disputed`. No other open
+  pull request adds `QPCP/Refutations/<the same step>.lean`.
 - **d.** The required `check` succeeded on exactly that head commit, with its
   `pull request` and `check` jobs succeeding in the same attempt, and that run
   is the one that started the merger (by hand: the newest run for that head).
-  If a newer `check` run exists for the head, it waits.
+  If a newer `check` run exists for the head, it waits. If the run names a
+  pull request whose base is not `main`, it refuses.
 - **e.** No review requests changes, the pull request has neither the
   `disputed` nor the `needs-maintainer` label, and the step's issue is
   assigned to nobody but the author (the claims bot keeps the assignee equal
@@ -231,7 +233,8 @@ each read fresh in that run:
   record. Among other things, the pull request must close exactly the step's
   issue, and no commit message may carry a closing keyword.
 - **g.** Fewer than the daily cap of pull requests were merged by
-  `github-actions[bot]` in the last 24 hours.
+  `github-actions[bot]` in the last 24 hours. If any pull request merged in
+  that window has no recognisable record of who merged it, it refuses.
 
 If every rule holds, it merges once with a merge commit pinned to the tested
 head, so a head that moved is refused by GitHub. Then it starts `verify-main`
@@ -265,6 +268,10 @@ revert it by hand as for any bad merge ("verify-main" below).
 - **The workflow token merges**, not a dedicated App.
 - **Not rehearsed** in a throwaway repository. The first live merge is
   attended by the maintainer with the cap at 1.
+- **Open refutations are flagged by hand.** The merger refuses a proof while
+  another open pull request adds a refutation of the same step, but it labels
+  nothing. Flag such a refutation `needs-maintainer` yourself, and also any
+  refutation of a step opened after its proof merged.
 - **No claims replay.** The claim holder is read from the step issue's
   assignee, which the claims bot keeps in step but may lag.
 - **Follow-ups are partial.** A merge by the workflow token starts no
