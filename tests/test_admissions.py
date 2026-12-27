@@ -199,9 +199,21 @@
      page's dated batch 2 update line and its three sentences "This decision
      admits nothing by itself.", "It opens no route for contributors." and
      "It is not a decision about the correctness of any volume." are pinned
-     whole, with negative controls. The admitted kinds are then 17
+     whole, with negative controls. (The admitted kinds were then 17
      exercise, 45 library application, 54 program target; classes 91 lemma,
-     25 program-step; 24 exercise-flagged steps; and the steps 176.
+     25 program-step; 24 exercise-flagged steps; and the steps 176; section
+     20 has the current totals.)
+ 20. Volumes admissions batch 3 (the same decision): exactly S201 to S224 are
+     added, the next ids after S200, under the same rules as section 18, in
+     a "Volumes admissions batch 3" section, with the recommended program,
+     difficulty, kind, class and exercise flag. Every volumes-admissions
+     record (all three batches) has exactly one Source row, whose section
+     label (the text after the volume label) is pinned here, and which names
+     one SHA-256 and one source page, its own, as the provenance paragraph
+     does. The decision page's dated batch 3 update line is pinned whole,
+     with negative controls. The admitted kinds are then 22 exercise, 54
+     library application, 64 program target; classes 114 lemma, 26
+     program-step; 29 exercise-flagged steps; and the steps 200.
 """
 
 import importlib.util
@@ -235,6 +247,8 @@ C51_VOLUMES1 = [f"S{n}" for n in (*range(134, 143), *range(150, 155))]
 # source is Continuation 51.
 VOLUMES2 = [f"S{n}" for n in range(168, 201)]
 C51_VOLUMES2 = [f"S{n}" for n in range(169, 173)]
+# Volumes admissions batch 3, under the same decision and record form (section 20); none cites Continuation 51.
+VOLUMES3 = [f"S{n}" for n in range(201, 225)]
 DISCUSSION_SECTIONS = ["## Provenance", "## Statement", "## Plain sentence", "## Hypotheses", "## Empty and zero cases",
                        "## Non-vacuity instance", "## Relationship", "## Scope and what it does not show"]
 CLASS_TEXT = {"definitional": "(i) definitional", "lemma": "(ii) genuine lemma", "program-step": "(iii) a specific step"}
@@ -282,7 +296,7 @@ for s in admitted:
         problems.append("kind")
     if pin not in rec:
         problems.append("Mathlib pin")
-    problems += [h for h in (DISCUSSION_SECTIONS if sid in DISCUSSION + DISCUSSION2 + VOLUMES1 + VOLUMES2 else SECTIONS) if h not in rec]
+    problems += [h for h in (DISCUSSION_SECTIONS if sid in DISCUSSION + DISCUSSION2 + VOLUMES1 + VOLUMES2 + VOLUMES3 else SECTIONS) if h not in rec]
     if re.search(r"\btheorem\s+QPCP\.Proof|:=\s*by\b|^\s*(simp|rw|exact|intro|apply)\b", rec, re.M):
         problems.append("proof text")
     check(f"2. {sid}'s record is complete and matches the statement", not problems, problems)
@@ -1367,6 +1381,16 @@ SOURCE19 = {"S168": (C50_18, 221), "S169": (C51_18, 41), "S170": (C51_18, 18), "
             "S192": (C17_19, 35), "S193": (C17_19, 164), "S194": (C18_19, 126), "S195": (C20_19, 30),
             "S196": (C20_19, 33), "S197": (C20_19, 64), "S198": (C34_19, 73), "S199": (C34_19, 89),
             "S200": (C35_19, 262)}
+# Section 20's sources (volumes admissions batch 3): file and PDF page.
+C49_20, VIII_20, XVI_20, NOTE_20 = "qpcp_continuation_49.pdf", "quantum_pcp_continuation_VIII_openai_agents.pdf", \
+    "quantum_pcp_continuation_XVI_final.pdf", "qpcp_continuation_40-1.pdf"
+C19_20, C22_20, C24_20, C41_20 = (f"qpcp_continuation_{n}.pdf" for n in (19, 22, 24, 41))
+SOURCE20 = {"S201": (C49_20, 6), "S202": (C49_20, 80), "S203": (C49_20, 47), "S204": (V17_19, 33),
+            "S205": (V17_19, 53), "S206": (V17_19, 209), "S207": (VIII_20, 17), "S208": (VIII_20, 29),
+            "S209": (VIII_20, 89), "S210": (VIII_20, 95), "S211": (VIII_20, 109), "S212": (IX_19, 189),
+            "S213": (XVI_20, 64), "S214": (C17_19, 144), "S215": (C18_19, 116), "S216": (C18_19, 125),
+            "S217": (C19_20, 100), "S218": (C22_20, 15), "S219": (C22_20, 53), "S220": (C24_20, 56),
+            "S221": (C34_19, 29), "S222": (C35_19, 185), "S223": (NOTE_20, 10), "S224": (C41_20, 55)}
 VOLS18 = {v["file"]: v["sha256"] for v in json.loads((ROOT / "docs" / "volumes" / "index.json").read_text())["volumes"]}
 CLASS18 = "from the research volumes; statement reviewed internally; no specialist review"
 REVIEW18 = "reviewed internally by an AI agent the maintainer operates; not posted; not independent validation"
@@ -1382,7 +1406,108 @@ VOLLABEL18 = {C51_18: "Continuation 51", C47_18: "Volume XLVII, Continuation 47"
               "qpcp_continuation_18.pdf": "Volume XVIII, Continuation 18",
               "qpcp_continuation_20.pdf": "Volume XX, Continuation 20",
               "qpcp_continuation_34.pdf": "Volume XXXIV, Continuation 34",
-              "qpcp_continuation_35.pdf": "Volume XXXV, Continuation 35"}
+              "qpcp_continuation_35.pdf": "Volume XXXV, Continuation 35",
+              # Section 20's files.
+              C49_20: "Volume XLIX, Continuation 49", VIII_20: "Volume VIII", XVI_20: "Volume XVI",
+              C19_20: "Volume XIX, Continuation 19", C22_20: "Volume XXII, Continuation 22",
+              C24_20: "Volume XXIV, Continuation 24", NOTE_20: "the companion note to Volume XL, Continuation 40-1",
+              C41_20: "Volume XLI, Continuation 41"}
+# Each volumes-admissions record's section label: the text of its Source row after the volume label, up to the PDF
+# page (section 20; all three batches).
+SECTION_LABEL = {
+    'S134': "A05 \"What a coherent fault can cost\", paragraph \"A band estimate for commuting tests\" (with the footnote on the same page)",
+    'S135': "E17 \"A sign that survives auxiliary faults\", paragraph \"No occupation promise\"",
+    'S136': "E23 \"Long jumps and rare records\" (first paragraph)",
+    'S137': "E24 \"A bounded number of qubits in each term\" (the row and its value)",
+    'S138': "A03 \"One pair of qubits for every input qubit\", paragraph \"What can be recovered from four probabilities?\"",
+    'S139': "E20 \"Compare the mean to either endpoint\", paragraph \"A centered difference at each visit\" (weights a, c and the law s at the top of the same page)",
+    'S140': "E26 \"From rectangles to a linear cost per class\" (first display)",
+    'S141': "E17 \"A sign that survives auxiliary faults\", paragraph \"Paying for the matrix\" (s, λ and m ≥ 1, 0 < w ≤ 1 defined on page 109, E16 \"A local comparison for ordered products\", paragraph \"Completing the squares\")",
+    'S142': "A04 \"Paying for the encoding on all states\", Theorem 1 (with the following sentence \"Indeed min_{x≥0}(x − t√(kx/2)) = −kt²/8\")",
+    'S143': "§3.7 \"Stability check for the local history ceiling under imperfect kernels\", section 1 \"Assumptions and bound\", boxed display (5), with (6) on the same page and (13) (section 4 \"Zero masses and limiting conclusions\") on PDF page 56 (printed 55); hypotheses (1)–(4) on PDF page 54 (printed 53)",
+    'S144': "§3.6 \"Arbitrary named clocks with a separate physical unary progress register\", section 5 \"Positive windows and exact zero-window cuts\", displays (10)–(13) (\"All windows have positive mass\")",
+    'S145': "§3.6 \"Arbitrary named clocks with a separate physical unary progress register\", section 4 \"One normalized trial for every row, with complex phases retained\", display (9), second inequality (the same bound is repeated as (9) in §3.7, PDF page 55)",
+    'S146': "§3.6 \"Arbitrary named clocks with a separate physical unary progress register\", section 4 \"One normalized trial for every row, with complex phases retained\", display (9), first inequality, with the kernel display (7) of section 3 on PDF page 51 (printed 50)",
+    'S147': "§3.6 \"Arbitrary named clocks with a separate physical unary progress register\", section 3 \"Progress supplies the same coarse interval fibers\", display (6) and the sentences around it",
+    'S148': "P 57 \"Fixed filter strength\", \"A bound from angles between ranges\": the argument after the boxed \"Proposition.\" (the paragraphs \"For two rows isolate A …\" and \"The images by T …\", and the tanh sentence of the last paragraph)",
+    'S149': "06 / BENCHMARK DEFINITIONS, \"The tests that are being compared\", first paragraph (header \"V / CONTENTS\"; footer \"Verifier analysis 06\")",
+    'S150': "E15 / EXTENSION / NONCOMMUTING OPERATORS, \"When a positive score approximates a filter\", the boxed display and the kernel sentence below it",
+    'S151': "C21 / RECONSTRUCTION, \"Balancing the two ends\"",
+    'S152': "D14 / PROOF / DISCRETE ROTATIONS, \"Two grids of the same matrix function\", subsection \"A norm estimate independent of local dimension\", display for P₀″",
+    'S153': "C13 / A COMMON GRAPH, \"The graph and its expansion estimate\", paragraphs 1 and \"Fourier estimate\"",
+    'S154': "E40 / THEOREM 5 / THE ALL-STATE CONCLUSION, \"The scalar offset cancels\", subsection \"A filter of degree below s\"",
+    'S155': "33 / THE CUBIC GRAPH, \"Selecting the collective spin\", first paragraph (unnumbered claim; footer \"Spin chains\")",
+    'S156': "46 / APPENDIX / LIMITS OF AMPLIFICATION, \"Noise and the spectrum of the mean swap\", second paragraph (unnumbered claim; footer \"Spin chains\")",
+    'S157': "09 / SCALAR PROGRAMS, \"How the digits enter the physical tests\", subsection \"Short comparisons can be combined\" (unnumbered display; footer \"Local checks\")",
+    'S158': "R 13 \"The logarithm for ordered cutoffs\", boxed statement \"Ordered pinching inequality.\"",
+    'S159': "R 06 \"Turning counts into energies\", subsection \"A useful moment inequality\"",
+    'S160': "R 21 \"Why two saturating tests suffice\", subsection \"Inside one group\"",
+    'S161': "R 18 \"A positive approximation at every energy\", boxed statement \"Uniform comparison.\"",
+    'S162': "S 11 \"An oscillating polynomial with no extra zeros\", subsection \"A profile uniform over all weights\"",
+    'S163': "Q 26 \"An exponential supply of translations\" (display Z(x) ≤ (1+x)^V e^{−Eg}, g = x²/(1+x)^38)",
+    'S164': "R 15 \"A clock with weak long-range couplings\" (with its subsection \"Each individual cut sees a small norm\")",
+    'S165': "12 \"Match the low mode without solving the circuit\", table under \"Frequency coordinates\"; corollary on PDF page 24, R 08 \"A bound with no malformed clock words\", display n^{−2}(I − Π_j) ≤ D_j ≤ 2I",
+    'S166': "A 05 \"Why repeating a single check saturates\" (display [1 − (1 − 1/a)^{r/2}]𝒫_a ≤ κ_r ≤ 𝒫_r)",
+    'S167': "R 17 \"Two ways to disturb the computation\" (displayed inequality 𝔼 W/(b + uW) ≥ μ/(b + u(1 + μ)))",
+    'S168': "41 / THE CYCLE MECHANISM ON THE VERIFIER, \"The orders are sharp at the cycle slope\" (unnumbered claim; header \"V / CONTENTS\", footer \"Verifier analysis 41\"); the parameters x = p²η, η = ω²/(1 + ω²), 0 ≤ ω ≤ 1, p ≥ 0 on PDF page 220 (printed 40), 40 / THE CYCLE MECHANISM ON THE VERIFIER, \"The normalization and the wide energy\", subsections \"Wide rotations\" and \"The paid list\"",
+    'S169': "B20 / AN INDEPENDENT COMPARISON, \"When violated weight controls energy\" (unnumbered display (1 − r)₊d ≤ λ_min(H) ≤ d)",
+    'S170': "A15 / PROOF OF THEOREM 7, \"One channel for every tested support\", subsection \"Then control arbitrary work jointly\"",
+    'S171': "B12 / SOUNDNESS, \"Paying for every invalid state\", subsection \"One decoder for every row\" (unnumbered display)",
+    'S172': "C04 / LOAD LEVELS, \"A graph with a bounded total price\" (displays P_i = ⌈…⌉, W_i = b_iP_i and ∑_i W_i ≤ 18(k + 1) + 4 =: W_lev)",
+    'S173': "Q 04 \"Closed paths and a polynomial bound\", subsection \"A comparison with a matrix ceiling\", display (3) (with (2) on the same page; header \"Q / CONTENTS\", heading \"04 / PROOF OF THEOREM 1\"); λ, m and M from PDF page 50 (printed Q 03), \"A single channel for all low-degree tests\"",
+    'S174': "S 08 \"A derivative that is small at low energy\", subsection \"The ordinary depolarization term\", display ‖ℒ(A)‖_∞ ≤ k² (header \"S / CONTENTS\", heading \"08 / ENERGY\"); ℒ defined on PDF page 103 (printed S 04), \"Two ways to move a density matrix\"",
+    'S175': "42 / BOUNDED INCIDENCE, \"A qubit exchange estimate\", display (5) and the sentence after it (header \"L / CONTENTS\"; footer \"Local checks 42\")",
+    'S176': "25 / THE ORDINARY ENERGY, \"A uniform lower on every symmetry defect\" (unnumbered displays; header \"V / CONTENTS\", footer \"Verifier analysis 25\"); field and group law from PDF page 204 (printed 24), 24 / A WORKED CONSTRUCTION, \"Two noncommuting groups on whole blocks\"",
+    'S177': "04 / A TOOL FROM CONTINUATION 45, \"How a small assignment can be consistent\", subsection \"An explicit mixing walk\" (unnumbered claim; header \"L / CONTENTS\", footer \"Local checks 04\")",
+    'S178': "S 06 \"Why the two rates work together\" (kicker \"06 / ENTROPY\"), subsection \"A pair inequality\", display (3); the rate R is display (2) on PDF page 104 (S 05), and u, η = 1/u, B = exp(u/2) are set on PDF page 103 (S 04, \"Parameters\")",
+    'S179': "S 11 \"An oscillating polynomial with no extra zeros\" (kicker \"11 / SHARPNESS\"), subsection \"Literal comparison family\"",
+    'S180': "R 24 \"Two different uses of independent noise\" (kicker \"24 / THE PRICE TRADEOFF\"), subsection \"The number of low levels\"; b, f and Q are defined on PDF page 39 (R 23, \"Changing the basis of the classical count\")",
+    'S181': "Volume VI, Lemma 7.7 (Sine-product weights on every even path), with the ratio (10); Section 7.1 \"Longer induced paths and increasing girth\" (running header \"Quantum PCP / Continuation VI\"); the representation argument is Lemma 7.5 on PDF page 113 (printed 17)",
+    'S182': "Volume V, Proposition 2.2 (Exact one-parameter spectrum), display (6); Section 2.1 \"A uniform projector comparison\" (running header \"Quantum PCP / Continuation V\"), setting on PDF pages 84–85 (printed 3–4)",
+    'S183': "Volume I, Proposition 3.2 (Same-register sequential amplifier), display (8); Section 3.2 \"Sequential testing: a complete elementary bound\" (running header \"QUANTUM PCP / RESEARCH INVESTIGATION\"); B_t is display (4) on PDF page 10 (printed 6)",
+    'S184': "Volume I, Proposition 3.3 (An exact disturbance calculation), display (9); Section 3.2 \"Sequential testing: a complete elementary bound\" (running header \"QUANTUM PCP / RESEARCH INVESTIGATION\"); proof ends on PDF page 12 (printed 8); B_t is display (4) on PDF page 10 (printed 6)",
+    'S185': "Volume I, Proposition 3.4 (A Pauli-weight obstruction), display (10); Section 3.3 \"Scalar functional calculus does not preserve exact locality\" (running header \"QUANTUM PCP / RESEARCH INVESTIGATION\")",
+    'S186': "Volume VI, Proposition 23.2 \"A fixed expectation floor can cause quadratic loss\", displays (84)–(86) (page header \"Quantum PCP / Continuation VI\")",
+    'S187': "Volume VI, Lemma 9.2 \"A bounded scalar shift canonicalizes local PSD terms\" (page header \"Quantum PCP / Continuation VI\")",
+    'S188': "Volume VII, Lemma 6.2 \"Four-phase maximization\", §6 \"A sharp obstruction for arbitrary phases on stabilizer inputs\" (page header \"Quantum PCP / Continuation VII\")",
+    'S189': "Volume VII, Proposition 12.2 \"The two-failure threshold\", displays (27)–(28), with F_min from (26), §12.1 \"A threshold rule incurs an explicit identity shift\" (page header \"Quantum PCP / Continuation VII\")",
+    'S190': "Lemma 8.1 \"Maximum-block comparison controls the quadratic sum\", display (13), §8.1 \"A scalar closure inequality\" (constants C, d₀ set at the start of §8 on the same page)",
+    'S191': "Proposition 64.5 \"Exact chi-square calculation for noisy records\", §64.3 \"Independent record noise destroys a sparse OR signal\"",
+    'S192': "Lemma 7.1 \"A product of positive contractions\", §7.1 \"Two product estimates\"",
+    'S193': "Lemma 55.1 \"A dyadic finite-dimensional bound\", §55 \"Uniform finite-patch bounds and a Clifford contrast\"",
+    'S194': "Lemma 34.3 (Positive-filter subspace displacement), §34.3 \"An explicit displacement bound for positive local filters\"",
+    'S195': "Lemma 7.1 (Real part of a positive-contraction product), §7.1 \"A sharp product bound\", displays (47)–(48)",
+    'S196': "Theorem 8.1 (Weighted same-index OR), §8.1 \"Every integer number of copies\", display (54), lower bound",
+    'S197': "Theorem 16.1 (Optimized incidence-only comparisons), §16.1 \"The honest flags and a sharp whole-Hamiltonian comparison\", display (127)",
+    'S198': "Lemma 10.1 (C505 and C506 v2), §10 \"A sharper floor on the sampled unions\"",
+    'S199': "Lemma 12.6 (Disjoint subrelations), §12.5 \"Coherence with a sparse representation in only one basis\"",
+    'S200': "Theorem 36.1 (C620, spectral comparison), §36 \"Spectral windows from two double commutators\", second sentence (\"Conversely\")",
+    'S201': "Theorem 1.2 (Product comparison), display (1.5); setting in §1.2 \"A product comparison on the unrestricted space\", on PDF page 5",
+    'S202': "Proposition 18.1 (Shared parity records), in §18.5 \"A lower bound on what classical sign records can retain\"",
+    'S203': "12.4 \"The expected minors\", display (12.4)",
+    'S204': "Volume II, Lemma 2.2 (A free projective representation), with U_A, U_B from display (3), §2.1 \"Two rotations with no projective word relation\" (page header \"QUANTUM PCP / CONTINUATION II\")",
+    'S205': "Volume III, Lemma 3.4 \"Approximate compression preserves the commutation sign\"",
+    'S206': "Volume VII, Proposition 12.1 (Relative rejection under a positive parity rule), display (24), §12 \"Positive Pauli postprocessing does not freely amplify a relative gap\" (page header \"Quantum PCP / Continuation VII\")",
+    'S207': "Lemma 3.1 (Balanced signs in a physical Hamming ball), §3 \"The fixed-filter XOR separation has a singleton-hybrid trial\" (Volume VIII)",
+    'S208': "Lemma 8.2 (Weighted stability of conditional collision), display (14) (Volume VIII)",
+    'S209': "Lemma 33.2 (Isotropic Gram comparison cost), §33.2 \"A product comparison can deteriorate at small injectivity\" (page header \"Quantum PCP / Continuation VIII\")",
+    'S210': "Lemma 35.1 (A product-reference distortion lower bound), display (127), §35 \"The code Gram cannot be made nearly product by local metrics\" (page header \"Quantum PCP / Continuation VIII\")",
+    'S211': "Lemma 41.1 (Short-path transport of a pair projector), §41.2 \"A general comparison from a graph to an ordered chain\" (page header \"Quantum PCP / Continuation VIII\")",
+    'S212': "Lemma C.1 (Concentration of independent binary-group summands), parts 1 and 2, Appendix C \"Simultaneous stabilizer completion without a rank loss\"; part 1 on PDF page 189 (printed 189), part 2 on PDF page 190 (printed 190)",
+    'S213': "Lemma 29.1 (One local filtered-kernel vector), display (BP1), §29 \"A Bell-product trial for fixed-locality source terms\" (page header \"Quantum PCP: Continuation XVI\")",
+    'S214': "Lemma 48.2 (Support atoms under an absolute spectral bound), displays (204) and (205)",
+    'S215': "Lemma 29.1 \"A positive penalty supported on a small component\"",
+    'S216': "Lemma 34.1 (Weighted angle-matrix certificate), in §34.1 \"An angle matrix and the actual term weights\"",
+    'S217': "Proposition 15.7 (First-neighbor mass bound), display (239), in §15.11.1 \"A linear lower bound for every product-contraction interface\"; Q_r is display (177), on PDF page 77",
+    'S218': "Proposition 4.4 \"Rank-one joint-readout criterion\"",
+    'S219': "Lemma 14.4",
+    'S220': "5.2 \"A safe local root-energy estimate\", display (97); definitions of s, ε_P, ε_Q on PDF page 55",
+    'S221': "Lemma 5.5 (Finite transverse Ising gap), in §5.6 \"A uniform gap on each isolated arm\"",
+    'S222': "Lemma 25.2 (C591), §25.2 \"Rounding all price classes simultaneously\"",
+    'S223': "Lemma 2.2 (Pairwise sampling), §2.3 \"Using all copies without an exponential test list\"",
+    'S224': "Proposition 3.1 (The same-space equality diagnostic), Chapter 3",
+}
+
 
 
 def provenance18_problems(rec, f_, page):
@@ -1401,12 +1526,30 @@ def provenance18_problems(rec, f_, page):
     pages = set(re.findall(r"PDF page (\d+) \(printed page", prov))
     if pages - {str(page)}:
         out.append("the provenance paragraph binds a second, different PDF page")
+    out += source_row20_problems(rec, f_, page)
+    return out
+
+
+def source_row20_problems(rec, f_, page, sid=None):
+    """Section 20: exactly one Source row; it names the file with its volume label, then the pinned section label,
+    then its own PDF page; and, like the provenance paragraph, it names no second, different SHA-256 or source page."""
+    rows = [l for l in rec.splitlines() if l.startswith("| Source |")]
+    if len(rows) != 1:
+        return ["not exactly one Source row"]
+    row, out = rows[0], []
+    sid = sid or next((k for k, v in SECTION_LABEL.items() if f"`{f_}` ({VOLLABEL18[f_]}), {v}, PDF page {page} (" in row), None)
+    if not sid or f"`{f_}` ({VOLLABEL18[f_]}), {SECTION_LABEL[sid]}, PDF page {page} (" not in row:
+        out.append("the Source row does not carry its pinned section label before its PDF page")
+    if set(re.findall(r"\b[0-9a-f]{64}\b", row)) != {VOLS18[f_]}:
+        out.append("the Source row does not name exactly its own SHA-256")
+    if set(re.findall(r"PDF page (\d+) \(printed page", row)) - {str(page)}:
+        out.append("the Source row binds a second, different PDF page")
     return out
 
 
 def record18_problems(sid, rec, step):
     """The volumes admissions decision's binding rules for one record and its steps.json entry."""
-    f_, page = (SOURCE18 | SOURCE19)[sid]
+    f_, page = (SOURCE18 | SOURCE19 | SOURCE20)[sid]
     want = [f"`{f_}`", VOLS18[f_], f"PDF page {page} ", CLASS18, REVIEW18, "**volumes admissions decision**",
             "This step has no `derivedFrom`.", "No novelty or priority is claimed", "outside the contributed admission",
             "not trusted evidence", "## Non-vacuity instance", "## Relationship"]
@@ -1455,7 +1598,7 @@ if "S159" in by_id and (ROOT / "admissions" / "S159.md").is_file():
 iss18 = {i: ci.body_for(by_id[i]) for i in VOLUMES1 if i in by_id}
 check("18. each volumes-admissions step's issue text carries the class line, and no other step's does",
       len(iss18) == len(VOLUMES1) and all(CLASS18 in b.lower() for b in iss18.values())
-      and not [s_["id"] for s_ in steps if s_["id"] not in VOLUMES1 + VOLUMES2 and s_.get("admission")
+      and not [s_["id"] for s_ in steps if s_["id"] not in VOLUMES1 + VOLUMES2 + VOLUMES3 and s_.get("admission")
                and CLASS18 in ci.body_for(s_).lower()])
 # The decision page: its instant and cumulative list; MAINTAINERS.md's range.
 DEC18 = ROOT / "docs" / "volumes-admissions-decision.html"
@@ -1466,22 +1609,22 @@ dec18f = re.sub(r"\s+", " ", dec18)
 def dec18_ok(d_, maint):
     f_ = re.sub(r"\s+", " ", d_)
     m_ = re.search(r'<span id="decision-volumes-admissions-datetime">(.*?)</span>', f_)
-    # The cumulative list as volumes admissions batch 2 (section 19) left it.
+    # The cumulative list as volumes admissions batch 3 (section 20) left it.
     l_ = re.search(r'<p id="admitted-list">Volumes admissions batch 1: S134 to S167\. Volumes admissions batch 2: S168 to '
-                   r'S200\. This list is cumulative\.</p>', f_)
+                   r'S200\. Volumes admissions batch 3: S201 to S224\. This list is cumulative\.</p>', f_)
     return (bool(m_) and m_.group(1) == "2026-12-25 14:40 UTC" and bool(l_) and CLASS18 in re.sub(r"<[^>]+>", "", f_)
             and "has <b>no <code>derivedFrom</code></b>, whatever the volume, Volumes I to VII included" in f_
             and "The PDF is the authority." in re.sub(r"<[^>]+>", "", f_)
-            and "Admitted so far (cumulative): S134 to S200." in re.sub(r"\s+", " ", maint))
+            and "Admitted so far (cumulative): S134 to S224." in re.sub(r"\s+", " ", maint))
 
 
 maint18 = (ROOT / "MAINTAINERS.md").read_text()
 check("18. the decision page has its instant, the class line, the derivedFrom and PDF rules and the cumulative list, "
       "and MAINTAINERS.md names the same range", dec18_ok(dec18, maint18))
 neg_dec18 = [("the instant changed", dec18.replace("2026-12-25 14:40 UTC", "2026-12-25 14:41 UTC"), maint18),
-             ("the list shortened", dec18.replace("S168 to S200. This", "S168 to S199. This"), maint18),
+             ("the list shortened", dec18.replace("S201 to S224. This", "S201 to S223. This"), maint18),
              ("the derivedFrom rule dropped", dec18.replace("Volumes I to VII\n    included", "some volumes"), maint18),
-             ("MAINTAINERS.md's range changed", dec18, maint18.replace("(cumulative): S134 to S200.", "(cumulative): S134 to S167."))]
+             ("MAINTAINERS.md's range changed", dec18, maint18.replace("(cumulative): S134 to S224.", "(cumulative): S134 to S200."))]
 check("18. negative controls: an altered decision page or range is refused",
       all(not dec18_ok(d_, m_) for _, d_, m_ in neg_dec18), [n_ for n_, d_, m_ in neg_dec18 if dec18_ok(d_, m_)])
 # The volumes page's three sentences on steps that cite a file under this decision, each pinned whole.
@@ -1590,11 +1733,93 @@ neg_dec19 = [("the update instant changed", dec18.replace("2026-12-26 15:39 UTC"
                                                    "<li>It opens no route for contributors.</li>"))]
 check("19. negative controls: an altered update line or sentence is refused",
       all(not dec19_ok(d_) for _, d_ in neg_dec19), [n_ for n_, d_ in neg_dec19 if dec19_ok(d_)])
-check("19. the admitted kinds: 17 exercise, 45 library application, 54 program target; classes 91 lemma, "
-      "25 program-step; 24 exercise-flagged; 176 steps",
-      kinds == {"exercise": 17, "library-application": 45, "program-target": 54}
-      and classes == {"lemma": 91, "program-step": 25}
-      and sum(1 for s in steps if s.get("exercise") is True) == 24 and len(steps) == 176,
+# 20.
+check("20. volumes admissions batch 3: S201 to S224 exist, and they are the next ids after S200",
+      all(i in by_id for i in VOLUMES3) and "S200" in ids
+      and ids[ids.index("S200") + 1:ids.index("S200") + 25] == VOLUMES3, [i for i in VOLUMES3 if i not in by_id])
+SECTION20 = "Volumes admissions batch 3: from the published research volumes"
+got20 = {i: (by_id[i]["admission"]["kind"], by_id[i]["admission"]["class"], by_id[i]["program"], by_id[i]["difficulty"],
+             by_id[i].get("exercise")) for i in VOLUMES3 if i in by_id}
+want20 = {
+          "S201": ("program-target", "lemma", "gap", 3, None),
+          "S202": ("program-target", "lemma", "classical", 3, None),
+          "S203": ("library-application", "lemma", "foundations", 3, None),
+          "S204": ("library-application", "lemma", "foundations", 2, None),
+          "S205": ("exercise", "lemma", "foundations", 1, True),
+          "S206": ("exercise", "lemma", "classical", 1, True),
+          "S207": ("library-application", "lemma", "classical", 3, None),
+          "S208": ("exercise", "lemma", "classical", 1, True),
+          "S209": ("library-application", "lemma", "gap", 2, None),
+          "S210": ("exercise", "lemma", "gap", 1, True),
+          "S211": ("program-target", "lemma", "gap", 3, None),
+          "S212": ("library-application", "lemma", "classical", 3, None),
+          "S213": ("library-application", "lemma", "gap", 2, None),
+          "S214": ("program-target", "lemma", "gap", 2, None),
+          "S215": ("library-application", "lemma", "gap", 2, None),
+          "S216": ("program-target", "lemma", "gap", 3, None),
+          "S217": ("program-target", "lemma", "locality", 2, None),
+          "S218": ("library-application", "lemma", "foundations", 2, None),
+          "S219": ("exercise", "lemma", "locality", 1, True),
+          "S220": ("library-application", "lemma", "gap", 2, None),
+          "S221": ("program-target", "lemma", "gap", 3, None),
+          "S222": ("program-target", "lemma", "classical", 3, None),
+          "S223": ("program-target", "program-step", "gap", 3, None),
+          "S224": ("program-target", "lemma", "locality", 3, None)}
+check("20. volumes admissions batch 3: the recommended kinds, classes, programs, difficulties and exercise flags",
+      got20 == want20, {i: got20.get(i) for i in VOLUMES3 if got20.get(i) != want20[i]})
+check("20. volumes admissions batch 3: its own section; no deps, background, label or derivedFrom; a valid record",
+      all(i in by_id and by_id[i]["section"] == SECTION20 and by_id[i]["deps"] == [] and not by_id[i].get("background")
+          and "label" not in by_id[i] and "derivedFrom" not in by_id[i]
+          and bs.admission_of(by_id[i], ROOT) is not None for i in VOLUMES3),
+      [i for i in VOLUMES3 if i in by_id and (by_id[i]["section"] != SECTION20 or "derivedFrom" in by_id[i])])
+for i in VOLUMES3:
+    rec = (ROOT / "admissions" / f"{i}.md").read_text() if (ROOT / "admissions" / f"{i}.md").is_file() else ""
+    prob = record18_problems(i, rec, by_id.get(i, {}))
+    check(f"20. {i}'s record binds its own source file with its volume label, hash and page, the class line and the "
+          "review sentence, and no second hash or source page", not prob, prob)
+ALL_VOL = {**SOURCE18, **SOURCE19, **SOURCE20}
+check("20. every volumes-admissions record (all three batches) has one Source row with its pinned section label, "
+      "its own SHA-256 and its own source page, and no other",
+      set(SECTION_LABEL) == set(ALL_VOL)
+      and all(not source_row20_problems((ROOT / "admissions" / f"{i}.md").read_text(), *ALL_VOL[i], sid=i) for i in ALL_VOL),
+      [i for i in ALL_VOL if source_row20_problems((ROOT / "admissions" / f"{i}.md").read_text(), *ALL_VOL[i], sid=i)])
+if (ROOT / "admissions" / "S213.md").is_file():
+    r20 = (ROOT / "admissions" / "S213.md").read_text()
+    row20 = next(l for l in r20.splitlines() if l.startswith("| Source |"))
+    neg20 = [("the section label altered", r20.replace(row20, row20.replace("Lemma 29.1", "Lemma 29.2"))),
+             ("a second, different SHA-256 in the Source row", r20.replace(row20, row20 + " also `" + "2" * 64 + "`")),
+             ("a second, different source page in the Source row",
+              r20.replace(row20, row20.replace(", SHA-256", "; PDF page 65 (printed page 64), SHA-256"))),
+             ("a second Source row", r20 + "\n" + row20 + "\n"),
+             ("the Source row's hash replaced", r20.replace(row20, row20.replace(VOLS18[XVI_20], "3" * 64)))]
+    check("20. negative controls: an altered or doubled Source row is refused",
+          all(source_row20_problems(r, XVI_20, 64, sid="S213") for _, r in neg20),
+          [n_ for n_, r in neg20 if not source_row20_problems(r, XVI_20, 64, sid="S213")])
+iss20 = {i: ci.body_for(by_id[i]) for i in VOLUMES3 if i in by_id}
+check("20. each batch 3 step's issue text carries the class line",
+      len(iss20) == len(VOLUMES3) and all(CLASS18 in b.lower() for b in iss20.values()))
+UPDATE20_RE = (r'<p id="decision-volumes-admissions-update-3">Updated on <span '
+               r'id="decision-volumes-admissions-update-3-datetime">(2026-12-27 \d\d:\d\d UTC)</span>: volumes admissions '
+               r'batch 3 added to the cumulative list\.</p>')
+UPDATE20 = "2026-12-27 00:54 UTC"
+
+
+def dec20_ok(d_):
+    m_ = re.search(UPDATE20_RE, re.sub(r"\s+", " ", d_))
+    return bool(m_) and m_.group(1) == UPDATE20 and dec19_ok(d_)
+
+
+check("20. the decision page has the dated batch 3 update line, after batch 2's", dec20_ok(dec18))
+neg_dec20 = [("the update instant changed", dec18.replace(UPDATE20, "2026-12-27 23:59 UTC")),
+             ("the update line removed", re.sub(r'<p id="decision-volumes-admissions-update-3">.*?</p>', "", dec18, flags=re.S)),
+             ("batch 2's line removed", re.sub(r'<p id="decision-volumes-admissions-update-2">.*?</p>', "", dec18, flags=re.S))]
+check("20. negative controls: an altered or missing update line is refused",
+      all(not dec20_ok(d_) for _, d_ in neg_dec20), [n_ for n_, d_ in neg_dec20 if dec20_ok(d_)])
+check("20. the admitted kinds: 22 exercise, 54 library application, 64 program target; classes 114 lemma, "
+      "26 program-step; 29 exercise-flagged; 200 steps",
+      kinds == {"exercise": 22, "library-application": 54, "program-target": 64}
+      and classes == {"lemma": 114, "program-step": 26}
+      and sum(1 for s in steps if s.get("exercise") is True) == 29 and len(steps) == 200,
       (kinds, classes, sum(1 for s in steps if s.get("exercise") is True), len(steps)))
 
 print()

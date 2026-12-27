@@ -26,7 +26,8 @@
      limits; these exact bytes only, no precedent; every rule unchanged; formal proof credit follows the verified
      Lean proof; not in any ledger. The decision page carries no progress score.
   4. Outside every count and credit: no feed builder, step or admission record, Statements.lean, ledger or other
-     data file names the file or its hash; the ledger files, the older decisions and the older volume files
+     data file names the file or its hash (except the one record admitted under the volumes admissions decision that
+     cites it as its own source, S213); the ledger files, the older decisions and the older volume files
      (including Volume XV and its decision) are byte for byte what they were before this file was added.
   5. Neither page names the maintainer's account or a personal name, an email address or a local home path.
 
@@ -169,8 +170,11 @@ NEEDLES = (
          "The report's own proofs are not checked in Lean, and it is not reviewed by a specialist."),
         ("outside every count and credit",
          "It stays outside every proof count and every credit total on this site. It admits, proves and credits nothing"),
-        ("in no volumes ledger", "Not in any volumes ledger. This file is not indexed in the volumes ledger, in the Volume VIII "
-                                 "ledger or in any other ledger, and no step is derived from it."),
+        # Reworded by volumes admissions batch 3: S213 cites this file as its own source under the volumes admissions decision.
+        ("in no volumes ledger",
+         "Not in any volumes ledger. This file is not indexed in the volumes ledger, in the Volume VIII ledger or in any "
+         "other ledger, and no step has it as its derivedFrom source. One step admitted under the volumes admissions "
+         "decision, S213, cites it as its source; see the volumes admissions decision."),
         ("the overlap result: a near-proof of S113 with pages, at main 96aff44", OVERLAP),
         ("not printed for general involutions, the pair bound asserted, not a checked proof", CAVEAT),
         ("no partial overlap", "It found no partial overlap."),
@@ -399,8 +403,20 @@ if _index in watched:
     _spec.loader.exec_module(_vi)
     if _index.read_text() == _vi.render():
         watched.remove(_index)
+# The volumes admissions decision (docs/volumes-admissions-decision.html) lets a record admitted under it name its own
+# source's file and hash: exactly these records may name Volume XVI on that ground (volumes admissions batch 3).
+VOLUMES_SOURCE_XVI = {"admissions/S213.md"}
+def allowed_xvi(rel, text):
+    return rel in VOLUMES_SOURCE_XVI and "volumes admissions decision" in text
+
+
 hits = [str(p.relative_to(ROOT)) for p in watched
-        if NAME in p.read_bytes().decode("utf-8", "replace") or SHA in p.read_bytes().decode("utf-8", "replace")]
+        if (NAME in p.read_bytes().decode("utf-8", "replace") or SHA in p.read_bytes().decode("utf-8", "replace"))
+        and not allowed_xvi(str(p.relative_to(ROOT)), p.read_text(errors="replace"))]
+_rec_xvi = (ROOT / "admissions/S213.md").read_text() if (ROOT / "admissions/S213.md").is_file() else ""
+check("4. negative controls: another record naming the Volume XVI file, or this record without the decision, is "
+      "refused", not allowed_xvi("admissions/S212.md", _rec_xvi)
+      and not allowed_xvi("admissions/S213.md", _rec_xvi.replace("volumes admissions decision", "a decision")))
 check("4. no feed builder, step or admission record, statement file, ledger, data file or older decision names the Volume XVI file or hash",
       not hits and (ROOT / "scripts" / "build_status.py") in watched and (ROOT / "QPCP" / "Statements.lean") in watched, hits)
 changed = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in UNCHANGED

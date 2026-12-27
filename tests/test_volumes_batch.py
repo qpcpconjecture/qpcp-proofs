@@ -190,14 +190,15 @@ XLII = "qpcp_continuation_42.pdf"
 UNCHANGED = {
     # Re-pinned deliberately by discussion batch 1 (S121 to S128) and again by discussion batch 2 (S129 to S133), under
     # the discussion admissions decision (docs/discussions-admissions-decision.html), and by volumes admissions batch 1
-    # (S134 to S167) and volumes admissions batch 2 (S168 to S200), under the volumes admissions decision
-    # (docs/volumes-admissions-decision.html): a founding batch, not a batch volume, changes these two files.
-    "steps.json": "1145541524c84e6257030965887875e5efef4864a61e3a3bd37c29f417206974",
+    # (S134 to S167), volumes admissions batch 2 (S168 to S200) and volumes admissions batch 3 (S201 to S224), under
+    # the volumes admissions decision (docs/volumes-admissions-decision.html): a founding batch, not a batch volume,
+    # changes these two files.
+    "steps.json": "b13650228a3bdaa04928ccc7ed8d4275cfcd946a08218f63696ccb02e9d8d618",
     # Re-pinned deliberately by volumes admissions batch 1's stage 3 map (S134 to S167 to issues #450 to #483), as by
     # discussion batch 2's (S129 to S133 to #437 to #441) and batch 1's (S121 to S128 to #414 to #421): the staged
     # update's reviewed map pull request, not a batch volume, changes this file.
     "step-issues.json": "80a072749585f218ce1f9311d1508d588585142cf62483139b6361c65a9b1b00",
-    "QPCP/Statements.lean": "d7e567525ae057d7e16bf5095be0bce6317801ca5f7e2b98795730eb44a8e789",
+    "QPCP/Statements.lean": "8a07b09fa8f635efb29a4a4440a1e7a2fa2e01ea68356fc24b3bce46583453bb",
     "scripts/build_status.py": "c8fec5584ac2afad45b435a9009dd8b43c2d1fb55fda7d31111658a62b6247ae",
     "scripts/volumes_ledger.py": "7095705dd8e05892305fafd8d40db89a505edc2d4a3451646460d0862f6eb04d",
     "docs/volumes/ledger.csv": "ebb07ca0137f1f21ed1624f9b12639b479c9c822fd978ae82d4c31389fc52b7c",
@@ -557,7 +558,19 @@ DISCUSSION_SOURCES = {"admissions/S123.md": "qpcp_continuation_40-1.pdf", "admis
                       "admissions/S194.md": "qpcp_continuation_18.pdf",
                       **{f"admissions/S{n}.md": "qpcp_continuation_20.pdf" for n in (195, 196, 197)},
                       **{f"admissions/S{n}.md": "qpcp_continuation_34.pdf" for n in (198, 199)},
-                      "admissions/S200.md": "qpcp_continuation_35.pdf"}
+                      "admissions/S200.md": "qpcp_continuation_35.pdf",
+                      # Volumes admissions batch 3 (S201 to S224), under the same decision: those of its records whose own
+                      # source is a batch file.
+                      **{f"admissions/S{n}.md": "qpcp_continuation_49.pdf" for n in (201, 202, 203)},
+                      "admissions/S214.md": "qpcp_continuation_17.pdf",
+                      **{f"admissions/S{n}.md": "qpcp_continuation_18.pdf" for n in (215, 216)},
+                      "admissions/S217.md": "qpcp_continuation_19.pdf",
+                      **{f"admissions/S{n}.md": "qpcp_continuation_22.pdf" for n in (218, 219)},
+                      "admissions/S220.md": "qpcp_continuation_24.pdf",
+                      "admissions/S221.md": "qpcp_continuation_34.pdf",
+                      "admissions/S222.md": "qpcp_continuation_35.pdf",
+                      "admissions/S223.md": "qpcp_continuation_40-1.pdf",
+                      "admissions/S224.md": "qpcp_continuation_41.pdf"}
 
 
 def batch_names(t):

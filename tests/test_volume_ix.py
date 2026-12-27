@@ -27,8 +27,8 @@
      precedent; every rule unchanged; formal proof credit follows the verified Lean proof; no
      independence inferred; not in any ledger.
   4. Outside every count and credit: no feed builder, step record, admission record, Statements.lean,
-     ledger file or other data file names the Volume IX file or its hash (except the one record admitted under the volumes
-     admissions decision that cites it as its own source, S190); the ledger files, the ledger
+     ledger file or other data file names the Volume IX file or its hash (except the two records admitted under the volumes
+     admissions decision that cite it as their own source, S190 and S212); the ledger files, the ledger
      page, the Volume VIII ledger decision and the questions files are byte for byte what they were.
   5. Neither page names the maintainer's account or a personal name, an email address or a local home
      path.
@@ -139,11 +139,12 @@ NEEDLES = (
         ("not machine-checked, not reviewed by a specialist", "The volume's own proofs are not checked in Lean, and it is not reviewed by a specialist."),
         ("outside every count and credit",
          "It stays outside every proof count and every credit total on this site. It admits, proves and credits nothing"),
-        # Reworded by volumes admissions batch 2: S190 cites this file as its own source under the volumes admissions decision.
+        # Reworded by volumes admissions batch 2 (S190) and batch 3 (S212): each cites this file as its own source under
+        # the volumes admissions decision.
         ("in no volumes ledger",
          "Not in any volumes ledger. This file is not indexed in the volumes ledger, in the Volume VIII ledger or in any "
-         "other ledger, and no step has it as its derivedFrom source. One step admitted under the volumes admissions "
-         "decision, S190, cites it as its source; see the volumes admissions decision."),
+         "other ledger, and no step has it as its derivedFrom source. Two steps admitted under the volumes admissions "
+         "decision, S190 and S212, cite it as their source; see the volumes admissions decision."),
         ("S108 a near-proof by routine adaptation and assembly, pages 49-50, reverse split not printed", S108_PAGE),
         ("S109 a near-proof, pages 49-50", "a near-proof of S109 (pages 49–50"),
         ("the partial overlaps", "and partial overlap with S043, S096 and S097."),
@@ -355,8 +356,8 @@ def names_ix(p):
 
 
 # The volumes admissions decision (docs/volumes-admissions-decision.html) lets a record admitted under it name its own
-# source's file and hash: exactly these records may name Volume IX on that ground (volumes admissions batch 2).
-VOLUMES_SOURCE_IX = {"admissions/S190.md"}
+# source's file and hash: exactly these records may name Volume IX on that ground (volumes admissions batches 2 and 3).
+VOLUMES_SOURCE_IX = {"admissions/S190.md", "admissions/S212.md"}
 def allowed_ix(rel, text):
     return rel in VOLUMES_SOURCE_IX and "volumes admissions decision" in text
 
