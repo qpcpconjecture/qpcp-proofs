@@ -20,6 +20,8 @@
       <a href="volumes-viii-admissions-decision.html">Volume VIII admissions decision</a>, the
       <a href="discussions-admissions-decision.html">discussion admissions decision</a> and the #160 amendment stay as
       published, as dated history.</p>
+    <p id="decision-volumes-admissions-update-2">Updated on <span id="decision-volumes-admissions-update-2-datetime">2026-12-26 15:39 UTC</span>:
+      volumes admissions batch 2 added to the cumulative list.</p>
   </blockquote>
 
   <h2 id="permits">What it permits</h2>
@@ -83,6 +85,13 @@
     <li><code>tests/test_volumes_ledger.py</code> check 7 and the frontier page: the step count.</li>
     <li><code>tests/test_onboarding.py</code>: the pilot sheet is re-recorded at the last commit that changes
       <code>QPCP/Statements.lean</code>.</li>
+    <li id="tests-batch-2">Volumes admissions batch 2 (S168 to S200): <code>tests/test_admissions.py</code> section 19
+      pins its steps, sources, records, issue labels and totals; <code>tests/test_volumes_batch.py</code> check 9
+      allows S192 to S200 to name their own source and re-pins <code>steps.json</code> and
+      <code>QPCP/Statements.lean</code>; <code>tests/test_volume_ix.py</code> and <code>tests/test_volume_xiii.py</code>
+      check 4 allow S190 and S191 to name their own source, and their section 2 pins the reworded ledger items of
+      Volumes IX and XIII; <code>tests/test_volumes_ledger.py</code>
+      check 7 and the frontier page count 176 steps; and the pilot sheet is re-recorded at the statements commit.</li>
   </ul>
 
   <h2 id="does-not">What it does not do</h2>
@@ -95,7 +104,8 @@
   </ul>
 
   <h2 id="admitted">Steps admitted under it</h2>
-  <p id="admitted-list">Volumes admissions batch 1: S134 to S167. This list is cumulative.</p>
+  <p id="admitted-list">Volumes admissions batch 1: S134 to S167. Volumes admissions batch 2: S168 to S200. This list
+    is cumulative.</p>
 
   <p><a href="research.html">Back to the Research page</a></p>
 </main>
