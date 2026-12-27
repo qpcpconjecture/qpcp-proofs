@@ -297,8 +297,13 @@ def schema_errors(x, spec=SNAPSHOT_SCHEMA, path="snapshot"):
     raise ValueError(f"bad spec at {path}")
 
 
-def decide(s):
-    """One pull request's decision from one snapshot. Pure; never raises for a decision."""
+def decide(s, allow_maintainer=False):
+    """One pull request's decision from one snapshot. Pure; never raises for a decision.
+
+    allow_maintainer (default False, so every existing caller is unchanged): when True, a maintainer's
+    pull request is not refused for that reason alone; every other rule still applies. Only the interim
+    proof merger (scripts/proof_merge.py) passes True, by the maintainer's decision of 2026-12-27; its own
+    rule b (exactly one added QPCP/Proofs/S<N>.lean, nothing else) is then what protects main."""
     case, activation = [], []
     out = {"pr": None, "decision": "wait", "eligible_if_enabled": False, "case_reasons": case,
            "activation_reasons": activation, "evidence_basis": "none", "tuple": {}}
@@ -314,7 +319,7 @@ def decide(s):
             _activation(s, out, activation)
         return out
     try:
-        _decide(s, out, case)
+        _decide(s, out, case, allow_maintainer is True)
     except (KeyError, TypeError, ValueError, AttributeError, IndexError) as e:
         out.update(decision="wait", eligible_if_enabled=False)
         case.append(f"the snapshot is malformed ({e.__class__.__name__}): never guessed")
@@ -324,7 +329,7 @@ def decide(s):
     return out
 
 
-def _decide(s, out, case):
+def _decide(s, out, case, allow_maintainer=False):
     pr, main, ev = s["pr"], s["main"], s["evidence"]
     out["pr"] = pr["number"]
     M = main["sha"]
@@ -336,7 +341,7 @@ def _decide(s, out, case):
     files = pr["files"]
     if pr["base_ref"] != "main" or pr["state"] != "open" or pr["draft"] is not False:
         refuse.append("not an open, non-draft pull request against main")
-    if pr["author_is_maintainer"] is not False:
+    if pr["author_is_maintainer"] is not False and not (allow_maintainer and pr["author_is_maintainer"] is True):
         refuse.append("a maintainer's pull request: merged by hand")
     if len(files) != 1 or pr["changed_files"] != 1:
         refuse.append(f"not exactly one file ({len(files)} listed, {pr['changed_files']} counted)")

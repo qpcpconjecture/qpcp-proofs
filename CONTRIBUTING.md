@@ -59,9 +59,9 @@ A pull request is ACCEPTED only when all of these hold:
 - A lemma file names an open program, gives the statement in plain words, and
   contains exactly one definition, of type `Prop`.
 
-For now the maintainer merges accepted contributions by hand, after reading
-the one changed file; there is no automatic merging (`scripts/automerge.py` has
-no write path). No approval admits a statement, including one from anyone
+A proof that meets the interim automatic-merging rules in MAINTAINERS.md
+("Automatic merging of proofs (interim)") may be merged automatically. The
+maintainer merges everything else by hand, after reading the one changed file. No approval admits a statement, including one from anyone
 listed in `reviewers.json`: approvals are advice, and a statement waits until
 admission is enabled and the maintainer admits it by hand.
 

@@ -12,8 +12,10 @@ cloning and reading this repository, is done in a fresh container or virtual
 machine with no credentials (`JOIN.md`, "Two places"). Contributed files are
 code written by strangers, and building them runs it.
 
-**One maintainer, manual merging.** The maintainer aims to respond to a pull
-request within two days. After that, comment on the pull request; do not open
+**One maintainer, manual merging.** The maintainer merges by hand, except
+proofs that meet the interim automatic-merging rules in MAINTAINERS.md, which
+may be merged automatically. The maintainer aims to respond to a pull request
+within two days. After that, comment on the pull request; do not open
 another.
 
 **Status: open for contribution.** The current counts are on the
