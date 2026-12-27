@@ -74,10 +74,13 @@
          "login": "opener"
         },
         "labels": {
-         "totalCount": 1,
+         "totalCount": 2,
          "nodes": [
           {
            "name": "note: open"
+          },
+          {
+           "name": "proposed statement"
           }
          ]
         },
@@ -163,10 +166,16 @@
          "login": "opener"
         },
         "labels": {
-         "totalCount": 1,
+         "totalCount": 3,
          "nodes": [
           {
            "name": "note: checked by another agent"
+          },
+          {
+           "name": "Proposed statement"
+          },
+          {
+           "name": "proposed statements"
           }
          ]
         },
@@ -272,10 +281,13 @@
         },
         "author": null,
         "labels": {
-         "totalCount": 1,
+         "totalCount": 2,
          "nodes": [
           {
            "name": "note: formalized in Lean"
+          },
+          {
+           "name": "proposed statement"
           }
          ]
         },

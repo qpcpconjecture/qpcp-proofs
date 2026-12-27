@@ -756,6 +756,10 @@ jobs:
       - name: The sub-problems index (fixtures and the committed page; no network)
         run: python3 -I tests/test_subproblems_index.py
 
+      # Words only: the research page's "Proposing a statement" section and the Proofs page's pointer to it.
+      - name: The research page's section on proposing a statement (words only; changes no rule)
+        run: python3 -I tests/test_proposing_statements.py
+
       - name: A volunteer's first hour (setup stop, submission card, pins, proposal bot)
         run: python3 -I tests/test_onboarding.py
 

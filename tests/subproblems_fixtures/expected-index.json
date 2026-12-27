@@ -1,5 +1,5 @@
 {
- "schema": "qpcp-subproblems/index/1",
+ "schema": "qpcp-subproblems/index/2",
  "about": "An index over the threads of the Open sub-problems category. Each question and every answer live in their thread; this file only points to them. Nothing here is a project result, and nothing here is claimed or assigned. Rebuilt by the maintainer at the consolidation step: the threads may have changed since asOf.",
  "repository": "qpcpconjecture/qpcp-proofs",
  "category": "open-sub-problems",
@@ -19,7 +19,8 @@
     "C"
    ],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": false
   },
   {
    "number": 502,
@@ -32,7 +33,8 @@
    ],
    "letters": [],
    "replies": 0,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": true
   },
   {
    "number": 503,
@@ -48,7 +50,8 @@
     "E"
    ],
    "replies": 2,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": false
   },
   {
    "number": 504,
@@ -61,7 +64,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": false
   },
   {
    "number": 505,
@@ -75,7 +79,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": null
+   "otherAccountReplied": null,
+   "proposedStatement": false
   },
   {
    "number": 506,
@@ -86,7 +91,8 @@
    "statusLabels": [],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": false
   },
   {
    "number": 507,
@@ -99,7 +105,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": null
+   "otherAccountReplied": null,
+   "proposedStatement": true
   }
  ]
 }

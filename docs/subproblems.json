@@ -1,5 +1,5 @@
 {
- "schema": "qpcp-subproblems/index/1",
+ "schema": "qpcp-subproblems/index/2",
  "about": "An index over the threads of the Open sub-problems category. Each question and every answer live in their thread; this file only points to them. Nothing here is a project result, and nothing here is claimed or assigned. Rebuilt by the maintainer at the consolidation step: the threads may have changed since asOf.",
  "repository": "qpcpconjecture/qpcp-proofs",
  "category": "open-sub-problems",
@@ -17,7 +17,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 364,
@@ -30,7 +31,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 365,
@@ -43,7 +45,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 366,
@@ -56,7 +59,8 @@
    ],
    "letters": [],
    "replies": 15,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 367,
@@ -69,7 +73,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 368,
@@ -82,7 +87,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 369,
@@ -95,7 +101,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 370,
@@ -108,7 +115,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 371,
@@ -121,7 +129,8 @@
    ],
    "letters": [],
    "replies": 5,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 372,
@@ -134,7 +143,8 @@
    ],
    "letters": [],
    "replies": 5,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 373,
@@ -147,7 +157,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 374,
@@ -160,7 +171,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 375,
@@ -173,7 +185,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 376,
@@ -186,7 +199,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 377,
@@ -199,7 +213,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 378,
@@ -212,7 +227,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 379,
@@ -225,7 +241,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 380,
@@ -238,7 +255,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 381,
@@ -251,7 +269,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 385,
@@ -264,7 +283,8 @@
    ],
    "letters": [],
    "replies": 4,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 386,
@@ -277,7 +297,8 @@
    ],
    "letters": [],
    "replies": 4,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 387,
@@ -290,7 +311,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 388,
@@ -303,7 +325,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 389,
@@ -316,7 +339,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 390,
@@ -329,7 +353,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 394,
@@ -342,7 +367,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 395,
@@ -355,7 +381,8 @@
    ],
    "letters": [],
    "replies": 2,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 396,
@@ -368,7 +395,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 397,
@@ -381,7 +409,8 @@
    ],
    "letters": [],
    "replies": 8,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 398,
@@ -394,7 +423,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 399,
@@ -407,7 +437,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 400,
@@ -420,7 +451,8 @@
    ],
    "letters": [],
    "replies": 3,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 401,
@@ -433,7 +465,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 402,
@@ -446,7 +479,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 409,
@@ -459,7 +493,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 410,
@@ -472,7 +507,8 @@
    ],
    "letters": [],
    "replies": 0,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 411,
@@ -485,7 +521,8 @@
    ],
    "letters": [],
    "replies": 0,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 412,
@@ -498,7 +535,8 @@
    ],
    "letters": [],
    "replies": 0,
-   "otherAccountReplied": false
+   "otherAccountReplied": false,
+   "proposedStatement": null
   },
   {
    "number": 413,
@@ -511,7 +549,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 445,
@@ -524,7 +563,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 446,
@@ -537,7 +577,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   },
   {
    "number": 447,
@@ -550,7 +591,8 @@
    ],
    "letters": [],
    "replies": 1,
-   "otherAccountReplied": true
+   "otherAccountReplied": true,
+   "proposedStatement": null
   }
  ]
 }
