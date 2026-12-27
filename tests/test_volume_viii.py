@@ -147,6 +147,11 @@ NEEDLES = (
          "in a separate Volume VIII ledger, with the document's own status words (unverified) and no machine-readable "
          "formal mapping, proof count or credit; a step admitted from this file under the admissions decision names its "
          "source in its admission record, not on a row."),
+        # Added by volumes admissions batch 3: S207 to S211 cite this file as their own source under the volumes
+        # admissions decision.
+        ("steps admitted under the volumes admissions decision that cite it",
+         "Five steps admitted under the later volumes admissions decision, S207 to S211, cite it as their source; each "
+         "names its source in its admission record, not on a row."),
         ("admitted steps counted by kind, source in words (the admissions decision)",
          "each is counted by its admission kind like every founding step, and its source is given in words in its "
          "admission record."),
@@ -315,9 +320,9 @@ APPROVED = {
 }
 
 # The volumes admissions decision (docs/volumes-admissions-decision.html) lets a record admitted under it name its own
-# source's file and hash. Exactly these records may name Volume VIII on that ground; none does so far (volumes
-# admissions batch 1, S134 to S167, cites no Volume VIII page). The Volume VIII admissions decision is unchanged.
-VOLUMES_SOURCE_VIII = set()
+# source's file and hash. Exactly these records may name Volume VIII on that ground: S207 to S211 (volumes admissions
+# batch 3; batches 1 and 2 cite no Volume VIII page). The Volume VIII admissions decision is unchanged.
+VOLUMES_SOURCE_VIII = {f"admissions/S{n}.md" for n in range(207, 212)}
 
 
 def text_names_viii(text):
@@ -380,6 +385,14 @@ if some_rec:
          [dict(x, derivedFrom={"source": "research-volumes-I-VII"}) if f"admissions/{x['id']}.md" == some_rec else x for x in steps_now]),
         ("steps.json names the Volume VIII hash", {**base, "steps.json": base["steps.json"] + SHA}, steps_now),
         ("Statements.lean names the Volume VIII file", {**base, "QPCP/Statements.lean": base["QPCP/Statements.lean"] + NAME}, steps_now),
+    ]
+_rec207 = base.get("admissions/S207.md", "")
+if _rec207:
+    neg41 += [
+        ("a record outside S207 to S211 names the Volume VIII hash under the volumes admissions decision",
+         {**base, "admissions/S212.md": _rec207}, steps_now),
+        ("S207's record without the volumes admissions decision names the Volume VIII hash",
+         {**base, "admissions/S207.md": _rec207.replace("volumes admissions decision", "a decision")}, steps_now),
     ]
 for label, texts, st in neg41:
     check(f"4. negative (rule 4.1): {label} is refused", bool(viii_rule_problems(texts, st)))

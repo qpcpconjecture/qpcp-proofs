@@ -732,9 +732,9 @@ def test_pilot(tmp):
 # and batch 2's (f4143fd), batch 3's (8c691a2), the S082 comment fix's (f721783), founding batch 4's (074a9c8),
 # volume batch 1's (d939758), the S112 comment fix's (501703a), volume batch 2a's (4dc5a1a), volume batch 2b's
 # (0b2a4e7), discussion batch 1's (e1582b2), discussion batch 2's (b8f274f), volumes admissions batch 1's
-# (4a74581); now volumes admissions batch 2's, where the sheet's declarations are byte-identical (only new
-# statements were added).
-SHEET_COMMIT = "4977f3becd68e7ca01392d3cefd67603edecbdf7"
+# (4a74581), volumes admissions batch 2's (4977f3b); now volumes admissions batch 3's, where the sheet's
+# declarations are byte-identical (only new statements were added).
+SHEET_COMMIT = "4e9fa0169f0e0d6a1153c47aef6d533eddbd741c"
 
 
 def test_sheet():

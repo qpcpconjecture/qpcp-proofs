@@ -338,6 +338,8 @@ Volumes admissions batch 1 (S134 to S167) was requested 2026-12-25; see the
 section "Steps from the published research volumes" below.
 Volumes admissions batch 2 (S168 to S200) was requested 2026-12-26; see the
 same section.
+Volumes admissions batch 3 (S201 to S224) was requested 2026-12-27; see the
+same section.
 Maintainer-admitted statements; unproved; not reviewed by a specialist. Each
 has an admission record, `admissions/<id>.md`, with its elaborated form,
 hypotheses, degenerate cases, relationship to existing steps and to the pinned
@@ -2289,5 +2291,512 @@ def S200 : Prop :=
     ((x : ℂ) • P - A * P).PosSemidef → ((z : ℂ) • Q - B * Q).PosSemidef →
     0 < h → x + z ≤ E - h →
     ∀ v : ι → ℂ, (star ((P * Q) *ᵥ v) ⬝ᵥ ((P * Q) *ᵥ v)).re ≤ 16 * K / h ^ 3 * (star v ⬝ᵥ v).re
+
+/-! ### Volumes admissions batch 3
+
+Volumes admissions batch 3 (S201 to S224) was requested 2026-12-27. Its statements come from
+Continuation 49, Volumes I to VII, Volumes VIII, IX and XVI, and Continuations 17, 18, 19, 22, 24, 34,
+35, 40-1 and 41. -/
+
+open scoped ComplexOrder in
+/-- Product comparison: for positive contractions `A_ij` (`0 ≤ A_ij ≤ 1`) on nonzero finite factors
+`ι j`, `1 ≤ j ≤ r`, `r ≥ 1`, prices `w_i > 0` of sum one, `T_i = ⊗_j A_ij`, `B = ∑ w_i T_i` and
+`G = 1 - B`, the chain `g_⊗ ≥ g ≥ min_{‖x_j‖ = 1} ∑ w_i (1 - ∏_j ‖A_ij x_j‖) ≥ 1 - √(1 - g_⊗) ≥ g_⊗/2`
+holds, with `g = λ_min G` and `g_⊗` the minimum of `⟨x, G x⟩` over unit product vectors; each
+inequality between minima is unfolded into quantifiers over vectors, and the sentence on sharpness for
+`r ≥ 2` is omitted. Source: Continuation 49, PDF page 6 (setting PDF page 5), Theorem 1.2
+(Product comparison), display (1.5). -/
+def S201 : Prop :=
+  ∀ (r m : ℕ) (ι : Fin r → Type) [∀ j, Fintype (ι j)] [∀ j, DecidableEq (ι j)]
+    (A : Fin m → (j : Fin r) → Matrix (ι j) (ι j) ℂ) (w : Fin m → ℝ),
+    1 ≤ r → (∀ j, Nonempty (ι j)) →
+    (∀ i j, (A i j).PosSemidef) → (∀ i j, (1 - A i j).PosSemidef) →
+    (∀ i, 0 < w i) → ∑ i, w i = 1 →
+    let T : Fin m → Matrix ((j : Fin r) → ι j) ((j : Fin r) → ι j) ℂ := fun i =>
+      Matrix.of fun x y => ∏ j, A i j (x j) (y j)
+    let G : Matrix ((j : Fin r) → ι j) ((j : Fin r) → ι j) ℂ := 1 - ∑ i, (w i : ℂ) • T i
+    let prod : ((j : Fin r) → ι j → ℂ) → ((j : Fin r) → ι j) → ℂ := fun x y => ∏ j, x j (y j)
+    let mid : ((j : Fin r) → ι j → ℂ) → ℝ := fun x =>
+      ∑ i, w i * (1 - ∏ j, Real.sqrt (star (A i j *ᵥ x j) ⬝ᵥ (A i j *ᵥ x j)).re)
+    (∀ x : (j : Fin r) → ι j → ℂ, (∀ j, IsStateOn (x j)) →
+      ∃ ψ : ((j : Fin r) → ι j) → ℂ, IsStateOn ψ ∧ energyOn G ψ ≤ energyOn G (prod x)) ∧
+    (∀ ψ : ((j : Fin r) → ι j) → ℂ, IsStateOn ψ →
+      ∃ x : (j : Fin r) → ι j → ℂ, (∀ j, IsStateOn (x j)) ∧ mid x ≤ energyOn G ψ) ∧
+    (∀ x : (j : Fin r) → ι j → ℂ, (∀ j, IsStateOn (x j)) →
+      ∃ y : (j : Fin r) → ι j → ℂ, (∀ j, IsStateOn (y j)) ∧
+        1 - Real.sqrt (1 - energyOn G (prod y)) ≤ mid x) ∧
+    (∀ y : (j : Fin r) → ι j → ℂ, (∀ j, IsStateOn (y j)) →
+      ∃ y' : (j : Fin r) → ι j → ℂ, (∀ j, IsStateOn (y' j)) ∧
+        energyOn G (prod y') / 2 ≤ 1 - Real.sqrt (1 - energyOn G (prod y)))
+
+open scoped ComplexOrder in
+/-- Shared parity records: for `n` data qubits and a proof space `ℂᵖ`, a real diagonal `A` on the data,
+`B ≥ 0` on the proof, Hermitian contractions `U_i` on the proof, masks `a_i ∈ {0,1}ⁿ` with `X(a_i)` the
+`X` products and prices `w_i > 0`, put `K = ∑ w_i (1 - X(a_i) ⊗ U_i)/2 + 1 ⊗ B`, `H = A ⊗ 1 + K` and
+`L = A + ∑ w_i (1 - X(a_i))/2`, and let `e_*` be the minimum of `⟨K⟩` on a data `X`-basis string
+`|x̃⟩ = 2^{-n/2} ∑_z (-1)^{x·z} |z⟩` times a unit proof; then `λ_min L ≤ λ_min H ≤ λ_min L + e_*`, both
+inequalities unfolded into quantifiers over vectors. "Diagonal" is read as real diagonal (the page takes
+`λ_min L`). No hypothesis is added; the page's proof is complete as printed (the bound on the
+`i`-th increase needs only `⟨X(a_i)⟩ ≤ 1`, which holds for every unit vector). Source: Continuation 49, PDF page 80, Proposition 18.1 (Shared parity records). -/
+def S202 : Prop :=
+  ∀ (n p k : ℕ) (a : (Fin n → Fin 2) → ℝ) (B : Matrix (Fin p) (Fin p) ℂ)
+    (U : Fin k → Matrix (Fin p) (Fin p) ℂ) (mask : Fin k → Fin n → Fin 2) (w : Fin k → ℝ),
+    B.PosSemidef → (∀ i, (U i).IsHermitian) →
+    (∀ i (v : Fin p → ℂ), (star (U i *ᵥ v) ⬝ᵥ (U i *ᵥ v)).re ≤ (star v ⬝ᵥ v).re) →
+    (∀ i, 0 < w i) →
+    let X : (Fin n → Fin 2) → Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ := fun b =>
+      Matrix.of fun z z' => if z' = z + b then 1 else 0
+    let A : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ := Matrix.diagonal fun z => (a z : ℂ)
+    let K : Matrix ((Fin n → Fin 2) × Fin p) ((Fin n → Fin 2) × Fin p) ℂ :=
+      ∑ i, ((w i / 2 : ℝ) : ℂ) • (1 - Matrix.kronecker (X (mask i)) (U i)) +
+        Matrix.kronecker 1 B
+    let H : Matrix ((Fin n → Fin 2) × Fin p) ((Fin n → Fin 2) × Fin p) ℂ :=
+      Matrix.kronecker A 1 + K
+    let L : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+      A + ∑ i, ((w i / 2 : ℝ) : ℂ) • (1 - X (mask i))
+    let xs : (Fin n → Fin 2) → (Fin p → ℂ) → ((Fin n → Fin 2) × Fin p) → ℂ := fun x φ zk =>
+      (-1 : ℂ) ^ (∑ l, (x l).val * (zk.1 l).val) / ((Real.sqrt (2 ^ n) : ℝ) : ℂ) * φ zk.2
+    (∀ Ψ : ((Fin n → Fin 2) × Fin p) → ℂ, IsStateOn Ψ →
+      ∃ ψ : (Fin n → Fin 2) → ℂ, IsStateOn ψ ∧ energyOn L ψ ≤ energyOn H Ψ) ∧
+    (∀ (ψ : (Fin n → Fin 2) → ℂ) (x : Fin n → Fin 2) (φ : Fin p → ℂ), IsStateOn ψ → IsStateOn φ →
+      ∃ Ψ : ((Fin n → Fin 2) × Fin p) → ℂ, IsStateOn Ψ ∧
+        energyOn H Ψ ≤ energyOn L ψ + energyOn K (xs x φ))
+
+/-- Expected minors of a random permutation: let `B` be a real `(s+1) × s` matrix whose columns are an
+orthonormal basis of the centred subspace (`Bᵀ B = 1`, every column sums to zero), and for a permutation
+`σ` of the `h = s + 1` coordinates let `O_σ = Bᵀ P_σ B`; for index sets given as increasing maps
+`I, J : Fin a → Fin s`, `K, L : Fin b → Fin s`, the uniform average over `σ` of
+`det O_σ[I, J] · det O_σ[K, L]` is `1/C(s, a)` if `a = b`, `I = K` and `J = L`, and `0` otherwise (an
+empty minor is `1`). Source: Continuation 49, PDF page 47, §12.4, display (12.4). -/
+def S203 : Prop :=
+  ∀ (s : ℕ) (Bm : Matrix (Fin (s + 1)) (Fin s) ℝ), Bmᵀ * Bm = 1 → (∀ l, ∑ k, Bm k l = 0) →
+    let O : Equiv.Perm (Fin (s + 1)) → Matrix (Fin s) (Fin s) ℝ := fun σ =>
+      Bmᵀ * (Matrix.of fun k k' => if σ k' = k then (1 : ℝ) else 0) * Bm
+    let avg : (Equiv.Perm (Fin (s + 1)) → ℝ) → ℝ := fun f =>
+      (∑ σ, f σ) / ((s + 1).factorial : ℝ)
+    (∀ (a : ℕ) (I J K L : Fin a → Fin s), StrictMono I → StrictMono J → StrictMono K →
+      StrictMono L →
+      avg (fun σ => ((O σ).submatrix I J).det * ((O σ).submatrix K L).det) =
+        if I = K ∧ J = L then 1 / (s.choose a : ℝ) else 0) ∧
+    (∀ (a b : ℕ) (I J : Fin a → Fin s) (K L : Fin b → Fin s), StrictMono I → StrictMono J →
+      StrictMono K → StrictMono L → a ≠ b →
+      avg (fun σ => ((O σ).submatrix I J).det * ((O σ).submatrix K L).det) = 0)
+
+/-- A free projective representation: with `U_A = (I + 2iZ)/√5`, `U_B = (I + 2iY)/√5`, every nonempty
+freely reduced word in `U_A^{±1}, U_B^{±1}` (letters `(g, inv)`, `U_g⁻¹ = (I - 2iZ)/√5` resp.
+`(I - 2iY)/√5`, no letter next to its inverse) is not a scalar multiple of `I`; the sentence on the
+homomorphism into `SO(3)` is not stated.
+Source: Volumes I to VII, PDF page 33, Volume II, Lemma 2.2. -/
+def S204 : Prop :=
+  ∀ w : List (Fin 2 × Bool),
+    let Z : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
+    let Y : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
+    let U : Fin 2 × Bool → Matrix (Fin 2) (Fin 2) ℂ := fun l =>
+      ((1 / Real.sqrt 5 : ℝ) : ℂ) •
+        (1 + ((if l.2 then -2 else 2) * Complex.I) • (if l.1 = 0 then Z else Y))
+    w ≠ [] → w.IsChain (fun l l' => ¬ (l.1 = l'.1 ∧ l.2 ≠ l'.2)) →
+      ¬ ∃ c : ℂ, (w.map U).prod = c • (1 : Matrix (Fin 2) (Fin 2) ℂ)
+
+/-- For an isometry `V` from `k` logical to `n` physical qubits, physical Pauli strings `U_i` and
+logical Pauli strings `P_i` (each `±` a tensor product of `I, X, Y, Z`: the Hermitian Pauli strings),
+if `‖V†U_iV - P_i‖ ≤ ε < 1/8` (as a quadratic-form bound, `ε ≥ 0`) for each `i`, then for every pair
+`i, j` and sign `s = ±1`, `U_iU_j = sU_jU_i` iff `P_iP_j = sP_jP_i`; the sentence on Theorem 3.3 is not
+stated. Source: Volumes I to VII, PDF page 53, Volume III, Lemma 3.4
+(Approximate compression preserves the commutation sign). -/
+def S205 : Prop :=
+  ∀ (n k m : ℕ) (V : Matrix (Fin n → Fin 2) (Fin k → Fin 2) ℂ)
+    (U : Fin m → Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ)
+    (P : Fin m → Matrix (Fin k → Fin 2) (Fin k → Fin 2) ℂ) (ε : ℝ),
+    let σ : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
+      ![1, !![0, 1; 1, 0], !![0, -Complex.I; Complex.I, 0], !![1, 0; 0, -1]]
+    let wordN : (Fin n → Fin 4) → Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ := fun w =>
+      Matrix.of fun x y => ∏ i, σ (w i) (x i) (y i)
+    let wordK : (Fin k → Fin 4) → Matrix (Fin k → Fin 2) (Fin k → Fin 2) ℂ := fun w =>
+      Matrix.of fun x y => ∏ i, σ (w i) (x i) (y i)
+    Vᴴ * V = 1 →
+    (∀ i, ∃ w, U i = wordN w ∨ U i = -wordN w) →
+    (∀ i, ∃ w, P i = wordK w ∨ P i = -wordK w) →
+    0 ≤ ε → ε < 1 / 8 →
+    (∀ i (v : (Fin k → Fin 2) → ℂ),
+      (star ((Vᴴ * U i * V - P i) *ᵥ v) ⬝ᵥ ((Vᴴ * U i * V - P i) *ᵥ v)).re ≤
+        ε ^ 2 * (star v ⬝ᵥ v).re) →
+    ∀ i j (s : ℂ), (s = 1 ∨ s = -1) →
+      (U i * U j = s • (U j * U i) ↔ P i * P j = s • (P j * P i))
+
+/-- Relative rejection under a positive parity rule: for `f(x) = c + ∑_k w_k (1 - σ_k ∏_{j ∈ S_k} x_j)/2`
+on `{±1}^t` (a finite family of nonempty supports `S_k`, repeats allowed, `c, w_k ≥ 0`, `σ_k = ±1`;
+`x_j = -1` is written `x j = true`) and `F(p) = 𝔼 f(x)` for independent bits with
+`Pr(x_j = -1) = p`, `F(p)/p` is nonincreasing on `(0, 1/2]` and `F(b) ≤ (b/a) F(a)` for
+`0 < a ≤ b ≤ 1/2`.
+Source: Volumes I to VII, PDF page 209, Volume VII, Proposition 12.1,
+display (24). -/
+def S206 : Prop :=
+  ∀ (t m : ℕ) (S : Fin m → Finset (Fin t)) (w σ : Fin m → ℝ) (c : ℝ),
+    0 ≤ c → (∀ k, 0 ≤ w k) → (∀ k, σ k = 1 ∨ σ k = -1) → (∀ k, (S k).Nonempty) →
+    let f : (Fin t → Bool) → ℝ := fun x =>
+      c + ∑ k, w k * (1 - σ k * ∏ j ∈ S k, (if x j then (-1 : ℝ) else 1)) / 2
+    let F : ℝ → ℝ := fun p => ∑ x : Fin t → Bool, (∏ j, if x j then p else 1 - p) * f x
+    (∀ p q : ℝ, 0 < p → p ≤ q → q ≤ 1 / 2 → F q / q ≤ F p / p) ∧
+      ∀ a b' : ℝ, 0 < a → a ≤ b' → b' ≤ 1 / 2 → F b' ≤ b' / a * F a
+
+/-- For an `m × n` binary matrix `Q` with nonzero rows `v_e` such that `|Qᵀt| ≥ a|t|` whenever
+`0 < |t| ≤ L` (Hamming weights), `h = ⌊L⌋ ≥ 1` and an integer `w ≥ 0` with `2w < ah`: for every
+`s ∈ 𝔽₂^m` there are signs `f(x) ∈ {−1, 1}` on the Hamming ball `{|x| ≤ w}` with
+`f(x + v_e) = (−1)^{s_e} f(x)` whenever `x` and `x + v_e` both lie in the ball.
+Source: Volume VIII, PDF page 17, Lemma 3.1. -/
+def S207 : Prop :=
+  ∀ (m n : ℕ) (Q : Fin m → Fin n → ZMod 2) (a L : ℝ) (w : ℕ),
+    let wtn : (Fin n → ZMod 2) → ℕ := fun x => (Finset.univ.filter (fun i => x i ≠ 0)).card
+    let wtm : (Fin m → ZMod 2) → ℕ := fun t => (Finset.univ.filter (fun e => t e ≠ 0)).card
+    (∀ e, Q e ≠ 0) →
+    (∀ t : Fin m → ZMod 2, 0 < wtm t → (wtm t : ℝ) ≤ L →
+      a * (wtm t : ℝ) ≤ (wtn (∑ e, t e • Q e) : ℝ)) →
+    1 ≤ ⌊L⌋ → 2 * (w : ℝ) < a * (⌊L⌋ : ℝ) →
+    ∀ s : Fin m → ZMod 2, ∃ f : (Fin n → ZMod 2) → ℤ,
+      (∀ x, wtn x ≤ w → f x = 1 ∨ f x = -1) ∧
+      ∀ (e : Fin m) (x : Fin n → ZMod 2), wtn x ≤ w → wtn (x + Q e) ≤ w →
+        f (x + Q e) = (-1) ^ (s e).val * f x
+
+/-- For probability distributions `p, q` on a finite set partitioned into fibers `F_z` (the fibers of a
+map `proj`), if every conditional law of `q` on a fiber with `q_z > 0` has collision probability `γ`, then
+`∑_{z : p_z > 0} p_z |∑_{x ∈ F_z} (p(x)/p_z)² − γ| ≤ 4 TV(p, q)` with `TV(p, q) = ½ ∑ |p(x) − q(x)|`.
+Source: Volume VIII, PDF page 29, Lemma 8.2 (14). -/
+def S208 : Prop :=
+  ∀ (X Z : Type) [Fintype X] [Fintype Z] [DecidableEq Z] (proj : X → Z) (p q : X → ℝ) (γ : ℝ),
+    (∀ x, 0 ≤ p x) → ∑ x, p x = 1 → (∀ x, 0 ≤ q x) → ∑ x, q x = 1 →
+    let pz : Z → ℝ := fun z => ∑ x ∈ Finset.univ.filter (fun x => proj x = z), p x
+    let qz : Z → ℝ := fun z => ∑ x ∈ Finset.univ.filter (fun x => proj x = z), q x
+    (∀ z, 0 < qz z → ∑ x ∈ Finset.univ.filter (fun x => proj x = z), (q x / qz z) ^ 2 = γ) →
+    ∑ z ∈ Finset.univ.filter (fun z => 0 < pz z),
+        pz z * |∑ x ∈ Finset.univ.filter (fun x => proj x = z), (p x / pz z) ^ 2 - γ| ≤
+      4 * ((1 / 2) * ∑ x, |p x - q x|)
+
+open scoped ComplexOrder in
+/-- Isotropic Gram comparison cost: for `d ≥ 2`, `0 < t ≤ 1`, `0 < κ ≤ 1`,
+`G = t² I + (1 - t²) κ |Φ_d⟩⟨Φ_d|` on `ℂ^d ⊗ ℂ^d` (`Φ_d = d^{-1/2} ∑_i |ii⟩`) and `ρ = G / Tr G`, if
+positive density matrices `R₁, R₂` ("positive" read as positive definite, with trace one) and
+`0 < a ≤ b` satisfy `a (R₁ ⊗ R₂) ≤ ρ ≤ b (R₁ ⊗ R₂)`, then `b/a ≥ (t² + (1 - t²)κ)/((d + 1)t²)`; the
+printed equal form `(1 + κ(t⁻² - 1))/(d + 1)` is the same number and is not restated.
+Source: Volume VIII, PDF page 89, Lemma 33.2. -/
+def S209 : Prop :=
+  ∀ (d : ℕ) (t κ a b : ℝ) (R₁ R₂ : Matrix (Fin d) (Fin d) ℂ),
+    2 ≤ d → 0 < t → t ≤ 1 → 0 < κ → κ ≤ 1 →
+    R₁.PosDef → R₂.PosDef → R₁.trace = 1 → R₂.trace = 1 → 0 < a → a ≤ b →
+    let Φ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+      Matrix.of fun x y => if x.1 = x.2 ∧ y.1 = y.2 then ((1 / (d : ℝ) : ℝ) : ℂ) else 0
+    let G : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+      ((t ^ 2 : ℝ) : ℂ) • 1 + (((1 - t ^ 2) * κ : ℝ) : ℂ) • Φ
+    let ρ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ := (G.trace)⁻¹ • G
+    (ρ - (a : ℂ) • Matrix.kronecker R₁ R₂).PosSemidef →
+    ((b : ℂ) • Matrix.kronecker R₁ R₂ - ρ).PosSemidef →
+      (t ^ 2 + (1 - t ^ 2) * κ) / (((d : ℝ) + 1) * t ^ 2) ≤ b / a
+
+open scoped ComplexOrder in
+/-- A product-reference distortion lower bound, for the printed Gram: on four qubits (basis strings
+`x : Fin 4 → Fin 2`, qubit 1 first) let `Π` project onto the span of `(|0000⟩ + |1111⟩)/√2` and
+`(|0011⟩ + |1100⟩)/√2`, `G = aΠ + b(I - Π)` with `a = (1 + 31t²)/32`, `b = t²`, `0 < t ≤ 1`; if
+`R = R₁ ⊗ R₂ ⊗ R₃ ⊗ R₄` with each `R_i` positive definite, `0 ≤ η < 1` and `(1 - η)R ≤ G ≤ (1 + η)R`,
+then `η ≥ (a - b)/(a + 3b)`; the printed equal form `(1 - ρ)/(1 + 3ρ)`, `ρ = b/a`, is not restated.
+Source: Volume VIII, PDF page 95, Lemma 35.1, display (127). -/
+def S210 : Prop :=
+  ∀ (t η : ℝ) (R : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ),
+    0 < t → t ≤ 1 → (∀ i, (R i).PosDef) → 0 ≤ η → η < 1 →
+    let a : ℝ := (1 + 31 * t ^ 2) / 32
+    let b : ℝ := t ^ 2
+    let u₁ : (Fin 4 → Fin 2) → ℂ := Pi.single ![0, 0, 0, 0] 1 + Pi.single ![1, 1, 1, 1] 1
+    let u₂ : (Fin 4 → Fin 2) → ℂ := Pi.single ![0, 0, 1, 1] 1 + Pi.single ![1, 1, 0, 0] 1
+    let Pi_ : Matrix (Fin 4 → Fin 2) (Fin 4 → Fin 2) ℂ :=
+      ((1 / 2 : ℝ) : ℂ) • (vecMulVec u₁ (star u₁) + vecMulVec u₂ (star u₂))
+    let G : Matrix (Fin 4 → Fin 2) (Fin 4 → Fin 2) ℂ := (a : ℂ) • Pi_ + (b : ℂ) • (1 - Pi_)
+    let Rt : Matrix (Fin 4 → Fin 2) (Fin 4 → Fin 2) ℂ := Matrix.of fun x y => ∏ i, R i (x i) (y i)
+    (G - ((1 - η : ℝ) : ℂ) • Rt).PosSemidef → (((1 + η : ℝ) : ℂ) • Rt - G).PosSemidef →
+      (a - b) / (a + 3 * b) ≤ η
+
+/-- Short-path transport of a pair projector: on `n` qudits of dimension `d`, let `h` be a two-site
+orthogonal projector whose kernel lies in the symmetric subspace (`h φ = 0` forces
+`φ(a, b) = φ(b, a)`), placed on the ordered site pair `(u, w)` as `h_{uw}` (the same `h` on every
+pair); for a simple path `v₀, …, v_ℓ` (`ℓ ≥ 1`, distinct sites) one has
+`h_{v₀v_ℓ} ≤ (4ℓ - 3) ∑_{j<ℓ} h_{v_j v_{j+1}}` as quadratic forms.
+Source: Volume VIII, PDF page 109, Lemma 41.1. -/
+def S211 : Prop :=
+  ∀ (n d ℓ : ℕ) (h : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (v : Fin (ℓ + 1) → Fin n),
+    IsStarProjection h →
+    (∀ φ : Fin d × Fin d → ℂ, h *ᵥ φ = 0 → ∀ a b, φ (a, b) = φ (b, a)) →
+    1 ≤ ℓ → Function.Injective v →
+    let place : Fin n → Fin n → Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ := fun u w =>
+      Matrix.of fun x y =>
+        if ∀ s, s ≠ u → s ≠ w → x s = y s then h (x u, x w) (y u, y w) else 0
+    ∀ ψ : (Fin n → Fin d) → ℂ,
+      energyOn (place (v 0) (v (Fin.last ℓ))) ψ ≤
+        (4 * (ℓ : ℝ) - 3) * ∑ j : Fin ℓ, energyOn (place (v j.castSucc) (v j.succ)) ψ
+
+/-- For independent random variables `Y_1, …, Y_J` in `A = 𝔽₂^k` with laws `μ_j` (the page allows any
+finite binary abelian group; each is isomorphic to some `𝔽₂^k`): (1) if `Pr[∑ Y_j = a] ≥ 1 − ε` with
+`0 ≤ ε < 1/5`, there are modes `a_j` of the `Y_j` with `∑ a_j = a` and `∏ Pr[Y_j = a_j] ≥ 1 − 4ε`;
+(2) if every characteristic function `f_j(χ) = E χ(Y_j)` is nonnegative and `Pr[∑ Y_j = 0] ≥ 1 − η`
+with `0 ≤ η < 1/2`, then `∏ Pr[Y_j = 0] ≥ 1 − 2η`.
+Source: Volume IX, PDF pages 189-190, Lemma C.1. -/
+def S212 : Prop :=
+  ∀ (k J : ℕ) (μ : Fin J → (Fin k → ZMod 2) → ℝ),
+    (∀ j y, 0 ≤ μ j y) → (∀ j, ∑ y, μ j y = 1) →
+    let prSum : (Fin k → ZMod 2) → ℝ := fun a =>
+      ∑ y ∈ Finset.univ.filter (fun y : Fin J → Fin k → ZMod 2 => ∑ j, y j = a), ∏ j, μ j (y j)
+    let f : Fin J → (Fin k → ZMod 2) → ℝ := fun j s =>
+      ∑ x, μ j x * (-1 : ℝ) ^ (∑ i, s i * x i).val
+    (∀ (a : Fin k → ZMod 2) (ε : ℝ), 0 ≤ ε → ε < 1 / 5 → 1 - ε ≤ prSum a →
+      ∃ α : Fin J → Fin k → ZMod 2, (∀ j y, μ j y ≤ μ j (α j)) ∧ ∑ j, α j = a ∧
+        1 - 4 * ε ≤ ∏ j, μ j (α j)) ∧
+      ∀ η : ℝ, (∀ j s, 0 ≤ f j s) → 0 ≤ η → η < 1 / 2 → 1 - η ≤ prSum 0 →
+        1 - 2 * η ≤ ∏ j, μ j 0
+
+open scoped ComplexOrder in
+/-- One local filtered-kernel vector: let `b` be a unit vector, `Q` positive definite with `Q b = b`
+and `‖Q v‖ ≤ δ ‖v‖` for `v ⊥ b` (`δ ≥ 0`, as a norm bound), `P₀` an orthogonal projector with `p = ⟨b, P₀ b⟩ > 0`, and `Π` the
+orthogonal projector onto the complement of any subspace (the filtered kernel) containing `Q P₀ b`,
+i.e. any orthogonal projector with `Π Q P₀ b = 0`; then
+`⟨b, Π b⟩ ≤ (p⁻¹ - 1)δ²/(1 + (p⁻¹ - 1)δ²) ≤ (p⁻¹ - 1)δ²`.
+Source: Volume XVI, PDF page 64, Lemma 29.1, display (BP1). -/
+def S213 : Prop :=
+  ∀ (n : ℕ) (b : Fin n → ℂ) (Q P₀ Pi_ : Matrix (Fin n) (Fin n) ℂ) (δ : ℝ),
+    IsStateOn b → Q.PosDef → Q *ᵥ b = b → 0 ≤ δ →
+    (∀ v : Fin n → ℂ, star b ⬝ᵥ v = 0 →
+      (star (Q *ᵥ v) ⬝ᵥ (Q *ᵥ v)).re ≤ δ ^ 2 * (star v ⬝ᵥ v).re) →
+    IsStarProjection P₀ → 0 < energyOn P₀ b →
+    IsStarProjection Pi_ → Pi_ *ᵥ (Q *ᵥ (P₀ *ᵥ b)) = 0 →
+    let p : ℝ := energyOn P₀ b
+    energyOn Pi_ b ≤ (p⁻¹ - 1) * δ ^ 2 / (1 + (p⁻¹ - 1) * δ ^ 2) ∧
+      (p⁻¹ - 1) * δ ^ 2 / (1 + (p⁻¹ - 1) * δ ^ 2) ≤ (p⁻¹ - 1) * δ ^ 2
+
+/-- For a symmetric `N × N` matrix `A` with entries in `ℕ` whose rows and columns all sum to `D`, with
+`1 ≤ D < N` (the page leaves `D ≥ 1` implicit; it is added here), `P = A/D`, `‖P v‖ ≤ λ‖v‖` for every
+mean-zero real `v` (written squared) and `ℓ = λ² > 0` (so `λ > 0`): every atom (a class of columns with
+the same zero/nonzero support) has at most `ℓDN/(N − D + ℓD)` columns (204), every row has at least
+`N/(1 + (N − 1)ℓ)` nonzero entries, and the support of every row contains at least
+`(N − D + ℓD)/(ℓD(1 + (N − 1)ℓ))` atoms (205), counted as the distinct column supports among its columns;
+the closing sentence about refining by a second family is not stated.
+Source: Continuation 17, PDF page 144, Lemma 48.2 (204)-(205). -/
+def S214 : Prop :=
+  ∀ (N D : ℕ) (A : Matrix (Fin N) (Fin N) ℕ) (lam : ℝ),
+    Aᵀ = A → (∀ i, ∑ j, A i j = D) → (∀ j, ∑ i, A i j = D) → 1 ≤ D → D < N → 0 < lam →
+    (∀ v : Fin N → ℝ, ∑ i, v i = 0 →
+      ∑ i, (∑ j, (A i j : ℝ) / (D : ℝ) * v j) ^ 2 ≤ lam ^ 2 * ∑ i, v i ^ 2) →
+    let ℓ : ℝ := lam ^ 2
+    let supp : Fin N → Finset (Fin N) := fun j => Finset.univ.filter (fun i => A i j ≠ 0)
+    let atom : Fin N → Finset (Fin N) := fun j => Finset.univ.filter (fun j' => supp j' = supp j)
+    let row : Fin N → Finset (Fin N) := fun v => Finset.univ.filter (fun j => A v j ≠ 0)
+    (∀ j, ((atom j).card : ℝ) ≤ ℓ * D * N / ((N : ℝ) - D + ℓ * D)) ∧
+      (∀ v, (N : ℝ) / (1 + ((N : ℝ) - 1) * ℓ) ≤ ((row v).card : ℝ)) ∧
+      (∀ v, ((N : ℝ) - D + ℓ * D) / (ℓ * D * (1 + ((N : ℝ) - 1) * ℓ)) ≤
+        (((row v).image supp).card : ℝ))
+
+open scoped ComplexOrder in
+/-- For `0 ≤ H ≤ M I` with unique unit ground vector `Ω`, ground energy `e` and spectral gap exactly
+`δ > 0` (the least energy on `Ω^⊥` is `e + δ`, by bound and attainment), an orthogonal projector `Q` with
+`ε = ⟨Ω, QΩ⟩ < 1`, and `K ≥ 0` with `K = QKQ`, put `η = (M - e)ε/(1 - ε)`: then
+`e ≤ E₀(H + K) ≤ e + η` and `E₁(H + K) ≥ e + δ`, with `E₀` as a lower bound plus a unit vector of energy
+at most `e + η`, and `E₁ ≥ e + δ` in min–max form (every orthonormal pair spans a nonzero vector of
+energy at least `e + δ`); the `η < δ` remark is not stated. Source: Continuation 18, PDF page
+116, Lemma 29.1 (A positive penalty supported on a small component), display (334). -/
+def S215 : Prop :=
+  ∀ (n : ℕ) (H Q K : Matrix (Fin n) (Fin n) ℂ) (Ω : Fin n → ℂ) (M e δ : ℝ),
+    H.PosSemidef → ((M : ℂ) • 1 - H).PosSemidef →
+    IsStateOn Ω → H *ᵥ Ω = (e : ℂ) • Ω → 0 < δ →
+    (∀ v : Fin n → ℂ, star Ω ⬝ᵥ v = 0 → (e + δ) * (star v ⬝ᵥ v).re ≤ energyOn H v) →
+    (∃ v : Fin n → ℂ, v ≠ 0 ∧ star Ω ⬝ᵥ v = 0 ∧ energyOn H v = (e + δ) * (star v ⬝ᵥ v).re) →
+    IsStarProjection Q →
+    let ε : ℝ := energyOn Q Ω
+    ε < 1 → K.PosSemidef → K = Q * K * Q →
+    let η : ℝ := (M - e) * ε / (1 - ε)
+    (∀ v : Fin n → ℂ, e * (star v ⬝ᵥ v).re ≤ energyOn (H + K) v) ∧
+      (∃ v : Fin n → ℂ, IsStateOn v ∧ energyOn (H + K) v ≤ e + η) ∧
+      (∀ u w : Fin n → ℂ, IsStateOn u → IsStateOn w → star u ⬝ᵥ w = 0 →
+        ∃ a b : ℂ, a • u + b • w ≠ 0 ∧
+          (e + δ) * (star (a • u + b • w) ⬝ᵥ (a • u + b • w)).re ≤ energyOn (H + K) (a • u + b • w))
+
+/-- Weighted angle-matrix certificate: for orthogonal projectors `q_i`, `R_ij` the projector onto
+`im q_i ∩ im q_j` (by its defining properties), a real symmetric nonnegative `C = (c_ij)` with `c_ii = 0`,
+`c_ij = 0` on commuting pairs and `c_ij ≥ ‖(q_i - R_ij)(q_j - R_ij)‖` on noncommuting pairs, weights
+`w_i > 0`, `H_w = ∑ w_i q_i` and any `t` with `A_w = W^{1/2}(I - C)W^{1/2} ≥ t` (so `t = λ_min(A_w)` is
+allowed), `H_w² ≥ t H_w`, and if `t > 0` every nonzero eigenvalue of `H_w` is at least `t`. The edge set
+is narrowed to exactly the noncommuting pairs, and the unit-weight sentence with `ρ(C)` is not stated.
+Source: Continuation 18, PDF page 125, Lemma 34.1 (Weighted angle-matrix certificate). -/
+def S216 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (M : ℕ) (q : Fin M → Matrix ι ι ℂ)
+    (R : Fin M → Fin M → Matrix ι ι ℂ) (c : Fin M → Fin M → ℝ) (w : Fin M → ℝ) (t : ℝ),
+    (∀ i, IsStarProjection (q i)) →
+    (∀ i j, IsStarProjection (R i j)) → (∀ i j, q i * R i j = R i j) →
+    (∀ i j, q j * R i j = R i j) →
+    (∀ i j (v : ι → ℂ), q i *ᵥ v = v → q j *ᵥ v = v → R i j *ᵥ v = v) →
+    (∀ i j, 0 ≤ c i j) → (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+    (∀ i j, q i * q j = q j * q i → c i j = 0) →
+    (∀ i j, q i * q j ≠ q j * q i → ∀ v : ι → ℂ,
+      energyOn (((q i - R i j) * (q j - R i j))ᴴ * ((q i - R i j) * (q j - R i j))) v ≤
+        c i j ^ 2 * (star v ⬝ᵥ v).re) →
+    (∀ i, 0 < w i) →
+    (∀ x : Fin M → ℝ, t * ∑ i, x i ^ 2 ≤
+      ∑ i, ∑ j, x i * Real.sqrt (w i) * ((if i = j then 1 else 0) - c i j) * Real.sqrt (w j) * x j) →
+    let H : Matrix ι ι ℂ := ∑ i, (w i : ℂ) • q i
+    (∀ ψ : ι → ℂ, t * energyOn H ψ ≤ energyOn (H * H) ψ) ∧
+    (0 < t → ∀ (μ : ℝ) (v : ι → ℂ), v ≠ 0 → H *ᵥ v = (μ : ℂ) • v → μ ≠ 0 → t ≤ μ)
+
+open scoped ComplexOrder in
+/-- First-neighbour mass bound on `r` qubits: if `A_α = ⊗_{i=1}^r E_αi` are products of positive
+contractions on `ℂ²`, `G = ∑_α w_α A_α` with `w_α ≥ 0` and `W = ∑ w_α`, and
+`‖G - (β I + Q_r)‖ ≤ δ < 1/2` for a real `β`, where `Q_r = I - ((I + Z)/2)^{⊗r}`, then
+`W ≥ r(1 - 2δ)`. Narrowed to qubit factors, where `Q_r` (display (177)) is defined (the page says "on any
+logical product space"); `0 ≤ δ` is written out (the printed norm bound implies it). Source:
+Continuation 19, PDF page 100 (`Q_r`: PDF page 77, display (177)), Proposition 15.7
+(First-neighbor mass bound), display (239). -/
+def S217 : Prop :=
+  ∀ (r N : ℕ) (E : Fin N → Fin r → Matrix (Fin 2) (Fin 2) ℂ) (w : Fin N → ℝ) (β δ : ℝ),
+    (∀ α i, (E α i).PosSemidef) → (∀ α i, (1 - E α i).PosSemidef) → (∀ α, 0 ≤ w α) →
+    0 ≤ δ → δ < 1 / 2 →
+    let G : Matrix (Fin r → Fin 2) (Fin r → Fin 2) ℂ :=
+      ∑ α, (w α : ℂ) • Matrix.of fun x y => ∏ i, E α i (x i) (y i)
+    let Q : Matrix (Fin r → Fin 2) (Fin r → Fin 2) ℂ :=
+      1 - Matrix.of fun x y => ∏ i, (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) ℂ) (x i) (y i)
+    let D : Matrix (Fin r → Fin 2) (Fin r → Fin 2) ℂ := G - ((β : ℂ) • 1 + Q)
+    (∀ v : (Fin r → Fin 2) → ℂ, (star (D *ᵥ v) ⬝ᵥ (D *ᵥ v)).re ≤ δ ^ 2 * (star v ⬝ᵥ v).re) →
+    (r : ℝ) * (1 - 2 * δ) ≤ ∑ α, w α
+
+open scoped ComplexOrder in
+/-- If one isometry `V` compresses pairwise commuting positive contractions `R_i` to multiples
+`ρ_i P_i` of pairwise distinct rank-one orthogonal projectors `P_i` on the whole logical space (rank one
+written as a nonzero orthogonal projector that is an outer product `u wᵀ`), then
+`∑ ρ_i P_i ≤ I`; the converse (dilation) sentence is not stated, and `ρ_i` is taken real (forced, since
+`V†R_iV` is Hermitian and `P_i ≠ 0`). Source: Continuation 22, PDF page 15, Proposition 4.4
+(Rank-one joint-readout criterion). -/
+def S218 : Prop :=
+  ∀ (D d m : ℕ) (V : Matrix (Fin D) (Fin d) ℂ) (R : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (P : Fin m → Matrix (Fin d) (Fin d) ℂ) (ρ : Fin m → ℝ),
+    Vᴴ * V = 1 → (∀ i, (R i).PosSemidef) → (∀ i, (1 - R i).PosSemidef) →
+    (∀ i j, R i * R j = R j * R i) →
+    (∀ i, IsStarProjection (P i)) → (∀ i, P i ≠ 0) → (∀ i, ∃ u w : Fin d → ℂ, P i = vecMulVec u w) →
+    (∀ i j, i ≠ j → P i ≠ P j) →
+    (∀ i, Vᴴ * R i * V = (ρ i : ℂ) • P i) →
+      (1 - ∑ i, (ρ i : ℂ) • P i).PosSemidef
+
+open scoped ComplexOrder in
+/-- For an isometry `V`, an orthogonal projector `h` on the logical space and `0 ≤ R ≤ I` with
+`(I - h)V†RV(I - h) ≤ a(I - h)` and `hV†(I - R)Vh ≤ bh`, every Hermitian `O` with `‖O‖ ≤ 1` (as a
+quadratic-form bound) commuting with `R` has `‖[h, V†OV]‖ ≤ √a + √b`. Source:
+Continuation 22, PDF page 53, Lemma 14.4. -/
+def S219 : Prop :=
+  ∀ (n k : ℕ) (V : Matrix (Fin n) (Fin k) ℂ) (h : Matrix (Fin k) (Fin k) ℂ)
+    (R O : Matrix (Fin n) (Fin n) ℂ) (a b : ℝ),
+    Vᴴ * V = 1 → IsStarProjection h → R.PosSemidef → (1 - R).PosSemidef →
+    ((a : ℂ) • (1 - h) - (1 - h) * Vᴴ * R * V * (1 - h)).PosSemidef →
+    ((b : ℂ) • h - h * Vᴴ * (1 - R) * V * h).PosSemidef →
+    O.IsHermitian → (∀ v : Fin n → ℂ, (star (O *ᵥ v) ⬝ᵥ (O *ᵥ v)).re ≤ (star v ⬝ᵥ v).re) →
+    O * R = R * O →
+    let C : Matrix (Fin k) (Fin k) ℂ := h * (Vᴴ * O * V) - (Vᴴ * O * V) * h
+    ∀ v : Fin k → ℂ,
+      (star (C *ᵥ v) ⬝ᵥ (C *ᵥ v)).re ≤ (Real.sqrt a + Real.sqrt b) ^ 2 * (star v ⬝ᵥ v).re
+
+/-- A safe local root-energy estimate: for two lists of orthogonal projectors `P_i`, `Q_i` with the same
+weights `w_i > 0`, `W = ∑ w_i`, any `σ_i ≥ ‖Q_i - P_i‖`, `s² = W⁻¹ ∑ w_i σ_i²`, and
+`ε_P = λ_min(∑ w_i P_i)/W`, `ε_Q = λ_min(∑ w_i Q_i)/W`, one has `|√ε_Q - √ε_P| ≤ s`; the two one-sided
+bounds are unfolded into quantifiers over unit vectors, and `‖Q_i - P_i‖` is replaced by the equivalent
+upper-bound form (`s` is nondecreasing in each `σ_i`). Source: Continuation 24, PDF page 56
+(definitions PDF page 55), §5.2, display (97). -/
+def S220 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (m : ℕ) (P Q : Fin m → Matrix ι ι ℂ)
+    (w σ : Fin m → ℝ),
+    (∀ i, IsStarProjection (P i)) → (∀ i, IsStarProjection (Q i)) → (∀ i, 0 < w i) →
+    (∀ i, 0 ≤ σ i) →
+    (∀ i (v : ι → ℂ), (star ((Q i - P i) *ᵥ v) ⬝ᵥ ((Q i - P i) *ᵥ v)).re ≤
+      σ i ^ 2 * (star v ⬝ᵥ v).re) →
+    let W : ℝ := ∑ i, w i
+    let s : ℝ := Real.sqrt ((∑ i, w i * σ i ^ 2) / W)
+    let HP : Matrix ι ι ℂ := ∑ i, (w i : ℂ) • P i
+    let HQ : Matrix ι ι ℂ := ∑ i, (w i : ℂ) • Q i
+    (∀ ψ : ι → ℂ, IsStateOn ψ → ∃ φ : ι → ℂ, IsStateOn φ ∧
+      Real.sqrt (energyOn HP φ / W) ≤ Real.sqrt (energyOn HQ ψ / W) + s) ∧
+    (∀ ψ : ι → ℂ, IsStateOn ψ → ∃ φ : ι → ℂ, IsStateOn φ ∧
+      Real.sqrt (energyOn HQ φ / W) ≤ Real.sqrt (energyOn HP ψ / W) + s)
+
+/-- Finite transverse Ising gap: for `A = -∑_i h_i X_i - ∑_{i<j} J_ij Z_i Z_j` on `n` qubits with
+`J_ij ≥ 0` (symmetric, zero diagonal: each undirected bond counted once) and every site satisfying
+`h_i ≥ 4, ∑_j J_ij ≤ 3` or `h_i ≥ 29/10, ∑_j J_ij ≤ 21/10`, there is a unit eigenvector `φ` with
+eigenvalue `e` such that every vector orthogonal to `φ` has energy at least `(e + 3)‖v‖²`; that is, the
+ground vector is unique up to phase and `λ₂ - λ₁ ≥ 3`. Source: Continuation 34, PDF page 29,
+Lemma 5.5 (Finite transverse Ising gap). -/
+def S221 : Prop :=
+  ∀ (n : ℕ) (h : Fin n → ℝ) (J : Fin n → Fin n → ℝ),
+    (∀ i j, 0 ≤ J i j) → (∀ i j, J i j = J j i) → (∀ i, J i i = 0) →
+    (∀ i, (4 ≤ h i ∧ ∑ j, J i j ≤ 3) ∨ (29 / 10 ≤ h i ∧ ∑ j, J i j ≤ 21 / 10)) →
+    let site : Fin n → Matrix (Fin 2) (Fin 2) ℂ → Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+      fun i P => Matrix.of fun x y => ∏ k, (if k = i then P else 1) (x k) (y k)
+    let A : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+      -(∑ i, (h i : ℂ) • site i !![0, 1; 1, 0]) -
+        ∑ i, ∑ j ∈ Finset.univ.filter (fun j => i < j),
+          (J i j : ℂ) • (site i !![1, 0; 0, -1] * site j !![1, 0; 0, -1])
+    ∃ (φ : (Fin n → Fin 2) → ℂ) (e : ℝ), IsStateOn φ ∧ A *ᵥ φ = (e : ℂ) • φ ∧
+      ∀ v : (Fin n → Fin 2) → ℂ, star φ ⬝ᵥ v = 0 → (e + 3) * (star v ⬝ᵥ v).re ≤ energyOn A v
+
+/-- For finitely many events with marginals `p_e ≥ 0`, prices `w_e ≥ 0` and a simple conflict graph in
+which every closed neighbourhood has total probability at most `1/10`, there is a probability law on
+conflict-free sets with exactly the marginals `p_e` such that every set in its support has, for every
+price `c`, a number of events of price `c` equal to the floor or the ceiling of the expected number
+`∑_{w_e = c} p_e`.
+Source: Continuation 35, PDF page 185, Lemma 25.2 (C591). -/
+def S222 : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (p w : Fin n → ℝ),
+    (∀ e, 0 ≤ p e) → (∀ e, 0 ≤ w e) →
+    (∀ e, p e + ∑ f ∈ Finset.univ.filter (fun f => G.Adj e f), p f ≤ 1 / 10) →
+    ∃ D : Finset (Fin n) → ℝ, (∀ s, 0 ≤ D s) ∧ ∑ s, D s = 1 ∧
+      (∀ s, D s ≠ 0 → ∀ e ∈ s, ∀ f ∈ s, ¬ G.Adj e f) ∧
+      (∀ e, ∑ s ∈ Finset.univ.filter (fun s => e ∈ s), D s = p e) ∧
+      ∀ s, D s ≠ 0 → ∀ c : ℝ,
+        (((s.filter (fun e => w e = c)).card : ℤ) =
+            ⌊∑ e ∈ Finset.univ.filter (fun e => w e = c), p e⌋ ∨
+          ((s.filter (fun e => w e = c)).card : ℤ) =
+            ⌈∑ e ∈ Finset.univ.filter (fun e => w e = c), p e⌉)
+
+open scoped ComplexOrder in
+/-- For positive contractions `P_1, …, P_m`, a law `μ` on index tuples `[m]^r` whose coordinates all have
+marginal `p` and are pairwise independent, `H = ∑ p_i P_i` with least eigenvalue `e` (given by its two
+defining properties), `K = ∑_τ μ(τ)(1 − ⊗_a (1 − P_{τ_a}))` and `S = ∑_a H^{(a)}` on `r` copies:
+`K ⪰ S(1 + S)⁻¹` and `re/(1 + re) ≤ E(K) ≤ re`, where `E(K)` is read as the least eigenvalue of `K`
+(an interpretation: the page does not define `E`).
+Source: Continuation 40-1, PDF page 10, Lemma 2.2. -/
+def S223 : Prop :=
+  ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (m r : ℕ) (P : Fin m → Matrix ι ι ℂ) (p : Fin m → ℝ)
+    (μ : (Fin r → Fin m) → ℝ) (e : ℝ),
+    (∀ i, (P i).PosSemidef) → (∀ i, (1 - P i).PosSemidef) →
+    (∀ τ, 0 ≤ μ τ) → ∑ τ, μ τ = 1 →
+    (∀ (a : Fin r) (i : Fin m), ∑ τ ∈ Finset.univ.filter (fun τ => τ a = i), μ τ = p i) →
+    (∀ a b : Fin r, a ≠ b → ∀ i j : Fin m,
+      ∑ τ ∈ Finset.univ.filter (fun τ => τ a = i ∧ τ b = j), μ τ = p i * p j) →
+    let H : Matrix ι ι ℂ := ∑ i, (p i : ℂ) • P i
+    (∀ v : ι → ℂ, e * (star v ⬝ᵥ v).re ≤ energyOn H v) →
+    (∃ v : ι → ℂ, IsStateOn v ∧ energyOn H v = e) →
+    let K : Matrix (Fin r → ι) (Fin r → ι) ℂ :=
+      ∑ τ, (μ τ : ℂ) • (1 - Matrix.of fun x y => ∏ a, (1 - P (τ a)) (x a) (y a))
+    let S : Matrix (Fin r → ι) (Fin r → ι) ℂ :=
+      ∑ a, Matrix.of fun x y => if (∀ b, b ≠ a → x b = y b) then H (x a) (y a) else 0
+    (K - S * (1 + S)⁻¹).PosSemidef ∧
+      (∀ ψ : (Fin r → ι) → ℂ, IsStateOn ψ → (r : ℝ) * e / (1 + r * e) ≤ energyOn K ψ) ∧
+      ∃ ψ : (Fin r → ι) → ℂ, IsStateOn ψ ∧ energyOn K ψ ≤ r * e
+
+open scoped ComplexOrder in
+/-- For `n ≥ 3` qubits and `2 ≤ k < n`, let `P_n` be the projector onto the two constant words: (a) every
+finite sum `K` of positive semidefinite terms each acting on at most `k` qubits (`a ⊗ 1`, `ActsOn`) has
+`‖P_n − K‖ ≥ (n − k)/(2n − k)` (a nonzero vector on which `P_n − K` stretches by at least that factor), and
+(b) some such sum attains `‖P_n − K‖ ≤ (n − k)/(2n − k)`; the sentence for `k = 0, 1` is not stated.
+Source: Continuation 41, PDF page 55, Proposition 3.1. -/
+def S224 : Prop :=
+  ∀ n k : ℕ, 3 ≤ n → 2 ≤ k → k < n →
+    let Pn : Op n := Matrix.diagonal fun x => if (∀ i j, x i = x j) then 1 else 0
+    let c : ℝ := ((n : ℝ) - k) / (2 * (n : ℝ) - k)
+    (∀ (m : ℕ) (S : Fin m → Finset (Fin n)) (T : Fin m → Op n),
+        (∀ t, (S t).card ≤ k) → (∀ t, ActsOn (S t) (T t)) → (∀ t, (T t).PosSemidef) →
+        ∃ v : Config n → ℂ, v ≠ 0 ∧
+          c ^ 2 * (star v ⬝ᵥ v).re ≤
+            (star ((Pn - ∑ t, T t) *ᵥ v) ⬝ᵥ ((Pn - ∑ t, T t) *ᵥ v)).re) ∧
+      ∃ (m : ℕ) (S : Fin m → Finset (Fin n)) (T : Fin m → Op n),
+        (∀ t, (S t).card ≤ k) ∧ (∀ t, ActsOn (S t) (T t)) ∧ (∀ t, (T t).PosSemidef) ∧
+        ∀ v : Config n → ℂ,
+          (star ((Pn - ∑ t, T t) *ᵥ v) ⬝ᵥ ((Pn - ∑ t, T t) *ᵥ v)).re ≤ c ^ 2 * (star v ⬝ᵥ v).re
 
 end QPCP.Statement
