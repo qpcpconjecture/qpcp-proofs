@@ -614,8 +614,8 @@ def pr_merged(n):
             flag(other["number"], f"Flagged for the maintainer: #{n}, a proof of {sid}, has merged while this "
                                   "refutation is open. It is not closed automatically.")
             done.append(f"flagged #{other['number']}")
-    done += close_step_issue(n, sid)
-    return done
+    print("".join(f"{d}\n" for d in done), end="", flush=True)  # before the issue close: a crash there cannot hide it
+    return close_step_issue(n, sid)
 
 
 PROVED = "<!-- qpcp:proved #{} -->"

@@ -333,6 +333,32 @@ merged by hand. Three things followed:
 - #564 would have waited for another `check` run or a manual start. The
   hourly run above is the fix.
 
+**The second live run (2026-12-28).** #568 (Prove S137) was merged by the
+workflow token at 16:34:38 UTC. It confirmed three things:
+
+- The token merge worked again under the `main` ruleset.
+- `triage` starts by dispatch. The merger started it for #568 with event
+  `merged`.
+- `status` follows a dispatched `verify-main`. That run ended at 17:15, its
+  `publish` job started `status`, nobody started anything by hand, and the
+  site then showed the step verified.
+
+What failed: `triage` stopped with an error before it closed the step's
+issue, #453, which the maintainer then closed by hand. To find which pull
+request added the proof, `triage` loads `scripts/build_status.py`, and that
+file loads `scripts/agent_review.py` as it starts. `triage.yml` checks out
+only the files it lists, and `scripts/agent_review.py` was not on the list.
+The list now has it, and `tests/test_claims.py` (19) runs `triage` from a
+tree holding only the listed files. The switch does not matter here. A
+person's merge of a proof starts the same `triage` (through
+`pull_request_target`), and so does a newly opened proof of a step already
+proved on main. Both would have failed the same way: the first since the
+issue close was added (#567), the second since 20 December (#337). No such
+run failed before this one.
+
+No hourly `proof-merge` run had been seen by 17:17 UTC, although the
+schedule reached main at 14:51 UTC.
+
 ### The required check
 
 The ruleset on `main` requires one status, `check`. In the `check` workflow
