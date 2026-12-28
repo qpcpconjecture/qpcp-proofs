@@ -189,8 +189,9 @@ check("5. every row has six cells: thread, status label, larger question, replie
       "proposed statement", all(len(c) == 6 for c in cells))
 check("5. the proposed-statement cell is its own column, from its own field",
       all(c[5] == si.PROPOSED_TEXT[r["proposedStatement"]] for c, r in zip(cells, COMMITTED["threads"])))
-check("5. the committed index predates the label: every row says 'not read', none 'yes' or 'no'",
-      all(r["proposedStatement"] is None for r in COMMITTED["threads"]) and all(c[5] == "not read" for c in cells))
+check("5. the committed index reads the label: every row says 'yes' or 'no', none 'not read'",
+      all(isinstance(r["proposedStatement"], bool) for r in COMMITTED["threads"])
+      and all(c[5] in ("yes", "no") for c in cells))
 check("5. the status-label cell and the other-account cell are separate, each from its own field",
       all(c[1].startswith(r["status"]) and c[4] == si.OTHER_TEXT[r["otherAccountReplied"]]
           for c, r in zip(cells, COMMITTED["threads"])))

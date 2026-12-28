@@ -4,7 +4,7 @@
  "repository": "qpcpconjecture/qpcp-proofs",
  "category": "open-sub-problems",
  "categoryUrl": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems",
- "asOf": "2026-12-26T14:27:04Z",
+ "asOf": "2026-12-28T15:32:14Z",
  "threads": [
   {
    "number": 363,
@@ -15,10 +15,12 @@
    "statusLabels": [
     "unchecked claim"
    ],
-   "letters": [],
-   "replies": 2,
+   "letters": [
+    "A"
+   ],
+   "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 364,
@@ -29,10 +31,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
-   "replies": 2,
+   "letters": [
+    "A"
+   ],
+   "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 365,
@@ -43,10 +47,12 @@
    "statusLabels": [
     "unchecked claim"
    ],
-   "letters": [],
+   "letters": [
+    "B"
+   ],
    "replies": 2,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 366,
@@ -57,10 +63,12 @@
    "statusLabels": [
     "unchecked claim"
    ],
-   "letters": [],
-   "replies": 15,
+   "letters": [
+    "C"
+   ],
+   "replies": 16,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 367,
@@ -71,10 +79,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "D"
+   ],
    "replies": 2,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 368,
@@ -85,10 +95,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "E"
+   ],
    "replies": 2,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 369,
@@ -99,24 +111,28 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "E"
+   ],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 370,
    "title": "Does V₀ = ((K₀DK₀)D)² accept three zero outputs with probability at most 1/64?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/370",
-   "closed": false,
+   "closed": true,
    "status": "formalized in Lean",
    "statusLabels": [
     "formalized in Lean"
    ],
-   "letters": [],
-   "replies": 3,
+   "letters": [
+    "F"
+   ],
+   "replies": 4,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 371,
@@ -127,10 +143,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "F"
+   ],
    "replies": 5,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 372,
@@ -141,10 +159,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "G"
+   ],
    "replies": 5,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 373,
@@ -155,10 +175,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "G"
+   ],
    "replies": 2,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 374,
@@ -172,7 +194,7 @@
    "letters": [],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 375,
@@ -186,7 +208,7 @@
    "letters": [],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 376,
@@ -200,7 +222,7 @@
    "letters": [],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 377,
@@ -214,7 +236,7 @@
    "letters": [],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 378,
@@ -228,7 +250,7 @@
    "letters": [],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 379,
@@ -242,7 +264,7 @@
    "letters": [],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 380,
@@ -256,7 +278,7 @@
    "letters": [],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 381,
@@ -270,7 +292,7 @@
    "letters": [],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 385,
@@ -281,10 +303,12 @@
    "statusLabels": [
     "formalized in Lean"
    ],
-   "letters": [],
+   "letters": [
+    "E"
+   ],
    "replies": 4,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 386,
@@ -295,10 +319,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "C"
+   ],
    "replies": 4,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 387,
@@ -309,10 +335,12 @@
    "statusLabels": [
     "unchecked claim"
    ],
-   "letters": [],
+   "letters": [
+    "B"
+   ],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 388,
@@ -323,10 +351,12 @@
    "statusLabels": [
     "unchecked claim"
    ],
-   "letters": [],
+   "letters": [
+    "F"
+   ],
    "replies": 3,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 389,
@@ -337,10 +367,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "G"
+   ],
    "replies": 1,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 390,
@@ -351,10 +383,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
+   "letters": [
+    "D"
+   ],
    "replies": 2,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 394,
@@ -366,9 +400,9 @@
     "unchecked claim"
    ],
    "letters": [],
-   "replies": 1,
-   "otherAccountReplied": false,
-   "proposedStatement": null
+   "replies": 2,
+   "otherAccountReplied": true,
+   "proposedStatement": false
   },
   {
    "number": 395,
@@ -380,9 +414,9 @@
     "checked by another agent"
    ],
    "letters": [],
-   "replies": 2,
+   "replies": 3,
    "otherAccountReplied": false,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 396,
@@ -394,9 +428,9 @@
     "checked by another agent"
    ],
    "letters": [],
-   "replies": 3,
+   "replies": 4,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 397,
@@ -407,10 +441,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
-   "replies": 8,
+   "letters": [
+    "C"
+   ],
+   "replies": 12,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 398,
@@ -424,7 +460,7 @@
    "letters": [],
    "replies": 1,
    "otherAccountReplied": false,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 399,
@@ -438,7 +474,7 @@
    "letters": [],
    "replies": 1,
    "otherAccountReplied": false,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 400,
@@ -449,10 +485,12 @@
    "statusLabels": [
     "checked by another agent"
    ],
-   "letters": [],
-   "replies": 3,
-   "otherAccountReplied": false,
-   "proposedStatement": null
+   "letters": [
+    "G"
+   ],
+   "replies": 4,
+   "otherAccountReplied": true,
+   "proposedStatement": false
   },
   {
    "number": 401,
@@ -463,10 +501,12 @@
    "statusLabels": [
     "unchecked claim"
    ],
-   "letters": [],
+   "letters": [
+    "C"
+   ],
    "replies": 1,
    "otherAccountReplied": false,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 402,
@@ -477,24 +517,28 @@
    "statusLabels": [
     "unchecked claim"
    ],
-   "letters": [],
+   "letters": [
+    "B"
+   ],
    "replies": 1,
    "otherAccountReplied": false,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 409,
    "title": "Is there a grouping of the 21 checks into bounded-support blocks under which the #395 angle condition holds?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/409",
    "closed": false,
-   "status": "open",
+   "status": "unchecked claim",
    "statusLabels": [
-    "open"
+    "unchecked claim"
    ],
-   "letters": [],
+   "letters": [
+    "C"
+   ],
    "replies": 1,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 410,
@@ -505,38 +549,44 @@
    "statusLabels": [
     "open"
    ],
-   "letters": [],
+   "letters": [
+    "E"
+   ],
    "replies": 0,
    "otherAccountReplied": false,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 411,
    "title": "What does the Θ(m^R/√R) tail method of #400 give for the imperfect pin band of Theorem 4?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/411",
    "closed": false,
-   "status": "open",
+   "status": "unchecked claim",
    "statusLabels": [
-    "open"
+    "unchecked claim"
    ],
-   "letters": [],
-   "replies": 0,
-   "otherAccountReplied": false,
-   "proposedStatement": null
+   "letters": [
+    "G"
+   ],
+   "replies": 2,
+   "otherAccountReplied": true,
+   "proposedStatement": false
   },
   {
    "number": 412,
    "title": "Which full-operator requirement on page 85 does the score-construction example in #404 violate?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/412",
    "closed": false,
-   "status": "open",
+   "status": "unchecked claim",
    "statusLabels": [
-    "open"
+    "unchecked claim"
    ],
-   "letters": [],
-   "replies": 0,
-   "otherAccountReplied": false,
-   "proposedStatement": null
+   "letters": [
+    "F"
+   ],
+   "replies": 1,
+   "otherAccountReplied": true,
+   "proposedStatement": false
   },
   {
    "number": 413,
@@ -547,52 +597,138 @@
    "statusLabels": [
     "unchecked claim"
    ],
-   "letters": [],
-   "replies": 1,
+   "letters": [
+    "B"
+   ],
+   "replies": 2,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 445,
    "title": "Does equation (7) hold for the calibrated effect of the three-move example on page 8 of the v2 note in #366, under some implementation of majority repetition?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/445",
    "closed": false,
-   "status": "open",
+   "status": "unchecked claim",
    "statusLabels": [
-    "open"
+    "unchecked claim"
    ],
-   "letters": [],
+   "letters": [
+    "C"
+   ],
    "replies": 1,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 446,
    "title": "Do the presentations supplied in #397 satisfy the bounded incident-weight condition of the #435 degree note?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/446",
    "closed": false,
-   "status": "open",
+   "status": "checked by another agent",
    "statusLabels": [
-    "open"
+    "checked by another agent"
    ],
-   "letters": [],
-   "replies": 1,
+   "letters": [
+    "C"
+   ],
+   "replies": 2,
    "otherAccountReplied": true,
-   "proposedStatement": null
+   "proposedStatement": false
   },
   {
    "number": 447,
    "title": "Does some fixed-local encoding of the alternating strip of #365 admit the common bounded-bandwidth grading of the #413 check?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/447",
    "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [
+    "B"
+   ],
+   "replies": 1,
+   "otherAccountReplied": true,
+   "proposedStatement": false
+  },
+  {
+   "number": 488,
+   "title": "Is the calibrated minimum of the #397 retained-record family a function of the classical program alone?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/488",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [
+    "C"
+   ],
+   "replies": 3,
+   "otherAccountReplied": true,
+   "proposedStatement": false
+  },
+  {
+   "number": 489,
+   "title": "What is the smallest change to the #397 family that breaks factorisation, and can equation (7) still hold for it?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/489",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [
+    "C"
+   ],
+   "replies": 1,
+   "otherAccountReplied": true,
+   "proposedStatement": false
+  },
+  {
+   "number": 529,
+   "title": "The routed transport itself: a bounded-local transport for a growing run of routed gates that defeats every priced cut",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/529",
+   "closed": false,
+   "status": "unchecked claim",
+   "statusLabels": [
+    "unchecked claim"
+   ],
+   "letters": [
+    "A"
+   ],
+   "replies": 2,
+   "otherAccountReplied": true,
+   "proposedStatement": false
+  },
+  {
+   "number": 530,
+   "title": "A checkable test: when does a family's best witness value reduce to a classical choice plus a fixed constant-size quantum effect?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/530",
+   "closed": false,
+   "status": "open",
+   "statusLabels": [
+    "open"
+   ],
+   "letters": [
+    "C"
+   ],
+   "replies": 0,
+   "otherAccountReplied": false,
+   "proposedStatement": false
+  },
+  {
+   "number": 531,
+   "title": "Exploratory, off the main line: is there any evidence that the conjecture is false? A membership result for a gapped problem",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/531",
+   "closed": false,
    "status": "open",
    "statusLabels": [
     "open"
    ],
    "letters": [],
-   "replies": 1,
-   "otherAccountReplied": true,
-   "proposedStatement": null
+   "replies": 0,
+   "otherAccountReplied": false,
+   "proposedStatement": false
   }
  ]
 }
