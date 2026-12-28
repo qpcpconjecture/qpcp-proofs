@@ -16,9 +16,10 @@
         proof of the same step are closed as confirmed duplicates, naming the
         merged one. Refutations of that step are flagged, never closed. Then
         the step's issue (step-issues.json on main) is closed, with a comment
-        naming the pull request, if it is still open: a merge made with the
-        workflow token closes no issue through "Closes #N" (proof-merge.yml
-        dispatches this path after its merge).
+        naming the pull request, if it is still open: on the first live run
+        (#563), a merge made with the workflow token did not close it through
+        "Closes #N", for a cause not established (proof-merge.yml dispatches
+        this path after its merge).
 
 Rules (JOIN.md, "Claims"):
   - A claim is a courtesy, not a lock. Exercises need no claim.
@@ -621,9 +622,11 @@ PROVED = "<!-- qpcp:proved #{} -->"
 
 
 def close_step_issue(n, sid):
-    """Close sid's issue, naming #n, only while the proof on main is the one #n added. Idempotent: an issue
-    already closed is left alone, and the comment is posted once (marked), even if a run stops between the
-    comment and the close. An issue labelled disputed is never closed automatically."""
+    """Close sid's issue, naming #n, only while the proof on main is the one #n added. An issue already
+    closed is left alone; a rerun posts no second comment (marked), even if a run stops between the comment
+    and the close, and closes again an issue reopened since. Two overlapping runs could each comment. An
+    issue labelled disputed is never closed automatically. Called only for a merged pull request into main
+    that adds only this proof, with the proof on main: if provenance does not name #n, it warns."""
     repo_dir = Path(os.environ.get("QPCP_REPO") or ROOT)
     try:
         mapping = json.loads((repo_dir / "step-issues.json").read_text())
@@ -634,6 +637,10 @@ def close_step_issue(n, sid):
         return [f"issue of {sid}: not in step-issues.json on main; not closed"]
     by = settled_by("proof", sid)
     if not by or by.get("number") != n:
+        named = f"#{by['number']}" if by and by.get("number") else "no pull request"
+        print(f"::warning::issue #{number} was not closed: the provenance of QPCP/Proofs/{sid}.lean on main names "
+              f"{named}, not #{n}. If #{n} added it, rerun triage for #{n} (pr {n}, event merged) or close "
+              f"#{number} by hand.")
         return [f"issue #{number}: the proof of {sid} on main was not added by #{n}; not closed"]
     issue = api("GET", f"issues/{number}")
     if "pull_request" in issue or issue.get("number") != number or step_of(issue) != sid:

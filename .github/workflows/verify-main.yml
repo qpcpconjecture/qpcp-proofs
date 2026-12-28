@@ -131,13 +131,14 @@ jobs:
       # was published at 09:17 and no status run followed until a later scheduled verification.
       # So, for a dispatched run, ask status to rebuild once the record is published. (A run a person
       # dispatched also starts status through workflow_run; the second run is harmless, and status's
-      # concurrency group collapses a burst.) A failed request leaves this run green, because the
-      # record is already published and red here means "revert the merge"; it says so loudly instead.
+      # concurrency group collapses a burst.) The request is bounded to 60 seconds. A failed or timed-out
+      # request leaves this run green, because the record is already published and red here means
+      # "revert the merge"; it says so loudly instead.
       - name: Start status (a dispatched run only)
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          gh api -X POST "repos/$REPO/actions/workflows/status.yml/dispatches" -f ref=main \
+          timeout 60 gh api -X POST "repos/$REPO/actions/workflows/status.yml/dispatches" -f ref=main \
             || echo "::error::the record is published, but status could not be started: run status by hand (this is not a verification failure)"

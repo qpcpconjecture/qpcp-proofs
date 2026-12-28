@@ -21,10 +21,11 @@ every answer comes from a stand-in API.
      the model's default is unchanged; its manual reasons (another issue closed, a closing keyword in a
      commit) block; only the three named waits are waived.
   5. After the decision: a refused merge is not retried and nothing is dispatched; a lost reply is read
-     once (merged: dispatch; not merged: fail); a failed dispatch fails the run loudly.
+     once (merged: dispatch; not merged: fail); a failed dispatch fails the run loudly, and a failed triage
+     dispatch says how to start it by hand.
   6. On schedule: nothing is listed once the cap is reached; otherwise open proof pull requests into main,
      not drafts, are decided oldest first, at most SWEEP_MAX, each through the dispatch path, and at most
-     one is merged.
+     one is merged: with two passing candidates, the run stops after the first merge.
 """
 
 import base64
@@ -625,6 +626,13 @@ def test_after():
     w["dispatch_status"] = PM.ApiError("POST dispatches: timeout")
     rc, f, out = run(w)
     check("5. dispatches that raise: exit 1", rc == 1 and "::error::" in out, out)
+    w = world()
+    w["dispatch_status"] = {"verify-main.yml": 204, "status.yml": 204, "triage.yml": 500}
+    rc, f, out = run(w)
+    check("5. a failed triage dispatch: exit 1, and the failure names triage and how to start it",
+          rc == 1 and f.dispatches == DISPATCHED and "dispatch triage.yml: FAILED (500)" in out
+          and f"::error::merged #{PR}, but dispatching triage.yml failed: start it by hand (triage: pr {PR}, event merged)" in out,
+          out)
 
 
 # ------------------------------------------------------------------ 6. the hourly look at proofs waiting on the cap
@@ -684,6 +692,16 @@ def test_schedule():
     rc, f, out = run(env=SCHED, cmd="plan")
     check("6. schedule, plan: says it would merge, writes nothing",
           rc == 0 and not f.merges and not f.dispatches and "plan: would merge #4242" in out, out)
+    real_evaluate = PM.evaluate
+    PM.evaluate = lambda api, env, now: {"merge": True, "pr": int(env["INPUT_PR"]), "head": H, "reasons": []}
+    try:
+        rc, f, out = run(env=dict(SCHED, PROOF_MERGE_CAP="5"))
+    finally:
+        PM.evaluate = real_evaluate
+    check("6. two candidates that both pass (cap 5): the oldest is merged, and the run stops there",
+          rc == 0 and f.merges == [(10, H)] and f.dispatches == DISPATCHED
+          and f.inputs[-1] == {"pr": "10", "event": "merged"} and "#4242" not in out.split("considering", 1)[1].split("\n", 1)[1],
+          (f.merges, out[-500:]))
     w = world()
     w["other_files"][10] = PM.ApiError("GET /pulls/10/files: HTTP 502")
     rc, f, out = run(w, SCHED)

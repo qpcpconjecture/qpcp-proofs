@@ -196,8 +196,9 @@ having it at once. It is separate from, and simpler than, the writer in
 `PROOF_MERGE` is exactly `on`, and the first live merge is attended by the
 maintainer with the cap at 1.
 
-**When it runs.** After every completed `check` run; hourly, as a backstop
-for proofs refused only because the daily cap was reached (below); and when
+**When it runs.** After every completed `check` run; hourly, as a backstop,
+for instance for proofs the cap held back, deciding the oldest open proof
+pull requests whatever held them (below); and when
 you start it by hand for one pull request (Actions, `proof-merge`, Run
 workflow). It runs main's code only and reads pull requests through the API;
 it never checks out, builds or runs anything from a pull request. Its token
@@ -996,12 +997,16 @@ requests for settled steps (`triage.yml`), through `gh api` only.
     step's issue is labelled `disputed` (the report workflow's label while a
     report is open). Add either label to a pull request to keep it open.
 - **The step's issue on merge.** When a proof merges, `triage` also closes
-  the step's issue (from `step-issues.json` on main) with one comment, "Proved
+  the step's issue (from `step-issues.json` on main) with a comment, "Proved
   in #n", if the issue is still open. It does so only while the proof on main
   is the one that pull request added, and never for an issue labelled
-  `disputed`. A rerun changes nothing. After a person's merge, "Closes #N" has
-  usually closed it already. After the interim merger's, `triage` runs only
-  because the merger dispatches it.
+  `disputed`. A rerun posts no second comment; it closes again an issue
+  reopened since. Two runs that overlap could each comment. If the proof's
+  provenance does not name the pull request yet, the issue stays open and the
+  run's log has a warning: rerun `triage` for that pull request (event
+  `merged`), or close the issue by hand. After a person's merge, "Closes #N"
+  has usually closed it already. After the interim merger's, `triage` runs
+  only because the merger dispatches it.
 - Only pull requests into `main` are acted on, and a merge closes duplicates
   only if its base is `main` and the proof is on main now. "Settled by #n"
   uses `build_status.py`'s provenance: the latest commit on main that added

@@ -508,6 +508,8 @@ def main():
         jobs = dict(re.findall(r"(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)", vm.split("\njobs:\n", 1)[1]))
         check("7. verify-main: the workflow default is read-only", re.search(r"(?m)^permissions:\n  contents: read$", vm))
         check("7. verify-main: the verify job asks for no write permission", "write" not in jobs.get("verify", "write"))
+        check("7. verify-main: the workflow-level permissions are exactly contents: read, and the verify job sets none",
+              re.search(r"(?m)^permissions:\n  contents: read\n\n", vm) is not None and "permissions" not in jobs.get("verify", "permissions"))
         pub = jobs.get("publish", "")
         check("7. verify-main: only the publish job can write, and it needs verify",
               "contents: write" in pub and re.search(r"(?m)^    needs: verify$", pub) is not None
@@ -524,7 +526,7 @@ def main():
         check("7. verify-main: publish's last step starts status, only for a dispatched run, and only that; "
               "a failed request is reported loudly but does not turn verify-main red",
               "if: github.event_name == 'workflow_dispatch'\n" in last
-              and 'gh api -X POST "repos/$REPO/actions/workflows/status.yml/dispatches" -f ref=main \\\n'
+              and '          timeout 60 gh api -X POST "repos/$REPO/actions/workflows/status.yml/dispatches" -f ref=main \\\n'
                   '            || echo "::error::the record is published, but status could not be started' in last
               and pub.count("dispatches") == 1 and "continue-on-error" not in pub, last)
         st = (ROOT / ".github" / "workflows" / "status.yml").read_text()

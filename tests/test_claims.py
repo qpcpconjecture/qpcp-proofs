@@ -68,8 +68,10 @@
      main is the one that pull request added; a rerun, or a run after a
      comment that was not followed by its close, posts no second comment; an
      issue already closed, disputed, unmapped, or titled for another step is
-     left alone; a proof no longer on main closes nothing. triage.yml checks
-     out step-issues.json.
+     left alone; a proof no longer on main closes nothing; a rerun closes
+     again an issue reopened since. When provenance does not name the pull
+     request, the issue stays open with a ::warning:: saying how to close it,
+     and the exit code is unchanged. triage.yml checks out step-issues.json.
 """
 
 import json
@@ -532,7 +534,7 @@ def main():
             fault = str(f)
         check("17. a history that replays to closed while the issue is open is a fault naming the issue",
               fault.startswith("#7:") and "replays to closed" in fault, fault)
-        # 18. The step's issue is closed when its proof merges (a token merge closes none by keyword).
+        # 18. The step's issue is closed when its proof merges (a token merge did not close it by keyword on #563).
         r18 = base / "issue-repo"
         r18.mkdir()
         def git18(*a):
@@ -577,13 +579,32 @@ def main():
         check("18. a rerun leaves the closed issue alone: no second comment, no second close",
               "already closed" in again and len(bot_says(st, 500)) == 1
               and sum(1 for m, u, b in st["log"] if m == "PATCH" and u.endswith("/issues/500")) == 1, (again, bot_says(st, 500)))
+        st["issues"]["500"].update(state="open", closed_at=None)
+        e.state.write_text(json.dumps(st))
+        reopened, _ = e.call("pr-merged", 400)
+        st = e.get()
+        check("18. a rerun closes again an issue reopened since, with no second comment",
+              st["issues"]["500"]["state"] == "closed" and "closed issue #500" in reopened
+              and len(bot_says(st, 500)) == 1, (reopened, bot_says(st, 500)))
         # The proof on main was added by #400; #407 (another proof of the same step) did not add it.
         e2 = Env(base / "i2", dict(state18, issues={"500": issue(500, "S900040: x")}))
         e2.env["QPCP_REPO"] = str(r18)
         out407, _ = e2.call("pr-merged", 407)
         st2 = e2.get()
-        check("18. not closed when the proof on main was added by another pull request",
-              st2["issues"]["500"]["state"] == "open" and "not added by #407" in out407, out407)
+        check("18. not closed when the proof on main was added by another pull request, with a warning saying how to close it",
+              st2["issues"]["500"]["state"] == "open" and "not added by #407" in out407
+              and "::warning::issue #500 was not closed: the provenance of QPCP/Proofs/S900040.lean on main names #400, not #407."
+                  " If #407 added it, rerun triage for #407 (pr 407, event merged) or close #500 by hand." in out407
+              and bot_says(st2, 500) == [], out407)
+        e3 = Env(base / "i3", dict(state18, issues={"500": issue(500, "S900040: x")}, commit_pulls={}))
+        e3.env["QPCP_REPO"] = str(r18)
+        p3 = e3.run("pr-merged", 400)
+        out3, err3 = p3.communicate(timeout=60)
+        st3 = e3.get()
+        check("18. provenance names no pull request yet: not closed, a warning, and the run still succeeds",
+              st3["issues"]["500"]["state"] == "open" and bot_says(st3, 500) == []
+              and "::warning::issue #500 was not closed: the provenance of QPCP/Proofs/S900040.lean on main names no pull request, not #400." in out3
+              and "FAULT" not in out3 and p3.returncode == 0, (p3.returncode, out3, err3))
         # In state18 the proofs of S900041-S900046 were added (per commit_pulls) by #400 only, so give each its own adder.
         for n, sid, why in ((401, "S900041", "already closed"), (402, "S900042", "disputed"),
                             (403, "S900043", "not the issue of S900043"), (404, "S900044", "not in step-issues.json")):

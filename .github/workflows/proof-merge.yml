@@ -8,12 +8,13 @@ name: proof-merge
 # from fresh API reads whether that pull request adds exactly one proof QPCP/Proofs/S<N>.lean of an
 # open step, with every rule of the script's docstring holding, and if so merges it once with a merge
 # commit pinned to the tested head, then dispatches verify-main, status and triage (a merge made with
-# this token starts no push or pull_request_target workflow, and closes no issue through "Closes #N":
-# triage closes the step's issue and duplicate proofs). It runs main's code only: the checkout is main,
+# this token starts no push or pull_request_target workflow; on the first live run, #563, it did not
+# close the step's issue through "Closes #N", for a cause not established: triage closes the step's
+# issue and duplicate proofs). It runs main's code only: the checkout is main,
 # never a pull request, and nothing from a pull request is checked out, built, imported or run.
 #
-# Hourly (schedule), it looks again at proofs refused only because the daily cap was reached: if the cap
-# allows, the oldest open proof pull requests are decided under exactly the same rules, one merge at most.
+# Hourly (schedule), a backstop, for instance for proofs the cap held back: if the cap allows, the oldest
+# open proof pull requests, whatever held them, are decided under exactly the same rules, one merge at most.
 # Scheduled runs have been unreliable on this repository: this is a backstop, and a manual dispatch with
 # the pull request's number is the way to act at once.
 #

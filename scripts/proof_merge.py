@@ -16,8 +16,8 @@ Inputs (environment): GITHUB_REPOSITORY, GH_TOKEN, PROOF_MERGE, PROOF_MERGE_CAP,
 (workflow_run, workflow_dispatch or schedule), RUN_ID and RUN_HEAD_SHA (workflow_run: the completed `check`
 run), INPUT_PR (workflow_dispatch: a pull request number).
 
-On `schedule` (the hourly backstop for proofs that were refused only because the daily cap was reached):
-if the cap is reached, nothing more is read. Otherwise the open pull requests into main that are not
+On `schedule` (the hourly backstop, for instance for proofs the cap held back; it decides the oldest open
+proof pull requests whatever held them): if the cap is reached, nothing more is read. Otherwise the open pull requests into main that are not
 drafts and list exactly one added file QPCP/Proofs/S<N>.lean are taken oldest first (lowest number), at
 most SWEEP_MAX of them, and each is decided exactly as a manual dispatch for that number would be (the
 same evaluate, every rule below). The first that passes is merged, and the run stops: at most one merge
@@ -44,9 +44,9 @@ It merges a pull request only if ALL of these hold, each read fresh from the API
      recognisable login stops it (fail closed).
 Then: PUT pulls/<n>/merge with merge_method "merge" and sha = the head, once. Anything unexpected,
 missing or ambiguous: nothing is done, and the reason is printed. It never retries a merge, and never
-closes, labels or comments, or touches any other pull request. Closing the step's issue (which a merge
-with this token does not do through "Closes #N") and duplicate proofs is triage.yml's work, which already
-may write issues; this script only dispatches it.
+closes, labels or comments, or touches any other pull request. Closing the step's issue (which, on the
+first live run, #563, a merge with this token did not do through "Closes #N", for a cause not established)
+and duplicate proofs is triage.yml's work, which already may write issues; this script only dispatches it.
 """
 
 import base64
