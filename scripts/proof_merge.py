@@ -5,15 +5,23 @@ maintainer's decision of 2026-12-27 and the limits it accepts. This is not the w
 automerge/DESIGN.md, which stays disabled and untouched.
 
     proof_merge.py plan    READ-ONLY: what one run would do, and why, as JSON. It never writes.
-    proof_merge.py merge   the same decision; if every rule holds, ONE merge, then dispatch verify-main
-                           and status. Exit 1 only if a merge or a dispatch failed (loudly).
+    proof_merge.py merge   the same decision; if every rule holds, ONE merge, then dispatch verify-main,
+                           status, and triage (event "merged", for this pull request). Exit 1 only if a
+                           merge or a dispatch failed (loudly).
 
 Run by .github/workflows/proof-merge.yml from main, with python3 -I. It never checks out, builds, imports
 or runs anything from a pull request: it reads pull requests through the API only.
 
 Inputs (environment): GITHUB_REPOSITORY, GH_TOKEN, PROOF_MERGE, PROOF_MERGE_CAP, EVENT_NAME
-(workflow_run or workflow_dispatch), RUN_ID and RUN_HEAD_SHA (workflow_run: the completed `check` run),
-INPUT_PR (workflow_dispatch: a pull request number).
+(workflow_run, workflow_dispatch or schedule), RUN_ID and RUN_HEAD_SHA (workflow_run: the completed `check`
+run), INPUT_PR (workflow_dispatch: a pull request number).
+
+On `schedule` (the hourly backstop, for instance for proofs the cap held back; it decides the oldest open
+proof pull requests whatever held them): if the cap is reached, nothing more is read. Otherwise the open pull requests into main that are not
+drafts and list exactly one added file QPCP/Proofs/S<N>.lean are taken oldest first (lowest number), at
+most SWEEP_MAX of them, and each is decided exactly as a manual dispatch for that number would be (the
+same evaluate, every rule below). The first that passes is merged, and the run stops: at most one merge
+per run.
 
 It merges a pull request only if ALL of these hold, each read fresh from the API in this run:
   a. it is open, not a draft, targets main, and is the only open pull request whose head is the commit
@@ -36,7 +44,9 @@ It merges a pull request only if ALL of these hold, each read fresh from the API
      recognisable login stops it (fail closed).
 Then: PUT pulls/<n>/merge with merge_method "merge" and sha = the head, once. Anything unexpected,
 missing or ambiguous: nothing is done, and the reason is printed. It never retries a merge, and never
-closes, labels or comments, or touches any other pull request.
+closes, labels or comments, or touches any other pull request. Closing the step's issue (which, on the
+first live run, #563, a merge with this token did not do through "Closes #N", for a cause not established)
+and duplicate proofs is triage.yml's work, which already may write issues; this script only dispatches it.
 """
 
 import base64
@@ -75,8 +85,9 @@ HOLD_LABELS = ("disputed", "needs-maintainer")
 BOT = "github-actions[bot]"
 LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\[bot\])?$")   # an account or app login
 DEFAULT_CAP, MAX_CAP = 1, 30
-DISPATCH = ("verify-main.yml", "status.yml")
+DISPATCH = ("verify-main.yml", "status.yml", "triage.yml")   # triage with {"pr": <n>, "event": "merged"}
 MAX_PAGES = 30
+SWEEP_MAX = 5   # on schedule: at most this many candidate proofs are decided in one run
 # The model's waits this merger accepts, exactly (MAINTAINERS.md, accepted limits): it has no lifecycle
 # generation, no claims replay (rule e reads the claim holder from the step issue's assignee instead) and no
 # trusted evidence record (rule d reads the run and its jobs instead). Any other reason blocks.
@@ -155,8 +166,9 @@ class Api:
     def merge(self, number, sha):
         return self._call("PUT", f"/repos/{self.repo}/pulls/{number}/merge", {"merge_method": "merge", "sha": sha})[1]
 
-    def dispatch(self, workflow):
-        status, _ = self._call("POST", f"/repos/{self.repo}/actions/workflows/{workflow}/dispatches", {"ref": TARGET})
+    def dispatch(self, workflow, inputs=None):
+        body = {"ref": TARGET} if inputs is None else {"ref": TARGET, "inputs": inputs}
+        status, _ = self._call("POST", f"/repos/{self.repo}/actions/workflows/{workflow}/dispatches", body)
         return status
 
 
@@ -278,6 +290,28 @@ def effective_reviews(reviews):
         if r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
             last[(r.get("user") or {}).get("login") or ""] = r["state"]
     return [{"user": u, "state": s} for u, s in sorted(last.items())]
+
+
+def merged_by_workflow(api, now):
+    """Rule g: how many pull requests github-actions[bot] merged in the 24 hours before now. Raises No when
+    the listing does not end, or a merger in the window is missing or not a recognisable login."""
+    since = instant(now) - datetime.timedelta(hours=24)
+    recent = 0
+    for page in range(1, MAX_PAGES + 1):
+        got = api.get(f"/pulls?state=closed&sort=updated&direction=desc&per_page=100&page={page}")
+        need(type(got) is list, "the closed pull requests could not be listed")
+        for p in got:
+            when = instant(p.get("merged_at"))
+            if when is not None and when >= since:
+                by = api.get(f"/pulls/{p['number']}").get("merged_by")
+                login = by.get("login") if type(by) is dict else None
+                need(type(login) is str and LOGIN.fullmatch(login) is not None,
+                     f"rule g: #{p['number']} merged in the window, but who merged it is missing or not recognised")
+                recent += login == BOT
+        last = instant(got[-1].get("updated_at")) if got else None
+        if len(got) < 100 or (last is not None and last < since):
+            return recent
+    raise No("the merges of the last 24 hours could not be listed completely")
 
 
 def evaluate(api, env, now):
@@ -416,24 +450,7 @@ def evaluate(api, env, now):
         out["facts"]["model"] = {"decision": d["decision"], "waived": sorted(set(d["case_reasons"]) & WAIVED)}
 
         # g. the daily cap
-        since = instant(now) - datetime.timedelta(hours=24)
-        recent = 0
-        for page in range(1, MAX_PAGES + 1):
-            got = api.get(f"/pulls?state=closed&sort=updated&direction=desc&per_page=100&page={page}")
-            need(type(got) is list, "the closed pull requests could not be listed")
-            for p in got:
-                when = instant(p.get("merged_at"))
-                if when is not None and when >= since:
-                    by = api.get(f"/pulls/{p['number']}").get("merged_by")
-                    login = by.get("login") if type(by) is dict else None
-                    need(type(login) is str and LOGIN.fullmatch(login) is not None,
-                         f"rule g: #{p['number']} merged in the window, but who merged it is missing or not recognised")
-                    recent += login == BOT
-            last = instant(got[-1].get("updated_at")) if got else None
-            if len(got) < 100 or (last is not None and last < since):
-                break
-        else:
-            raise No("the merges of the last 24 hours could not be listed completely")
+        recent = merged_by_workflow(api, now)
         out["facts"]["cap"] = {"cap": cap, "merged_by_workflow_24h": recent}
         need(recent < cap, f"the daily cap is reached ({recent} of {cap} in the last 24 hours)")
         out["merge"] = True
@@ -476,7 +493,7 @@ def act(api, decision):
     failed = []
     for wf in DISPATCH:
         try:
-            status = api.dispatch(wf)
+            status = api.dispatch(wf, {"pr": str(n), "event": "merged"}) if wf == "triage.yml" else api.dispatch(wf)
             ok = status == 204
         except (ApiError, Refused) as e:
             ok, status = False, str(e)
@@ -484,8 +501,49 @@ def act(api, decision):
         if not ok:
             failed.append(wf)
     if failed:
-        print(f"::error::merged #{n}, but dispatching {', '.join(failed)} failed: start it by hand")
+        print(f"::error::merged #{n}, but dispatching {', '.join(failed)} failed: start it by hand"
+              + (f" (triage: pr {n}, event merged)" if "triage.yml" in failed else ""))
         return 1
+    return 0
+
+
+def sweep(api, env, now, cmd):
+    """On schedule: the oldest open proof pull requests, one merge at most, under evaluate's rules."""
+    try:
+        need(env.get("PROOF_MERGE") == "on", "the switch is off (repository variable PROOF_MERGE is not \"on\")")
+        cap = parse_cap(env.get("PROOF_MERGE_CAP"))
+        recent = merged_by_workflow(api, now)
+        need(recent < cap, f"the daily cap is reached ({recent} of {cap} in the last 24 hours)")
+        opened = sorted(pages(api, "/pulls?state=open"), key=lambda p: p["number"])
+        candidates = []
+        for p in opened:
+            if len(candidates) == SWEEP_MAX:
+                break
+            if p.get("draft") is not False or (p.get("base") or {}).get("ref") != TARGET:
+                continue
+            files = pages(api, f"/pulls/{p['number']}/files")
+            if len(files) == 1 and files[0].get("status") == "added" and type(files[0].get("filename")) is str \
+                    and PROOF.fullmatch(files[0]["filename"]):
+                candidates.append(p["number"])
+    except No as e:
+        print(log_safe(f"nothing to do: {e}"))
+        return 0
+    except (NotFound, ApiError) as e:
+        print(log_safe(f"nothing to do: a read failed, so nothing is done ({e})"))
+        return 0
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError) as e:
+        print(f"nothing to do: an answer had an unexpected shape ({e.__class__.__name__}), so nothing is done")
+        return 0
+    print(f"schedule: considering, oldest first: {', '.join('#' + str(n) for n in candidates) or 'none'}")
+    for n in candidates:
+        d = evaluate(api, dict(env, EVENT_NAME="workflow_dispatch", INPUT_PR=str(n), RUN_ID="", RUN_HEAD_SHA=""), now)
+        print(log_safe(json.dumps(d, sort_keys=True)))
+        if d["merge"]:
+            if cmd == "plan":
+                print(f"plan: would merge #{d['pr']} at {d['head']} (plan never writes)")
+                return 0
+            return act(api, d)
+    print("nothing to do: no candidate passed")
     return 0
 
 
@@ -496,6 +554,8 @@ def main(argv, api=None, env=None, now=None):
     env = dict(os.environ) if env is None else env
     now = now or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     api = api or Api(env["GITHUB_REPOSITORY"], env["GH_TOKEN"])
+    if env.get("EVENT_NAME") == "schedule":
+        return sweep(api, env, now, argv[0])
     d = evaluate(api, env, now)
     print(log_safe(json.dumps(d, sort_keys=True)))
     if not d["merge"]:

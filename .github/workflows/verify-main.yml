@@ -89,6 +89,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      # Only to start status after a dispatched run (the last step).
+      actions: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -123,3 +125,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: python3 -I scripts/site_data.py publish-record "$RUNNER_TEMP/record.json" "github:$REPO" .
+
+      # status rebuilds on workflow_run of this workflow, but a run started by the workflow token
+      # (proof-merge's dispatch after a merge) started none on 27 December 2026: the record of 311cd6a
+      # was published at 09:17 and no status run followed until a later scheduled verification.
+      # So, for a dispatched run, ask status to rebuild once the record is published. (A run a person
+      # dispatched also starts status through workflow_run; the second run is harmless, and status's
+      # concurrency group collapses a burst.) The request is bounded to 60 seconds. A failed or timed-out
+      # request leaves this run green, because the record is already published and red here means
+      # "revert the merge"; it says so loudly instead.
+      - name: Start status (a dispatched run only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          timeout 60 gh api -X POST "repos/$REPO/actions/workflows/status.yml/dispatches" -f ref=main \
+            || echo "::error::the record is published, but status could not be started: run status by hand (this is not a verification failure)"

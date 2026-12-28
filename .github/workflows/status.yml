@@ -12,8 +12,10 @@ name: status
 # never shows unverified verdicts. The site-data branch keeps its history: each
 # run adds a commit, without force, after the current tip.
 
-# Event-driven (pushes, issues, pull requests, releases, and a dispatch from
-# automerge after it merges). The hourly timer is only a backstop: scheduled
+# Event-driven (pushes, issues, pull requests, releases, a completed verify-main,
+# and dispatches: from the interim proof merger after it merges, and from
+# verify-main's publish job after a dispatched run, which starts no
+# workflow_run here). The hourly timer is only a backstop: scheduled
 # runs have been unreliable on this repository.
 on:
   schedule:

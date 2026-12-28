@@ -196,13 +196,16 @@ having it at once. It is separate from, and simpler than, the writer in
 `PROOF_MERGE` is exactly `on`, and the first live merge is attended by the
 maintainer with the cap at 1.
 
-**When it runs.** After every completed `check` run, and when you start it by
-hand for one pull request (Actions, `proof-merge`, Run workflow). It runs
-main's code only and reads pull requests through the API; it never checks out,
-builds or runs anything from a pull request. Its token has three write
-permissions (contents and pull requests, to merge; actions, to start
-`verify-main` and `status`) and one read permission (issues, to read the
-step's issue and the issues a merge would close), and nothing else.
+**When it runs.** After every completed `check` run; hourly, as a backstop,
+for instance for proofs the cap held back, deciding the oldest open proof
+pull requests whatever held them (below); and when
+you start it by hand for one pull request (Actions, `proof-merge`, Run
+workflow). It runs main's code only and reads pull requests through the API;
+it never checks out, builds or runs anything from a pull request. Its token
+has three write permissions (contents and pull requests, to merge; actions,
+to start `verify-main`, `status` and `triage`) and one read permission
+(issues, to read the step's issue and the issues a merge would close), and
+nothing else.
 
 **What it merges.** One pull request per run, and only if all of these hold,
 each read fresh in that run:
@@ -237,13 +240,32 @@ each read fresh in that run:
   that window has no recognisable record of who merged it, it refuses.
 
 If every rule holds, it merges once with a merge commit pinned to the tested
-head, so a head that moved is refused by GitHub. Then it starts `verify-main`
-and `status` by dispatch, because a merge made with the workflow token starts
-no push workflow; if either dispatch fails, the run fails. Anything
-unexpected, missing or ambiguous: it does nothing and says why in the run's
-log. It never retries a merge, and never closes, labels or comments on
-anything. To see what it would do without merging, run
-`python3 scripts/proof_merge.py plan` with the same environment.
+head, so a head that moved is refused by GitHub. Then it starts
+`verify-main`, `status` and `triage` (for that pull request, event `merged`)
+by dispatch, because a merge made with the workflow token starts no push or
+`pull_request_target` workflow; if any dispatch fails, the run fails, and its
+log says which to start by hand. Anything unexpected, missing or ambiguous:
+it does nothing and says why in the run's log. It never retries a merge, and
+itself never closes, labels or comments on anything: `triage`, which already
+may write issues and pull requests, closes duplicate proofs of the step and
+the step's issue ("Claims and duplicate pull requests" below). To see what it
+would do without merging, run `python3 scripts/proof_merge.py plan` with the
+same environment.
+
+**Proofs waiting on the cap.** A proof refused only because the cap was
+reached is looked at again by the hourly run. That run reads nothing more if
+the cap is still reached. Otherwise it takes the open pull requests into
+`main` that are not drafts and list exactly one added
+`QPCP/Proofs/S<number>.lean`, oldest first (lowest number), at most five,
+and decides each exactly as a run started by hand for that number would,
+under every rule above. It merges the first that passes, at most one per run.
+It is not limited to proofs the cap held back: it may merge any open proof
+that passes every rule, including one whose `check` succeeded while the switch
+was off, however old that `check` is. If the five oldest candidates keep
+failing a rule, the hourly run never reaches newer ones; start those by hand.
+Scheduled runs have been unreliable on this repository, so this is a
+backstop: to act at once, start the workflow by hand with the pull request's
+number.
 
 **The two repository variables** (Settings, Secrets and variables, Actions,
 Variables):
@@ -262,7 +284,8 @@ revert it by hand as for any bad merge ("verify-main" below).
 **Accepted limits.** These are limits, not solved problems:
 
 - **No merge queue.** A proof checked against an older main can merge onto a
-  newer one. `verify-main` runs after each merge and is the backstop.
+  newer one, and the hourly run may merge one whose `check` is days old.
+  `verify-main` runs after each merge and is the backstop.
 - **No ledger and no canary contract.** The daily cap and the variable are the
   only budget and the only stop.
 - **The workflow token merges**, not a dedicated App.
@@ -274,12 +297,41 @@ revert it by hand as for any bad merge ("verify-main" below).
   refutation of a step opened after its proof merged.
 - **No claims replay.** The claim holder is read from the step issue's
   assignee, which the claims bot keeps in step but may lag.
-- **Follow-ups are partial.** A merge by the workflow token starts no
-  `pull_request_target` workflow, so `triage` does not close duplicate proofs
-  of the step; close them by hand.
+- **Follow-ups rest on dispatches.** A merge by the workflow token starts no
+  push or `pull_request_target` workflow and, on its first live run, closed no
+  issue through "Closes #N". `verify-main`, `status` and `triage` run only
+  because the merger dispatches them. If a dispatch fails, the run fails, and
+  you start that workflow by hand (`triage`: the pull request's number, event
+  `merged`).
+- **The step's issue closes at merge, not at verification**, as it does when
+  a person merges with "Closes #N". The site's verdict still comes only from
+  the verification record.
 - **Busy periods.** Runs queue one at a time, and GitHub keeps only one
-  waiting run, so in a burst of checks some pull requests are skipped; they
-  are considered again after their next check, or by hand.
+  waiting run, so in a burst of checks some pull requests are skipped. They
+  are considered again after their next check, by the hourly run if they are
+  among the five oldest proofs, or by hand. The hourly run shares the
+  queue, so it can also displace a waiting run started by a `check`.
+- **The hourly run is a backstop.** Scheduled runs may be late or dropped,
+  and GitHub turns them off in a public repository after 60 days without
+  activity. A proof waiting on the cap may wait longer than the cap requires.
+
+**The first live run (2026-12-27).** #563 (Prove S141) was merged by the
+workflow token with a two-parent merge commit, under the `main` ruleset. The
+reads with `issues: read`, including the closing-issues read, worked. The
+dispatched `verify-main` and `status` started and succeeded. The next proof,
+#564, was refused by the cap (1 of 1) from a `workflow_run` trigger, and was
+merged by hand. Three things followed:
+
+- The step's issue, #457, stayed open, although the body was "Closes #457",
+  until the maintainer closed it. #458 closed by itself when a person merged
+  #564. The `triage` dispatch above is the fix.
+- The `status` started with `verify-main` ran before the record existed, so
+  the step showed "pending verification". The dispatched `verify-main`
+  started no `workflow_run` of `status` when it ended. `verify-main`'s
+  `publish` job now starts `status` after such a run ("Verification records"
+  below).
+- #564 would have waited for another `check` run or a manual start. The
+  hourly run above is the fix.
 
 ### The required check
 
@@ -608,7 +660,13 @@ record:
   evidence is a no-op, and one with a different verdict or digest is a fault.
   `latest.json` only moves to a descendant of the commit it names. The
   `site-data` branch keeps its history: no workflow force-pushes it;
-- `status` rebuilds when `verify-main` completes. A proof or refutation on
+- `status` rebuilds when `verify-main` completes. A run of `verify-main`
+  that the workflow token dispatched (the interim proof merger's, after a
+  merge) started no `workflow_run` of `status` on 27 December 2026, so for
+  every dispatched run the `publish` job starts `status` by dispatch once the
+  record is published. If that request fails, `verify-main` stays green and
+  its log says so in an error annotation; start `status` by hand. That is not
+  a verification failure. A proof or refutation on
   main that the latest record does not cover, with the same blob, shows as
   "pending verification" and is not counted. Until the first record exists,
   `status` publishes nothing. Without the feed, the site shows verification
@@ -938,6 +996,17 @@ requests for settled steps (`triage.yml`), through `gh api` only.
     pull request labelled `disputed` or `needs-maintainer`, or one whose
     step's issue is labelled `disputed` (the report workflow's label while a
     report is open). Add either label to a pull request to keep it open.
+- **The step's issue on merge.** When a proof merges, `triage` also closes
+  the step's issue (from `step-issues.json` on main) with a comment, "Proved
+  in #n", if the issue is still open. It does so only while the proof on main
+  is the one that pull request added, and never for an issue labelled
+  `disputed`. A rerun posts no second comment; it closes again an issue
+  reopened since. Two runs that overlap could each comment. If the proof's
+  provenance does not name the pull request yet, the issue stays open and the
+  run's log has a warning: rerun `triage` for that pull request (event
+  `merged`), or close the issue by hand. After a person's merge, "Closes #N"
+  has usually closed it already. After the interim merger's, `triage` runs
+  only because the merger dispatches it.
 - Only pull requests into `main` are acted on, and a merge closes duplicates
   only if its base is `main` and the proof is on main now. "Settled by #n"
   uses `build_status.py`'s provenance: the latest commit on main that added

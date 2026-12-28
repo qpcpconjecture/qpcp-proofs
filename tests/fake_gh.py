@@ -78,6 +78,12 @@ def handle(st, method, path, q, body):
             return None, 404
         if len(seg) == 2 and method == "GET":
             return {k: v for k, v in i.items() if k != "comments"}, 200
+        if len(seg) == 2 and method == "PATCH":
+            if body.get("state") == "closed" and i["state"] != "closed":
+                i.setdefault("events", []).append({"event": "closed", "created_at": now})
+                i["closed_at"] = now
+            i.update(body)
+            return {}, 200
         if seg[2] == "comments" and method == "GET":
             return i["comments"], 200
         if seg[2] == "events" and method == "GET":
