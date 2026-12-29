@@ -72,10 +72,20 @@
      again an issue reopened since. When provenance does not name the pull
      request, the issue stays open with a ::warning:: saying how to close it,
      and the exit code is unchanged. triage.yml checks out step-issues.json.
+ 19. (2026-12-28 live run) triage.yml's sparse checkout holds every file its
+     two paths load. A Git sparse checkout of a repository holding main's
+     scripts/ and step-issues.json, with the list read from triage.yml, runs
+     its own triage.py with no QPCP_REPO, as in the workflow: build_status()
+     loads, pr-opened closes a duplicate naming the pull request that settled
+     the step, and pr-merged closes a duplicate and then the step's issue.
+     With scripts/agent_review.py missing (the list before this fix),
+     pr-merged still prints the duplicate it closed before failing.
 """
 
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -631,6 +641,79 @@ def main():
         wf = (ROOT / ".github" / "workflows" / "triage.yml").read_text()
         check("18. triage.yml checks out step-issues.json from main, and may write issues",
               "            step-issues.json\n" in wf and "  issues: write\n" in wf)
+        # 19. Only what triage.yml's sparse checkout lists (#568's dispatched triage lacked scripts/agent_review.py).
+        m = re.search(r"^( +)sparse-checkout: \|\n((?:\1  \S.*\n)+)", wf, re.M)
+        listed = m.group(2).split() if m else []
+        check("19. triage.yml's sparse checkout is a readable list", bool(listed), wf[:200])
+        missing = [p for p in listed if not (ROOT / p).is_file()]
+        check("19. every path it lists is a file on main", not missing, missing)
+        steps19 = json.loads((ROOT / "step-issues.json").read_text())["steps"]
+        sid19, num19 = next(iter(steps19.items()))
+        proof19 = f"QPCP/Proofs/{sid19}.lean"
+
+        def sparse_tree(name):
+            """A repository holding main's scripts/ and step-issues.json and a commit adding proof19, checked
+            out sparsely with triage.yml's list: the rest is in the history only, as in the workflow."""
+            t = base / name
+            shutil.copytree(ROOT / "scripts", t / "scripts")
+            shutil.copy(ROOT / "step-issues.json", t / "step-issues.json")
+            (t / proof19).parent.mkdir(parents=True)
+            (t / proof19).write_text("p\n")
+            def g(*a):
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@e.invalid", "-c", "commit.gpgsign=false",
+                                       "-C", str(t), *a], capture_output=True, text=True, check=True).stdout.strip()
+            g("init", "-q", "-b", "main"); g("add", "-A"); g("commit", "-q", "-m", "main")
+            g("sparse-checkout", "set", "--no-cone", *listed)
+            return t, g("rev-parse", "HEAD")
+
+        t19, c19 = sparse_tree("sparse")
+        held19 = sorted(str(p.relative_to(t19)) for p in t19.rglob("*") if p.is_file() and ".git" not in p.parts)
+        check("19. the tree holds exactly the listed files", held19 == sorted(listed), (held19, listed))
+        merged19 = "2026-12-28T16:34:38Z"
+        state19 = {"issues": {str(num19): issue(num19, f"{sid19}: x"),
+                              **{str(n): issue(n, f"PR {n}") for n in (600, 601, 602)}},
+                   "pulls": {"600": pr(600, proof19, "closed", merged19), "601": pr(601, proof19), "602": pr(602, proof19)},
+                   "main_files": [proof19],
+                   "commit_pulls": {c19: [{"number": 600, "merged_at": merged19, "base": {"ref": "main"}}]}}
+
+        def run19(tree, env, *args):
+            p = subprocess.run([sys.executable, "-I", str(tree / "scripts" / "triage.py"), *map(str, args)],
+                               env=env, capture_output=True, text=True, timeout=60)
+            return p.returncode, p.stdout, p.stderr
+
+        e19 = Env(base / "s19", state19)
+        env19 = {k: v for k, v in e19.env.items() if k != "QPCP_REPO"}
+        env19["QPCP_API_METER"] = "1"
+        load = subprocess.run([sys.executable, "-I", "-c",
+                               "import importlib.util, sys\n"
+                               "s = importlib.util.spec_from_file_location('t', sys.argv[1])\n"
+                               "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+                               "b = m.build_status(); print(callable(b.added_commits) and callable(b.pick_pull))",
+                               str(t19 / "scripts" / "triage.py")], env=env19, capture_output=True, text=True, timeout=60)
+        check("19. from that tree, triage.build_status() loads", load.returncode == 0 and load.stdout.strip() == "True",
+              (load.returncode, load.stderr[-400:]))
+        rc, out, err = run19(t19, env19, "pr-opened", 602)
+        st = e19.get()
+        check("19. from that tree, pr-opened closes a duplicate, naming the pull request that added the proof",
+              rc == 0 and out.strip() == "closed" and st["pulls"]["602"]["state"] == "closed"
+              and any(f"already settled by #600" in b for b in bot_says(st, 602)), (rc, out, err[-400:]))
+        rc, out, err = run19(t19, env19, "pr-merged", 600)
+        st = e19.get()
+        check("19. from that tree, pr-merged closes the duplicate and then the step's issue",
+              rc == 0 and out.split() == ["closed", "#601", "closed", "issue", f"#{num19}"]
+              and st["pulls"]["601"]["state"] == "closed" and st["issues"][str(num19)]["state"] == "closed"
+              and len(bot_says(st, num19)) == 1, (rc, out, err[-400:]))
+        # The list before this fix: no scripts/agent_review.py. The run still fails, but says what it closed first.
+        t19b, c19b = sparse_tree("sparse-short")
+        (t19b / "scripts" / "agent_review.py").unlink(missing_ok=True)  # absent already on a list without it
+        e19b = Env(base / "s19b", dict(state19, commit_pulls={c19b: state19["commit_pulls"][c19]}))
+        env19b = {k: v for k, v in e19b.env.items() if k != "QPCP_REPO"}
+        rc, out, err = run19(t19b, env19b, "pr-merged", 600)
+        st = e19b.get()
+        check("19. a crash in the issue close comes after the duplicates it closed are printed, and still fails",
+              rc == 1 and "closed #601" in out and "FileNotFoundError" in err and "agent_review.py" in err
+              and st["pulls"]["601"]["state"] == "closed" and st["issues"][str(num19)]["state"] == "open",
+              (rc, out, err[-400:]))
     except Exception as e:  # a crash is a failure, never a skip
         import traceback
         traceback.print_exc()
