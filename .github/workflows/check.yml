@@ -389,7 +389,13 @@ jobs:
     if: needs.route.outputs.route == 'contribution' || needs.route.outputs.route == 'maintainer'
     name: pull request
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 60 minutes for a contributor's pull request, deliberately: verify-main pays
+    # what one contribution costs again on every later run. 300 only on the
+    # maintainer route, which re-checks the whole record with the same command
+    # as verify-main and so gets verify-main's limit; that time grows with the
+    # record (sharding is not done; MAINTAINERS.md, "The required check"). Only
+    # the route job's maintainer=true selects 300; anything else gets 60.
+    timeout-minutes: ${{ needs.route.outputs.maintainer == 'true' && 300 || 60 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

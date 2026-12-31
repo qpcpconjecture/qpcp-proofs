@@ -437,9 +437,15 @@ them, and fails unless:
   contributor's pull request (whose `tests/` would be theirs), and it runs on
   every one of yours, whatever it changes.
 
-So on your own pull requests the required check takes as long as the attack
-tests, about 45 minutes. `automerge.py` still reads the conclusion of the
-workflow named `check`, which is unchanged.
+So on your own pull requests the required check takes as long as its slowest
+job. `automerge.py` still reads the conclusion of the workflow named `check`,
+which is unchanged.
+
+The `pull-request` job may run 60 minutes on a contributor's pull request,
+because `verify-main` pays what one contribution costs again on every later
+run, and 300 minutes (as `verify-main`) on yours, where it re-checks the whole
+record. That time grows with the record: 109 to 115 minutes for 183 proofs on
+31 December 2026, and sharding is not done.
 
 To confirm that a failing attack-tests job blocks a merge: open a throwaway
 pull request of your own that makes one attack test fail (for example, add
@@ -674,7 +680,8 @@ the id to `retired.json` if the statement itself is at fault.
   hundred contributions, split `verify-main` into shards (its `matrix.shard`
   list; `sandbox_verify.py record --shard K/N`). The `verify` job's time limit
   was raised from 180 to 300 minutes on 31 December 2026, when it took up to
-  118 minutes for 183 contributions. That is headroom only: sharding is the
+  118 minutes for 183 contributions; `check`'s `pull-request` job has the
+  same limit on your own pull requests. That is headroom only: sharding is the
   real fix, and it has not been done. There is no cache of verified
   exports; if one is added, only main's own trusted workflow may write it.
 - Scheduled runs have been unreliable on this repository, so every workflow
