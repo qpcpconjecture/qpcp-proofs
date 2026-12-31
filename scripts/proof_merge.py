@@ -17,7 +17,8 @@ Inputs (environment): GITHUB_REPOSITORY, GH_TOKEN, PROOF_MERGE, PROOF_MERGE_CAP,
 run), INPUT_PR (workflow_dispatch: a pull request number).
 
 On `schedule` (the hourly backstop, for instance for proofs the cap held back; it decides the oldest open
-proof pull requests whatever held them): if the cap is reached, nothing more is read. Otherwise the open pull requests into main that are not
+proof pull requests whatever held them): if the cap is reached, or rule h below does not hold, nothing more is
+read. Otherwise the open pull requests into main that are not
 drafts and list exactly one added file QPCP/Proofs/S<N>.lean are taken oldest first (lowest number), at
 most SWEEP_MAX of them, and each is decided exactly as a manual dispatch for that number would be (the
 same evaluate, every rule below). The first that passes is merged, and the run stops: at most one merge
@@ -41,7 +42,22 @@ It merges a pull request only if ALL of these hold, each read fresh from the API
      this merger accepts it does not have (WAIVED below); every refuse or manual reason blocks;
   g. fewer than PROOF_MERGE_CAP (default 1, at most 30) pull requests were merged by
      github-actions[bot] in the last 24 hours; a merge in that window whose merger is missing or not a
-     recognisable login stops it (fail closed).
+     recognisable login stops it (fail closed);
+  h. main is not red: among the newest 100 runs of verify-main on main (one request), the newest that
+     reached a verdict concluded success. A run not yet completed, or completed as cancelled or skipped,
+     has no verdict (a newer run on main cancels a waiting one) and is passed over; every other conclusion
+     (failure, timed_out, startup_failure, ...) is a verdict and refuses: a red verification means the last
+     merge is to be reverted, or the failure explained, first. No verdict on that page, a run newer than the
+     verdict that is a re-run without a verdict (attempt 2 or later, unfinished, cancelled or skipped: it
+     hides its earlier verdict), or a listing of another shape: refused (fail closed).
+     "In progress" is deliberately not a refusal: the rule is about the newest verdict, not about main's
+     current head, or merges would wait for one verification each. The consequence: after a bad merge,
+     further merges (up to the cap) can land until the verification that covers it concludes red; once it
+     has, nothing more merges;
+  i. the check run of rule d was created at most CHECK_MAX_AGE_DAYS before this run. Its creation, not its
+     completion: the event that created it fixed the merge commit it tested, and a re-run tests that same
+     commit again. Without this, the hourly path could merge on a check made against a much older main.
+     To refresh: the contributor pushes a commit, or a maintainer closes and reopens the pull request.
 Then: PUT pulls/<n>/merge with merge_method "merge" and sha = the head, once. Anything unexpected,
 missing or ambiguous: nothing is done, and the reason is printed. It never retries a merge, and never
 closes, labels or comments, or touches any other pull request. Closing the step's issue (which, on the
@@ -88,6 +104,9 @@ DEFAULT_CAP, MAX_CAP = 1, 30
 DISPATCH = ("verify-main.yml", "status.yml", "triage.yml")   # triage with {"pr": <n>, "event": "merged"}
 MAX_PAGES = 30
 SWEEP_MAX = 5   # on schedule: at most this many candidate proofs are decided in one run
+VERIFY_WORKFLOW = ".github/workflows/verify-main.yml"
+NO_VERDICT = ("cancelled", "skipped")   # rule h: conclusions that say nothing about main
+CHECK_MAX_AGE_DAYS = 7                  # rule i: the most a `check` may be older than this run
 # The model's waits this merger accepts, exactly (MAINTAINERS.md, accepted limits): it has no lifecycle
 # generation, no claims replay (rule e reads the claim holder from the step issue's assignee instead) and no
 # trusted evidence record (rule d reads the run and its jobs instead). Any other reason blocks.
@@ -284,6 +303,38 @@ def find_run(api, env, repo_id):
     return run, head
 
 
+def main_verdict(api):
+    """Rule h: the newest verification of main that reached a verdict, as (run id, conclusion). One request
+    (one page of the newest 100 verify-main runs on main). Runs not completed, and completed runs that were
+    cancelled or skipped, carry no verdict and are passed over; any other conclusion is a verdict. Raises No
+    when the page holds no verdict, when a run passed over is a re-run (attempt 2 or later: its earlier
+    verdict, possibly red, is no longer visible), or when the listing is not what it should be (fail closed)."""
+    got = api.get(f"/actions/workflows/{VERIFY_WORKFLOW.rsplit('/', 1)[1]}/runs?branch={TARGET}"
+                  "&exclude_pull_requests=true&per_page=100&page=1")
+    runs = got.get("workflow_runs")
+    need(type(runs) is list, "rule h: the verifications of main could not be listed")
+    for r in sorted(runs, key=lambda r: r["id"], reverse=True):
+        need(type(r.get("id")) is int and r.get("path") == VERIFY_WORKFLOW and r.get("head_branch") == TARGET,
+             "rule h: the listing of verifications of main holds a run that is not verify-main on main")
+        if r.get("status") != "completed" or r.get("conclusion") in NO_VERDICT:
+            need(r.get("run_attempt") == 1,
+                 f"rule h: verify-main run {r['id']} on main is a re-run without a verdict, so its earlier verdict "
+                 "is not known here")
+            continue
+        return r["id"], r.get("conclusion")
+    raise No("rule h: no verification of main with a verdict was found among the newest 100 verify-main runs")
+
+
+def need_main_green(api):
+    """Rule h: refuse unless the newest verdict on main is success. Returns that run's id."""
+    rid, conclusion = main_verdict(api)
+    need(conclusion == "success",
+         f"rule h: main's newest verification, verify-main run {rid}, concluded {str(conclusion)[:40]}, not success: "
+         "a red verification means the last merge is to be reverted, or the failure explained, first "
+         "(then a green verify-main on main lets merging resume)")
+    return rid
+
+
 def effective_reviews(reviews):
     last = {}
     for r in sorted(reviews, key=lambda r: (r.get("submitted_at") or "", r.get("id") or 0)):
@@ -453,6 +504,19 @@ def evaluate(api, env, now):
         recent = merged_by_workflow(api, now)
         out["facts"]["cap"] = {"cap": cap, "merged_by_workflow_24h": recent}
         need(recent < cap, f"the daily cap is reached ({recent} of {cap} in the last 24 hours)")
+
+        # h. main is not red: the newest verdict of verify-main on main is success
+        out["facts"]["verify_main"] = need_main_green(api)
+
+        # i. the check is recent: its run was created (by the event that fixed the merge commit it tested;
+        # a re-run keeps both) at most CHECK_MAX_AGE_DAYS before now
+        made = instant(run.get("created_at"))
+        need(made is not None, "rule i: when the check run was created could not be read")
+        need(instant(now) - made <= datetime.timedelta(days=CHECK_MAX_AGE_DAYS),
+             f"rule i: the check run {run['id']} was created at {made:%Y-%m-%d %H:%M} UTC, more than "
+             f"{CHECK_MAX_AGE_DAYS} days ago, so it may have tested against a much older main: for a new check, "
+             "the contributor pushes a commit, or a maintainer closes and reopens the pull request "
+             "(re-running the old run is not enough: it tests the same merge commit again)")
         out["merge"] = True
     except No as e:
         out["reasons"].append(str(e))
@@ -514,6 +578,7 @@ def sweep(api, env, now, cmd):
         cap = parse_cap(env.get("PROOF_MERGE_CAP"))
         recent = merged_by_workflow(api, now)
         need(recent < cap, f"the daily cap is reached ({recent} of {cap} in the last 24 hours)")
+        need_main_green(api)
         opened = sorted(pages(api, "/pulls?state=open"), key=lambda p: p["number"])
         candidates = []
         for p in opened:

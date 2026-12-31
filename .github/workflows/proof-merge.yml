@@ -13,8 +13,10 @@ name: proof-merge
 # issue and duplicate proofs). It runs main's code only: the checkout is main,
 # never a pull request, and nothing from a pull request is checked out, built, imported or run.
 #
-# Hourly (schedule), a backstop, for instance for proofs the cap held back: if the cap allows, the oldest
-# open proof pull requests, whatever held them, are decided under exactly the same rules, one merge at most.
+# Hourly (schedule), a backstop, for instance for proofs the cap held back: if the cap allows and main is
+# not red (the newest verdict of verify-main on main), the oldest open proof pull requests, whatever held
+# them, are decided under exactly the same rules, one merge at most. Every path refuses while main is red,
+# and refuses a check older than seven days.
 # Scheduled runs have been unreliable on this repository: this is a backstop, and a manual dispatch with
 # the pull request's number is the way to act at once.
 #
