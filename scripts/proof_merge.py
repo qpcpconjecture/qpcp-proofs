@@ -44,10 +44,13 @@ It merges a pull request only if ALL of these hold, each read fresh from the API
      github-actions[bot] in the last 24 hours; a merge in that window whose merger is missing or not a
      recognisable login stops it (fail closed);
   h. main is not red: among the newest 100 runs of verify-main on main (one request), the newest that
-     reached a verdict concluded success. A run not yet completed, or completed as cancelled or skipped,
-     has no verdict (a newer run on main cancels a waiting one) and is passed over; every other conclusion
+     reached a verdict concluded success. A run not yet completed, a skipped run, and a cancelled run that a
+     newer run superseded (a newer run on main cancels a waiting one: the next run by id was created within
+     SUPERSEDED_SECONDS of the cancellation) have no verdict and are passed over. Every other conclusion
      (failure, timed_out, startup_failure, ...) is a verdict and refuses: a red verification means the last
-     merge is to be reverted, or the failure explained, first. No verdict on that page, a run newer than the
+     merge is to be reverted, or the failure explained, first. A cancelled run that was not superseded (a job
+     that hit its timeout, which GitHub reports as cancelled, or a run cancelled by hand) refuses too, until a
+     new verify-main on main succeeds. No verdict on that page, a run newer than the
      verdict that is a re-run without a verdict (attempt 2 or later, unfinished, cancelled or skipped: it
      hides its earlier verdict), or a listing of another shape: refused (fail closed).
      "In progress" is deliberately not a refusal: the rule is about the newest verdict, not about main's
@@ -105,7 +108,12 @@ DISPATCH = ("verify-main.yml", "status.yml", "triage.yml")   # triage with {"pr"
 MAX_PAGES = 30
 SWEEP_MAX = 5   # on schedule: at most this many candidate proofs are decided in one run
 VERIFY_WORKFLOW = ".github/workflows/verify-main.yml"
-NO_VERDICT = ("cancelled", "skipped")   # rule h: conclusions that say nothing about main
+NO_VERDICT = ("skipped",)               # rule h: a conclusion that says nothing about main
+# Rule h: a cancelled verify-main run says nothing about main only if a newer run superseded it, that is,
+# the run next to it by id was created within this many seconds of its cancellation (its updated_at). On
+# 2026-12-31 every one of the 103 cancelled runs on main had such a successor, 1 or 2 seconds apart.
+# A run cancelled any other way (a timeout, which GitHub reports as cancelled, or by hand) is a verdict.
+SUPERSEDED_SECONDS = 10
 CHECK_MAX_AGE_DAYS = 7                  # rule i: the most a `check` may be older than this run
 # The model's waits this merger accepts, exactly (MAINTAINERS.md, accepted limits): it has no lifecycle
 # generation, no claims replay (rule e reads the claim holder from the step issue's assignee instead) and no
@@ -305,21 +313,38 @@ def find_run(api, env, repo_id):
 
 def main_verdict(api):
     """Rule h: the newest verification of main that reached a verdict, as (run id, conclusion). One request
-    (one page of the newest 100 verify-main runs on main). Runs not completed, and completed runs that were
-    cancelled or skipped, carry no verdict and are passed over; any other conclusion is a verdict. Raises No
-    when the page holds no verdict, when a run passed over is a re-run (attempt 2 or later: its earlier
-    verdict, possibly red, is no longer visible), or when the listing is not what it should be (fail closed)."""
+    (one page of the newest 100 verify-main runs on main). Runs not completed, skipped runs, and cancelled
+    runs that a newer run superseded (SUPERSEDED_SECONDS) carry no verdict and are passed over; any other
+    conclusion is a verdict. Raises No when a cancelled run was not superseded (it timed out, or was
+    cancelled by hand; the newest run in the listing has no successor), when the page holds no verdict, when
+    a run passed over is a re-run (attempt 2 or later: its earlier verdict, possibly red, is no longer
+    visible), or when the listing is not what it should be (fail closed)."""
     got = api.get(f"/actions/workflows/{VERIFY_WORKFLOW.rsplit('/', 1)[1]}/runs?branch={TARGET}"
                   "&exclude_pull_requests=true&per_page=100&page=1")
     runs = got.get("workflow_runs")
     need(type(runs) is list, "rule h: the verifications of main could not be listed")
-    for r in sorted(runs, key=lambda r: r["id"], reverse=True):
-        need(type(r.get("id")) is int and r.get("path") == VERIFY_WORKFLOW and r.get("head_branch") == TARGET,
+    for r in runs:
+        need(type(r) is dict and type(r.get("id")) is int and r.get("path") == VERIFY_WORKFLOW
+             and r.get("head_branch") == TARGET,
              "rule h: the listing of verifications of main holds a run that is not verify-main on main")
-        if r.get("status") != "completed" or r.get("conclusion") in NO_VERDICT:
+    runs = sorted(runs, key=lambda r: r["id"])
+    for i in range(len(runs) - 1, -1, -1):
+        r = runs[i]
+        passed_over = r.get("status") != "completed" or r.get("conclusion") in NO_VERDICT
+        if passed_over or r.get("conclusion") == "cancelled":
             need(r.get("run_attempt") == 1,
                  f"rule h: verify-main run {r['id']} on main is a re-run without a verdict, so its earlier verdict "
                  "is not known here")
+        if passed_over:
+            continue
+        if r.get("conclusion") == "cancelled":
+            cancelled = instant(r.get("updated_at"))
+            nxt = instant(runs[i + 1].get("created_at")) if i + 1 < len(runs) else None
+            need(cancelled is not None and nxt is not None
+                 and abs((nxt - cancelled).total_seconds()) <= SUPERSEDED_SECONDS,
+                 f"rule h: verify-main run {r['id']} on main was cancelled without being superseded by a newer run "
+                 "(for example it timed out, or was cancelled by hand), so main has no verdict: start verify-main "
+                 "on main by hand (Actions, verify-main, Run workflow); a green run lets merging resume")
             continue
         return r["id"], r.get("conclusion")
     raise No("rule h: no verification of main with a verdict was found among the newest 100 verify-main runs")
@@ -510,7 +535,7 @@ def evaluate(api, env, now):
 
         # i. the check is recent: its run was created (by the event that fixed the merge commit it tested;
         # a re-run keeps both) at most CHECK_MAX_AGE_DAYS before now
-        made = instant(run.get("created_at"))
+        made = instant(run.get("created_at"))   # the run's own creation, never an attempt's (run_started_at)
         need(made is not None, "rule i: when the check run was created could not be read")
         need(instant(now) - made <= datetime.timedelta(days=CHECK_MAX_AGE_DAYS),
              f"rule i: the check run {run['id']} was created at {made:%Y-%m-%d %H:%M} UTC, more than "

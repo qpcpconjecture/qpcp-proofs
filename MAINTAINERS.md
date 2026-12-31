@@ -240,23 +240,29 @@ each read fresh in that run:
   that window has no recognisable record of who merged it, it refuses.
 - **h.** Main is not red: of the newest 100 `verify-main` runs on `main`, the
   newest that reached a verdict succeeded. A run still queued or in progress,
-  or one that was cancelled or skipped, has no verdict and is passed over (a
-  newer run on `main` cancels a waiting one). Any other conclusion, such as
-  `failure`, `timed_out` or `startup_failure`, refuses: a red verification
-  means the last merge is to be reverted, or the failure explained, first.
-  Once a later `verify-main` on `main` succeeds (re-run it after the fix or the
-  explanation), merging resumes. It also refuses if no verdict is found among
-  those runs, if a newer run is a re-run that has no verdict yet or was
-  cancelled (its earlier verdict is hidden), or if the list cannot be read.
-  This is one extra read per decision.
-- **i.** The `check` run of rule d was started at most seven days before this
-  run (`CHECK_MAX_AGE_DAYS` in the script). It counts from the event that
-  started the run, because that event fixed the merge with `main` that was
-  checked, and re-running the run checks that same merge again. Without this
-  bound the hourly run could merge on a check made against a much older
-  `main`. To get a new check, the contributor pushes a commit, or you close
-  and reopen the pull request (closing an unmerged pull request starts no
-  `triage`; reopening runs the same `triage` as a push does).
+  a skipped run, and a cancelled run that a newer run superseded have no
+  verdict and are passed over. A newer run on `main` cancels a waiting one,
+  and the newer run is created within a second or two of that cancellation;
+  the script allows ten seconds (`SUPERSEDED_SECONDS`). Any other conclusion,
+  such as `failure`, `timed_out` or `startup_failure`, refuses: a red
+  verification means the last merge is to be reverted, or the failure
+  explained, first. A run cancelled without being superseded also refuses.
+  That covers a `verify` job that hits its time limit, which GitHub reports
+  as cancelled, and a run you cancel by hand. It also refuses if no verdict is
+  found among those runs, if a newer run is a re-run that has no verdict yet
+  or was cancelled (its earlier verdict is hidden), or if the list cannot be
+  read. This is one extra read per decision. "When main is red" below says
+  how to clear it.
+- **i.** The `check` run of rule d was created at most seven days before this
+  run (`CHECK_MAX_AGE_DAYS` in the script). It counts from the run's
+  creation, because the event that created it fixed the merge with `main`
+  that was checked, and re-running the run checks that same merge again.
+  Without this bound the hourly run could merge on a check made against a
+  much older `main`. The certain way to get a new check is for the
+  contributor to push a commit. Closing and reopening the pull request is
+  expected to start a new check too, but that has not been observed on this
+  repository. (Closing an unmerged pull request starts no `triage`; reopening
+  runs the same `triage` as a push does.)
 
 If every rule holds, it merges once with a merge commit pinned to the tested
 head, so a head that moved is refused by GitHub. Then it starts
@@ -301,6 +307,18 @@ at the next run, without a pull request; a run already past its first step
 finishes. For an immediate stop, also go to Actions, `proof-merge`, and
 Disable workflow, and cancel any run in progress. If a wrong merge happens,
 revert it by hand as for any bad merge ("verify-main" below).
+
+**When main is red.** Rule h refuses every merge until a `verify-main` run
+on `main` succeeds again. To clear it:
+
+- After a revert, the revert's push to `main` starts a new `verify-main`.
+- Otherwise start `verify-main` on `main` by hand (Actions, `verify-main`,
+  Run workflow). It tests `main`'s current tip.
+- Re-running the failed run is right only for a failure explained as flaky:
+  a re-run tests the same commit again.
+- A re-run left cancelled clears only with a new run started by hand.
+- A red that is explained but reproducible clears only with a green run.
+  Setting `PROOF_MERGE` to `off` stops the merger, and clears nothing.
 
 **Accepted limits.** These are limits, not solved problems:
 
@@ -395,7 +413,7 @@ schedule reached main at 14:51 UTC.
 **The third and fourth merges (2026-12-29 and 2026-12-30).** #622 (Prove
 S217) was merged by the workflow token at 16:47:18 UTC on 29 December, from a
 `workflow_run` trigger. The merger dispatched `verify-main`, `status` and
-`triage`, and `triage` closed the step's issue, #554, at 16:47:53. #601
+`triage`, and `triage` closed the step's issue, #554, at 16:47:52. #601
 (Prove S144) was merged at 18:41:47 UTC on 30 December by a scheduled run,
 the first merge from the hourly path. It considered #601, #632, #633, #634
 and #635, merged the oldest, and dispatched all three; `triage` closed the
@@ -654,7 +672,10 @@ the id to `retired.json` if the statement itself is at fault.
 - The record check costs about a minute per contribution (compile, replay,
   export, two checks), run three at a time. When the record grows past a few
   hundred contributions, split `verify-main` into shards (its `matrix.shard`
-  list; `sandbox_verify.py record --shard K/N`). There is no cache of verified
+  list; `sandbox_verify.py record --shard K/N`). The `verify` job's time limit
+  was raised from 180 to 300 minutes on 31 December 2026, when it took up to
+  118 minutes for 183 contributions. That is headroom only: sharding is the
+  real fix, and it has not been done. There is no cache of verified
   exports; if one is added, only main's own trusted workflow may write it.
 - Scheduled runs have been unreliable on this repository, so every workflow
   is event-driven, and timers are only backstops: `automerge` runs after
