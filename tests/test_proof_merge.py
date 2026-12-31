@@ -26,6 +26,11 @@ every answer comes from a stand-in API.
   6. On schedule: nothing is listed once the cap is reached; otherwise open proof pull requests into main,
      not drafts, are decided oldest first, at most SWEEP_MAX, each through the dispatch path, and at most
      one is merged: with two passing candidates, the run stops after the first merge.
+  7. Rules h (main is not red) and i (the check is at most CHECK_MAX_AGE_DAYS old), on every path: the
+     newest verdict of verify-main decides; skipped and unfinished runs, and cancelled runs a newer run
+     superseded, are passed over; a cancelled run not superseded (a timeout) and every other conclusion
+     refuses, and an empty, failed or odd listing refuses; a check created inside the bound
+     passes and one outside it refuses, even after a re-run; the hourly path stops before reading candidates.
 """
 
 import base64
@@ -61,6 +66,21 @@ BLOB, TREE0, TREE1, TREE2 = "d" * 40, "e" * 40, "f" * 40, "1" * 40
 PR, ISSUE, AUTHOR, MAINT = 4242, 77, 999, 40625465
 NOW = "2026-12-27T12:00:00Z"
 WF_ID, RUN = 11, 500
+VM = ".github/workflows/verify-main.yml"
+
+
+def vt(i, seconds=0):
+    """A time for verify-main run i: run 800 is created at 08:00, each next id a minute later."""
+    import datetime
+    t = datetime.datetime(2026, 12, 27, 8, 0, 0) + datetime.timedelta(minutes=i - 800, seconds=seconds)
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def vrun(i, conclusion="success", status="completed", **kv):
+    # By default each run was last updated a second before the next id was created: the pattern of a waiting
+    # run superseded (cancelled) by a newer one.
+    return dict({"id": i, "path": VM, "head_branch": "main", "status": status, "conclusion": conclusion,
+                 "run_attempt": 1, "created_at": vt(i), "updated_at": vt(i + 1, -1)}, **kv)
 CHECK_BYTES = (ROOT / ".github/workflows/check.yml").read_bytes()
 
 
@@ -83,7 +103,7 @@ def world():
         "workflow": {"id": WF_ID, "path": PM.CHECK_WORKFLOW},
         "runs": [{"id": RUN, "head_sha": H, "workflow_id": WF_ID, "path": PM.CHECK_WORKFLOW, "event": "pull_request",
                   "status": "completed", "conclusion": "success", "repository": {"id": RID}, "run_attempt": 1,
-                  "pull_requests": [{"number": PR, "base": {"ref": "main", "repo": {"id": RID}}}]}],
+                  "created_at": "2026-12-27T11:00:00Z", "pull_requests": [{"number": PR, "base": {"ref": "main", "repo": {"id": RID}}}]}],
         "jobs": [{"name": "merge group", "conclusion": "success", "run_attempt": 1},
                  {"name": "route", "conclusion": "success", "run_attempt": 1},
                  {"name": "pull request", "conclusion": "success", "run_attempt": 1},
@@ -107,6 +127,7 @@ def world():
         "merged_by": {},
         "merge_reply": {"merged": True, "sha": "9" * 40},
         "dispatch_status": 204,
+        "verify_runs": [vrun(800)],
     }
 
 
@@ -134,6 +155,12 @@ class Fake:
             if not hit:
                 raise PM.NotFound(path)
             return hit[0]
+        if base == "/actions/workflows/verify-main.yml/runs":
+            # Ignores the query's filters: the script's own filtering is what is tested.
+            got = w["verify_runs"]
+            if isinstance(got, Exception):
+                raise got
+            return got if not isinstance(got, list) else {"workflow_runs": got if page == 1 else []}
         if base == f"/actions/workflows/{WF_ID}/runs":
             listed = w.get("listed_runs", w["runs"])
             return {"workflow_runs": [r for r in listed if r["head_sha"] == q.get("head_sha")] if page == 1 else []}
@@ -708,9 +735,160 @@ def test_schedule():
     check("6. schedule, a read failed while listing candidates: nothing done", rc == 0 and not f.merges and "a read failed" in out, out[-300:])
 
 
+# ------------------------------------------------------------------ 7. main is not red (h); the check is recent (i)
+
+DISPATCH_ENV = {"EVENT_NAME": "workflow_dispatch", "INPUT_PR": str(PR), "RUN_ID": "", "RUN_HEAD_SHA": ""}
+PATHS = (("workflow_run", None), ("dispatch", DISPATCH_ENV), ("schedule", SCHED))
+
+
+def on_path(name, env, mut, want_merge, contains=""):
+    w = world()
+    if mut:
+        mut(w)
+    rc, f, out = run(w, env)
+    if want_merge:
+        check(f"7. {name}: merged once", rc == 0 and merged(f), out[-700:])
+    else:
+        check(f"7. {name}: refused, nothing written" + (f" ({contains})" if contains else ""),
+              rc == 0 and not f.merges and not f.dispatches and "nothing to do" in out and contains in out, out[-700:])
+    return f, out
+
+
+def verify(*runs):
+    return lambda w: w.update(verify_runs=list(runs))
+
+
+def test_main_and_age():
+    red = "a red verification means the last merge is to be reverted, or the failure explained, first"
+    for pname, env in PATHS:
+        on_path(f"{pname}, main green and the check fresh", env, None, True)
+        for c in ("failure", "timed_out", "startup_failure"):
+            on_path(f"{pname}, the newest verdict on main is {c}", env, verify(vrun(801, c), vrun(800)), False,
+                    contains=f"verify-main run 801, concluded {c}, not success")
+        on_path(f"{pname}, the reason says what a red verification means", env, verify(vrun(801, "failure")), False,
+                contains=red)
+        on_path(f"{pname}, a superseded cancelled run, then a failure, then an older success: the failure is the verdict",
+                env, verify(vrun(804, None, "in_progress"), vrun(803, "cancelled"), vrun(802, "failure"), vrun(801)), False,
+                contains="run 802, concluded failure")
+        on_path(f"{pname}, a superseded cancelled run and a skipped one, then a success: passed over, merged",
+                env, verify(vrun(804, None, "in_progress"), vrun(803, "cancelled"), vrun(802, "skipped"), vrun(801)), True)
+        on_path(f"{pname}, a cancelled run whose successor was created long before its cancellation (a timeout), "
+                "over an older success", env,
+                verify(vrun(803, None, "queued"), vrun(802, "cancelled", updated_at=vt(983)), vrun(801)), False,
+                contains="verify-main run 802 on main was cancelled without being superseded")
+        on_path(f"{pname}, a verification in progress and one queued, then a success: merged (in progress is not a refusal)",
+                env, verify(vrun(803, None, "queued"), vrun(802, None, "in_progress"), vrun(801)), True)
+        on_path(f"{pname}, a verification in progress, then a failure: refused (the newest verdict is red)",
+                env, verify(vrun(803, None, "in_progress"), vrun(802, "failure")), False, contains="run 802, concluded failure")
+        on_path(f"{pname}, the list is empty", env, verify(), False, contains="no verification of main with a verdict")
+        on_path(f"{pname}, the read fails", env,
+                lambda w: w.update(verify_runs=PM.ApiError("GET verify-main runs: HTTP 502")), False, contains="a read failed")
+        rule_i = "for a new check, the contributor pushes a commit, or a maintainer closes and reopens the pull request"
+        on_path(f"{pname}, a check created 30 days ago", env, lambda w: w["runs"][0].update(created_at="2026-11-27T12:00:00Z"),
+                False, contains=rule_i)
+    # h: the rest of its edges
+    refused("h. only superseded cancelled runs and skipped runs: no verdict",
+            verify(vrun(803, None, "in_progress"), vrun(802, "cancelled"), vrun(801, "skipped")),
+            contains="no verification of main with a verdict")
+    nosup = "was cancelled without being superseded"
+    refused("h. the newest run in the listing is cancelled (no successor)", verify(vrun(802, "cancelled"), vrun(801)),
+            contains="verify-main run 802 on main " + nosup)
+    refused("h. the refusal for a cancelled run says how to clear it", verify(vrun(802, "cancelled"), vrun(801)),
+            contains="start verify-main on main by hand")
+    passes("h. superseded 2 seconds after the successor's creation (as seen on this repository)",
+           verify(vrun(803, None, "in_progress"), vrun(802, "cancelled", updated_at=vt(803, 2)), vrun(801)))
+    passes("h. superseded with the successor created exactly 10 seconds after the cancellation",
+           verify(vrun(803, None, "in_progress", created_at=vt(803)), vrun(802, "cancelled", updated_at=vt(803, -10)), vrun(801)))
+    refused("h. the successor created 11 seconds after the cancellation",
+            verify(vrun(803, None, "in_progress"), vrun(802, "cancelled", updated_at=vt(803, -11)), vrun(801)), contains=nosup)
+    refused("h. the successor created 11 seconds before the cancellation",
+            verify(vrun(803, None, "in_progress"), vrun(802, "cancelled", updated_at=vt(803, 11)), vrun(801)), contains=nosup)
+    refused("h. a run cancelled by hand an hour after its successor queued",
+            verify(vrun(803, None, "in_progress"), vrun(802, "cancelled", updated_at=vt(863)), vrun(801)), contains=nosup)
+    for name, mut in (("the cancelled run's updated_at missing", lambda r, n: r.pop("updated_at")),
+                      ("the cancelled run's updated_at malformed", lambda r, n: r.update(updated_at="soon")),
+                      ("the successor's created_at missing", lambda r, n: n.pop("created_at")),
+                      ("the successor's created_at malformed", lambda r, n: n.update(created_at="2026-12-27"))):
+        def m(w, mut=mut):
+            c, n = vrun(802, "cancelled"), vrun(803, None, "in_progress")
+            mut(c, n)
+            w.update(verify_runs=[n, c, vrun(801)])
+        refused(f"h. {name}", m, contains=nosup)
+    refused("h. a superseded cancelled run that was a re-run (attempt 2): the re-run guard still refuses",
+            verify(vrun(803, None, "in_progress"), vrun(802, "cancelled", run_attempt=2), vrun(801)),
+            contains="is a re-run without a verdict")
+    refused("h. a queued re-run (attempt 2) newer than a success", verify(vrun(802, None, "queued", run_attempt=2), vrun(801)),
+            contains="is a re-run without a verdict")
+    refused("h. only unfinished runs: no verdict", verify(vrun(801, None, "in_progress")), contains="no verification of main with a verdict")
+    refused("h. a newer run is a re-run in progress (its earlier verdict is hidden)",
+            verify(vrun(802, None, "in_progress", run_attempt=2), vrun(801)), contains="is a re-run without a verdict")
+    refused("h. a newer run is a re-run that was cancelled (its earlier verdict is hidden)",
+            verify(vrun(802, "cancelled", run_attempt=2), vrun(801)), contains="is a re-run without a verdict")
+    refused("h. a newer run is a re-run that was skipped",
+            verify(vrun(802, "skipped", run_attempt=3), vrun(801)), contains="is a re-run without a verdict")
+    passes("h. a re-run older than the verdict does not matter",
+           verify(vrun(802), vrun(801, "cancelled", run_attempt=2)))
+    passes("h. a re-run that ended green is the verdict", verify(vrun(802, "success", run_attempt=2), vrun(801, "failure")))
+    refused("h. a completed run without a conclusion is a verdict, not success", verify(vrun(802, None), vrun(801)),
+            contains="concluded None, not success")
+    for c in ("neutral", "stale", "action_required"):
+        refused(f"h. a newest conclusion {c} refuses", verify(vrun(802, c), vrun(801)), contains=f"concluded {c}")
+    passes("h. the listing's order does not matter: the highest run id is the newest",
+           verify(vrun(801, "failure"), vrun(802)))
+    refused("h. ... and the other way round", verify(vrun(801), vrun(802, "failure")), contains="run 802")
+    refused("h. a run of another workflow in the listing", verify(vrun(802, path=".github/workflows/x.yml"), vrun(801)),
+            contains="not verify-main on main")
+    refused("h. a run on another branch in the listing", verify(vrun(802, head_branch="dev"), vrun(801)),
+            contains="not verify-main on main")
+    refused("h. the listing is not a list", lambda w: w.update(verify_runs={"workflow_runs": "x"}), contains="could not be listed")
+    refused("h. the listing has no runs key", lambda w: w.update(verify_runs={}), contains="could not be listed")
+    refused("h. a run without an id", verify({"path": VM, "head_branch": "main"}), contains="not verify-main on main")
+    w = world()
+    rc, f, out = run(w)
+    vreads = [g for g in f.gets if g.startswith("/actions/workflows/verify-main.yml/runs")]
+    check("7. h costs one request per decision, for the newest 100 runs on main",
+          vreads == ["/actions/workflows/verify-main.yml/runs?branch=main&exclude_pull_requests=true&per_page=100&page=1"], vreads)
+    # i: the bound
+    passes("i. a check created exactly 7 days before now", lambda w: w["runs"][0].update(created_at="2026-12-20T12:00:00Z"))
+    refused("i. a check created 7 days and 1 second before now", lambda w: w["runs"][0].update(created_at="2026-12-20T11:59:59Z"),
+            contains="more than 7 days ago")
+    refused("i. a check re-run today whose run was created 8 days ago (a re-run tests the same merge commit)",
+            lambda w: (w["runs"][0].update(created_at="2026-12-19T12:00:00Z", run_attempt=2,
+                                           run_started_at="2026-12-27T11:00:00Z", updated_at="2026-12-27T11:30:00Z"),
+                       [j.update(run_attempt=2, completed_at="2026-12-27T11:30:00Z") for j in w["jobs"]]),
+            contains="more than 7 days ago")
+    for bad in (None, "", "yesterday", "2026-12-27", "9999-99-99T99:99:99Z"):
+        refused(f"i. a creation time of {bad!r} fails closed", lambda w, bad=bad: w["runs"][0].update(created_at=bad),
+                contains="when the check run was created could not be read")
+    refused("i. no creation time at all", lambda w: w["runs"][0].pop("created_at"), contains="could not be read")
+    check("i. the bound is a constant of 7 days", PM.CHECK_MAX_AGE_DAYS == 7)
+    # The hourly path: h is read once, after the cap, and a red main stops it before any candidate is read.
+    for name, mut in (("red", verify(vrun(801, "failure"))),
+                      ("unreadable", lambda w: w.update(verify_runs=PM.ApiError("GET: HTTP 502"))),
+                      ("empty", verify())):
+        w = world()
+        mut(w)
+        rc, f, out = run(w, SCHED)
+        check(f"7. schedule, main {name}: nothing merged, and no open pull request or candidate is read",
+              rc == 0 and not f.merges and not f.dispatches and "nothing to do" in out and "considering" not in out
+              and not any(g.startswith(("/pulls?state=open", "/pulls/")) for g in f.gets)
+              and f.gets[-1].startswith("/actions/workflows/verify-main.yml/runs"), (f.gets, out[-400:]))
+    w = world()
+    w["closed"] = [{"number": 7, "merged_at": "2026-12-27T08:43:16Z", "updated_at": "2026-12-27T08:43:16Z"}]
+    w["merged_by"] = {7: PM.BOT}
+    rc, f, out = run(w, SCHED)
+    check("7. schedule, the cap reached: verify-main is not even read (the cap comes first)",
+          rc == 0 and not f.merges and not any("verify-main" in g for g in f.gets), f.gets)
+    w = world()
+    w["runs"][0]["created_at"] = "2026-12-01T00:00:00Z"
+    rc, f, out = run(w, SCHED)
+    check("7. schedule, the oldest candidate's check is stale: refused with how to refresh it, and the run goes on",
+          rc == 0 and not f.merges and "more than 7 days ago" in out and "no candidate passed" in out, out[-500:])
+
+
 def main():
     print("the interim proof merger (scripts/proof_merge.py, .github/workflows/proof-merge.yml)")
-    for t in (test_workflow, test_positive, test_rules, test_model, test_after, test_schedule):
+    for t in (test_workflow, test_positive, test_rules, test_model, test_after, test_schedule, test_main_and_age):
         try:
             t()
         except Exception as e:

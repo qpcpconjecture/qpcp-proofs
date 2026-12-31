@@ -253,6 +253,11 @@ def test_workflow():
     pr = J.get("pull-request", "")
     check("3. the full job never runs on the research route (nor on unknown identity)",
           "needs: route" in pr and "if: needs.route.outputs.route == 'contribution' || needs.route.outputs.route == 'maintainer'" in pr, pr[:300])
+    tm = re.findall(r"^    timeout-minutes: (.*)$", pr, re.M)
+    check("3. the full job's time limit: 300 on the maintainer route only (the route job's maintainer=true), "
+          "60 otherwise, as verify-main's verify job has 300",
+          tm == ["${{ needs.route.outputs.maintainer == 'true' && 300 || 60 }}"]
+          and re.search(r"^    timeout-minutes: 300$", (ROOT / ".github/workflows/verify-main.yml").read_text(), re.M) is not None, tm)
     for name, body in J.items():
         if any(x in body for x in LEAN):
             ok = name == "attack-tests" or "if: needs.route.outputs.route == 'contribution' || needs.route.outputs.route == 'maintainer'" in body

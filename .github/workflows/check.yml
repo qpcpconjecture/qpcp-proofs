@@ -389,7 +389,13 @@ jobs:
     if: needs.route.outputs.route == 'contribution' || needs.route.outputs.route == 'maintainer'
     name: pull request
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 60 minutes for a contributor's pull request, deliberately: verify-main pays
+    # what one contribution costs again on every later run. 300 only on the
+    # maintainer route, which re-checks the whole record with the same command
+    # as verify-main and so gets verify-main's limit; that time grows with the
+    # record (sharding is not done; MAINTAINERS.md, "The required check"). Only
+    # the route job's maintainer=true selects 300; anything else gets 60.
+    timeout-minutes: ${{ needs.route.outputs.maintainer == 'true' && 300 || 60 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -566,7 +572,7 @@ jobs:
       - name: The proof-automerge writer, disabled (fake GitHub and fake ledger only; nothing is sent)
         run: python3 -I tests/test_automerge_writer.py
 
-      - name: The interim proof merger (off by default; one added proof of an open step; rules a to g; stand-in API only)
+      - name: The interim proof merger (off by default; one added proof of an open step; rules a to i; stand-in API only)
         run: python3 -I tests/test_proof_merge.py
 
       - name: The shadow's listings are complete, bounded and strictly parsed, or reported incomplete
