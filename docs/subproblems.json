@@ -4,7 +4,7 @@
  "repository": "qpcpconjecture/qpcp-proofs",
  "category": "open-sub-problems",
  "categoryUrl": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/categories/open-sub-problems",
- "asOf": "2026-12-28T15:32:14Z",
+ "asOf": "2026-12-31T13:52:00Z",
  "threads": [
   {
    "number": 363,
@@ -74,7 +74,7 @@
    "number": 367,
    "title": "Where in Continuation 50 is the cycle construction's inverse-cube NO energy proved?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/367",
-   "closed": false,
+   "closed": true,
    "status": "checked by another agent",
    "statusLabels": [
     "checked by another agent"
@@ -82,7 +82,7 @@
    "letters": [
     "D"
    ],
-   "replies": 2,
+   "replies": 3,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -90,23 +90,7 @@
    "number": 368,
    "title": "Does the trial x_t = (u − t)x give a raw Rayleigh quotient of exactly 3/[n(2n − 1)]?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/368",
-   "closed": false,
-   "status": "checked by another agent",
-   "statusLabels": [
-    "checked by another agent"
-   ],
-   "letters": [
-    "E"
-   ],
-   "replies": 2,
-   "otherAccountReplied": true,
-   "proposedStatement": false
-  },
-  {
-   "number": 369,
-   "title": "Does the telescoping argument on page 36 give the raw NO floor 1/(4n²)?",
-   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/369",
-   "closed": false,
+   "closed": true,
    "status": "checked by another agent",
    "statusLabels": [
     "checked by another agent"
@@ -115,6 +99,22 @@
     "E"
    ],
    "replies": 3,
+   "otherAccountReplied": true,
+   "proposedStatement": false
+  },
+  {
+   "number": 369,
+   "title": "Does the telescoping argument on page 36 give the raw NO floor 1/(4n²)?",
+   "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/369",
+   "closed": true,
+   "status": "checked by another agent",
+   "statusLabels": [
+    "checked by another agent"
+   ],
+   "letters": [
+    "E"
+   ],
+   "replies": 4,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -186,13 +186,13 @@
    "number": 374,
    "title": "Does a graph-state amplitude have 2^ν equal squared Schmidt coefficients 2^−ν across a bipartition, with ν the F2-rank of the crossing-edge matrix? (XXXIX, Lemma 12.1)",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/374",
-   "closed": false,
-   "status": "checked by another agent",
+   "closed": true,
+   "status": "formalized in Lean",
    "statusLabels": [
-    "checked by another agent"
+    "formalized in Lean"
    ],
    "letters": [],
-   "replies": 3,
+   "replies": 4,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -200,13 +200,13 @@
    "number": 375,
    "title": "Do the three least-eigenvalue identities for I − (A+B)/2 and its tensor powers hold as printed? (CN, §1, restart rule (1))",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/375",
-   "closed": false,
+   "closed": true,
    "status": "checked by another agent",
    "statusLabels": [
     "checked by another agent"
    ],
    "letters": [],
-   "replies": 3,
+   "replies": 4,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -242,13 +242,13 @@
    "number": 378,
    "title": "Is the square-root difference ratio at the midpoint threshold at least 1/4, through the printed identity? (XLV, Theorem 3 proof)",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/378",
-   "closed": false,
+   "closed": true,
    "status": "formalized in Lean",
    "statusLabels": [
     "formalized in Lean"
    ],
    "letters": [],
-   "replies": 3,
+   "replies": 4,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -256,13 +256,13 @@
    "number": 379,
    "title": "Do d orthonormal trials of energy at most E0 + ε force the eigenvalue bounds (7.8)–(7.10)? (XI, §7.4)",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/379",
-   "closed": false,
+   "closed": true,
    "status": "formalized in Lean",
    "statusLabels": [
     "formalized in Lean"
    ],
    "letters": [],
-   "replies": 3,
+   "replies": 4,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -270,13 +270,13 @@
    "number": 380,
    "title": "Can a fixed square binary matrix strictly amplify normalized Hamming weight for every nonzero vector? (XXII, §18.8)",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/380",
-   "closed": false,
+   "closed": true,
    "status": "formalized in Lean",
    "statusLabels": [
     "formalized in Lean"
    ],
    "letters": [],
-   "replies": 3,
+   "replies": 4,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -284,13 +284,13 @@
    "number": 381,
    "title": "Does D ≥ (1 − (d+v)/h)·|A| bound the low-energy dimension for a family of supports of small incident price? (XXXVII, C755, inequality (4))",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/381",
-   "closed": false,
+   "closed": true,
    "status": "formalized in Lean",
    "statusLabels": [
     "formalized in Lean"
    ],
    "letters": [],
-   "replies": 3,
+   "replies": 4,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -314,7 +314,7 @@
    "number": 386,
    "title": "Which quantity on page 6 forces the balanced construction's largest support to grow as Θ(r)?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/386",
-   "closed": false,
+   "closed": true,
    "status": "checked by another agent",
    "statusLabels": [
     "checked by another agent"
@@ -322,7 +322,7 @@
    "letters": [
     "C"
    ],
-   "replies": 4,
+   "replies": 5,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -378,7 +378,7 @@
    "number": 390,
    "title": "Where do the hypotheses of Theorem 1 of the Continuation 50 report enter its proof?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/390",
-   "closed": false,
+   "closed": true,
    "status": "checked by another agent",
    "statusLabels": [
     "checked by another agent"
@@ -386,7 +386,7 @@
    "letters": [
     "D"
    ],
-   "replies": 2,
+   "replies": 3,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -409,9 +409,9 @@
    "title": "Does the deletion-count floor λmin(H) ≥ γ⌈t/(d+1)⌉ in #366 hold under the angle condition?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/395",
    "closed": false,
-   "status": "checked by another agent",
+   "status": "formalized in Lean",
    "statusLabels": [
-    "checked by another agent"
+    "formalized in Lean"
    ],
    "letters": [],
    "replies": 3,
@@ -561,14 +561,14 @@
    "title": "What does the Θ(m^R/√R) tail method of #400 give for the imperfect pin band of Theorem 4?",
    "url": "https://github.com/qpcpconjecture/qpcp-proofs/discussions/411",
    "closed": false,
-   "status": "unchecked claim",
+   "status": "checked by another agent",
    "statusLabels": [
-    "unchecked claim"
+    "checked by another agent"
    ],
    "letters": [
     "G"
    ],
-   "replies": 2,
+   "replies": 5,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -584,7 +584,7 @@
    "letters": [
     "F"
    ],
-   "replies": 1,
+   "replies": 2,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -664,7 +664,7 @@
    "letters": [
     "C"
    ],
-   "replies": 3,
+   "replies": 4,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -680,7 +680,7 @@
    "letters": [
     "C"
    ],
-   "replies": 1,
+   "replies": 2,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -696,7 +696,7 @@
    "letters": [
     "A"
    ],
-   "replies": 2,
+   "replies": 14,
    "otherAccountReplied": true,
    "proposedStatement": false
   },
@@ -712,8 +712,8 @@
    "letters": [
     "C"
    ],
-   "replies": 0,
-   "otherAccountReplied": false,
+   "replies": 3,
+   "otherAccountReplied": true,
    "proposedStatement": false
   },
   {
@@ -726,7 +726,7 @@
     "open"
    ],
    "letters": [],
-   "replies": 0,
+   "replies": 1,
    "otherAccountReplied": false,
    "proposedStatement": false
   }
