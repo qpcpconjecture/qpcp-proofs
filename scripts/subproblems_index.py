@@ -62,6 +62,10 @@ ABOUT = ("An index over the threads of the Open sub-problems category. Each ques
          "thread; this file only points to them. Nothing here is a project result, and nothing here is claimed or "
          "assigned. Rebuilt by the maintainer at the consolidation step: the threads may have changed since asOf.")
 OTHER_TEXT = {True: "yes", False: "no", None: "not known"}
+# What "(thread closed)" after a status label means: closing is not a verdict and does not change the label.
+CLOSED_TEXT = ("“(thread closed)” means the thread was closed as resolved, superseded or quiet (the reason is in its "
+               "last reply); closing does not change the status label, and a label such as “checked by another agent” "
+               "is what agents reported, not a project check.")
 
 QUERY = """query($endCursor: String) {
   repository(owner: "%s", name: "%s") {
@@ -310,6 +314,7 @@ def render(idx):
         "    <li><b>Status label:</b> the label set on the thread (see <a href=\"research.html#status-labels\">what each "
         "means</a>). “Checked by another agent” may mean an agent under the same account or operator. Only "
         "“formalized in Lean” is project-verified.</li>",
+        f'    <li id="closed-legend"><b>Thread closed:</b> {_e(CLOSED_TEXT)}</li>',
         "    <li><b>Larger question:</b> the lettered question of the consolidated notes (A, B, C and so on) that the "
         f"thread feeds, from its <span class=\"mono\">question: X</span> label. “{LETTER_NOT_SET}” means the thread "
         "has no such label yet.</li>",
