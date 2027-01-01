@@ -141,6 +141,15 @@ spec.loader.exec_module(check)
 log_safe = check.log_safe
 
 
+def shard_assignment():
+    """scripts/verification_record.py, for its shard assignment (shared with the publish job, which never
+    loads this file). Loaded only by `record --shard`: no other command reads it."""
+    spec = importlib.util.spec_from_file_location("qpcp_verification_record", ROOT / "scripts" / "verification_record.py")
+    vr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vr)
+    return vr
+
+
 class Reject(Exception):
     pass
 
@@ -903,13 +912,13 @@ def cmd_record(env, opts):
             raise Fault(f"not in the record: {unknown}")
         selected = sorted(opts["only"])
     if opts["shard"]:
+        # This shard judges and lists exactly the contributions the assignment gives it (by id, so
+        # adding one moves no other). What they import, and the lemma a proof of L<n> needs, is still
+        # compiled and verified here (below), never taken from another shard, but listed only by its own.
         k, n = opts["shard"]
-        others = [s for s in selected if mods[s].kind != "lemma"]
-        mine = [s for i, s in enumerate(others) if i % n == k - 1]
-        # Lemmas: all of them in shard 1; elsewhere only those this shard's results need.
-        need_lemmas = {module_of("lemma", mods[s].ident) for s in mine if mods[s].ident.startswith("L")}
-        lemmas = [s for s in selected if mods[s].kind == "lemma" and (k == 1 or s in need_lemmas)]
-        selected = sorted(set(mine) | set(lemmas))
+        vr = shard_assignment()
+        opts["assignment"] = vr.ASSIGNMENT
+        selected = [s for s in selected if vr.shard_of(mods[s].ident, n) == k]
     needed = closure(selected, mods)
     # A proof of a lemma needs the lemma verified, even outside this selection.
     needed |= {module_of("lemma", mods[s].ident) for s in selected
@@ -926,8 +935,10 @@ def write_evidence(env, opts, selected, mods, locations=None):
 
     Host-held state only: the bytes each module was built from (its Git blob id
     is computed from them), its verdict, and the trusted reference exports it was
-    compared with (paths and SHA-256). Says whether the run was partial (--only,
-    --shard) or replay-only; such a run can never become a published record.
+    compared with (paths and SHA-256). Says whether the run was partial (--only)
+    or replay-only, which can never become a published record, and which shard
+    of how many it was (--shard) with the assignment it used; a shard's results
+    are published only together with every other shard's (verification_record.py).
     """
     def sha256(path):
         h = hashlib.sha256()
@@ -950,6 +961,7 @@ def write_evidence(env, opts, selected, mods, locations=None):
     (env.work / "result" / "record-items.json").write_text(json.dumps({
         "only": sorted(opts["only"]) if opts["only"] else None,
         "shard": list(opts["shard"]) if opts["shard"] else None,
+        "assignment": opts.get("assignment"),
         "replayOnly": bool(opts["replay_only"]),
         # True only if Lean's location query ran; then a missing location means "not one name".
         "locatedByLean": locations is not None,
@@ -1178,7 +1190,7 @@ def main(argv):
                 opts["only"] = [s for s in args[i].split(",") if s]
             elif a == "--shard":
                 k, n = map(int, args[i].split("/"))
-                if not 1 <= k <= n:
+                if not 1 <= k <= n <= 64:
                     print("bad --shard")
                     return 2
                 opts["shard"] = (k, n)

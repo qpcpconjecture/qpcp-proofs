@@ -257,7 +257,7 @@ check("3. the step uses the job's checkout (the merge tree at the repository roo
 check("3. no skip or masking: no continue-on-error, no `|| true`, no other condition",
       "continue-on-error" not in body and "|| true" not in body and body.count("if:") == 1, body)
 check("3. the required `check` needs the `pull request` job to succeed on the maintainer route",
-      "needs: [route, research, pull-request, attack-tests]" in WORKFLOW and 'maintainer:true)    want="skipped success success"' in WORKFLOW)
+      "needs: [route, research, pull-request, attack-tests, record, record-coverage]" in WORKFLOW and 'maintainer:true)    want="skipped success success success success"' in WORKFLOW)
 check("3. the job's condition runs it on the maintainer route",
       "if: needs.route.outputs.route == 'contribution' || needs.route.outputs.route == 'maintainer'" in pr_job)
 for path in ("research/decisions/def-tensor-norm.r1.json", "research/decision/def-tensor-norm.r1.json"):

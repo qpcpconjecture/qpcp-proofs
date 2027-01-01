@@ -506,8 +506,10 @@ def test_check_routes():
     check("7. the check job reads the route job's reason", cenv.get("IDENTITY_REASON") == "${{ needs.route.outputs.identity_reason }}", cenv)
 
     def final(route, flag, research, pr, attack, reason="", route_result="success"):
+        # The record shards and their coverage run where attack-tests runs (the maintainer route) and end as it does.
         e = {"ROUTE_RESULT": route_result, "ROUTE": route, "RESEARCH": research, "PULL_REQUEST": pr,
-             "ATTACK_TESTS": attack, "MAINTAINER_PR": flag, "IDENTITY_REASON": reason}
+             "ATTACK_TESTS": attack, "RECORD": attack, "RECORD_COVERAGE": attack,
+             "MAINTAINER_PR": flag, "IDENTITY_REASON": reason}
         p = subprocess.run(GH_BASH + [crun], capture_output=True, text=True, env=dict(os.environ, **e))
         return p.returncode, p.stdout + p.stderr
 
@@ -571,7 +573,7 @@ def test_check_static():
     check("7. every MAINTAINER_PR is the who step's or the route job's output",
           all(v in ("${{ steps.who.outputs.maintainer }}", "${{ needs.route.outputs.maintainer }}")
               for v in re.findall(r"MAINTAINER_PR: (.*)", CHECK_YML)), re.findall(r"MAINTAINER_PR: (.*)", CHECK_YML))
-    check("7. the check job takes the maintainer flag from route", "needs: [route, research, pull-request, attack-tests]" in J["check"]
+    check("7. the check job takes the maintainer flag from route", "needs: [route, research, pull-request, attack-tests, record, record-coverage]" in J["check"]
           and "MAINTAINER_PR: ${{ needs.route.outputs.maintainer }}" in J["check"])
 
 

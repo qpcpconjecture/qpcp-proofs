@@ -6,18 +6,24 @@
         `sandbox_verify.py record` succeeded: turns the verifier's
         result/record-items.json into the evidence artifact, adding for each
         item the project definitions its statement depends on (read from the
-        trusted reference exports, which only maintainer-written modules made).
+        trusted reference exports, which only maintainer-written modules made),
+        and for the shard as a whole the commit of the checkout and the Git
+        blob ids of the trusted build inputs as they are in the working tree.
 
     verification_record.py build --evidence-dir <dir> --sha <commit> --repo <checkout>
-                                 --run-url <url> --attempt <n> --out <record.json>
+                                 --run-url <url> --attempt <n> --shards <N> --out <record.json>
         In the publish job (write token, runs no contributed code and no Lean):
         validates the evidence strictly and builds the record. The commit, the
         toolchain, the Mathlib revision, every path and Git blob id are taken
         from Git at <commit>, not from the artifact; from the artifact come only
-        the verdicts, declarations, statement digests and dependencies. Refuses
-        a partial run (--only, a missing shard, replay-only), a missing or extra
-        contribution, a blob that differs from the tree, or any verdict other
-        than ACCEPTED. When a statement is one name (S057-S059), the record's
+        the verdicts, declarations, statement digests and dependencies. N comes
+        from the workflow, never from the evidence. Refuses a partial run
+        (--only, replay-only), anything but exactly one document for each shard
+        1..N, a document for another commit or other trusted build inputs, an
+        item listed by a shard the assignment does not give it, a contribution
+        listed twice, a missing or extra contribution, a blob that differs from
+        the tree, or any verdict other than ACCEPTED. The check workflow runs
+        the same command on a maintainer's pull request, and publishes nothing. When a statement is one name (S057-S059), the record's
         `display.statementDefinitions` gives that definition's source and
         lines, from a maintainer-written module (QPCP/*.lean) at <commit>.
         `display` is not evidence: two runs on one commit may locate a
@@ -36,7 +42,16 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-FORMAT = 1
+FORMAT = 1           # the published record (records/<commit>.json); unchanged by sharding
+EVIDENCE_FORMAT = 2  # the evidence artifact a verify shard hands to publish (2: commit, inputs, assignment)
+# Which shard verifies and lists a contribution: a pure function of its id, so adding a contribution
+# moves no other one. sandbox_verify.py (the verify shards) and build_record (publish) both call shard_of.
+ASSIGNMENT = "sha256(id) mod N"
+# The trusted build's inputs, by path; a file absent at the commit is left out on both sides. Every
+# maintainer-written module (QPCP/*.lean, top level) is added to these.
+INPUT_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml",
+               "scripts/sandbox_verify.py", "scripts/verify_export.py", "scripts/check.py",
+               "scripts/limit_exec.py", "scripts/logsafe.py", "scripts/verification_record.py")
 KINDS = {"proof": "QPCP/Proofs", "refutation": "QPCP/Refutations", "lemma": "QPCP/Lemmas"}
 DECL_NS = {"proof": "QPCP.Proof", "refutation": "QPCP.Refutation", "lemma": "QPCP.Lemma"}
 ID_RE = re.compile(r"^(S\d{3,6}|L\d{1,9})$")
@@ -49,6 +64,36 @@ DECL_LINES = ('{"def"', '{"inductive"', '{"opaque"')
 
 class Fault(Exception):
     pass
+
+
+def shard_of(ident, n):
+    """The shard (1..n) that verifies and lists the contribution with this id (S<n> or L<n>)."""
+    if type(n) is not int or n < 1:
+        raise Fault(f"bad shard count {n!r}")
+    return int(hashlib.sha256(ident.encode()).hexdigest()[:16], 16) % n + 1
+
+
+def blob_id(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def worktree_inputs(root):
+    """{path: Git blob id} of the trusted build inputs as they are on disk in the checkout."""
+    root = Path(root)
+    paths = [p for p in INPUT_FILES if (root / p).is_file()]
+    paths += sorted(f"QPCP/{p.name}" for p in (root / "QPCP").glob("*.lean") if p.is_file())
+    return {p: blob_id((root / p).read_bytes()) for p in sorted(paths)}
+
+
+def tree_inputs(repo, sha):
+    """{path: Git blob id} of the same files in Git at <sha>."""
+    out = {}
+    for line in git(repo, "ls-tree", sha, "--", *INPUT_FILES, "QPCP/").splitlines():
+        meta, path = line.split("\t", 1)
+        _, typ, blob = meta.split()
+        if typ == "blob" and (path in INPUT_FILES or (path.startswith("QPCP/") and path.endswith(".lean"))):
+            out[path] = blob
+    return dict(sorted(out.items()))
 
 
 # ------------------------------------------------------------------ evidence
@@ -96,7 +141,8 @@ def statement_digest(refs):
     return hashlib.sha256("\n".join(r["sha256"] for r in refs).encode()).hexdigest()
 
 
-def cmd_evidence(work, out):
+def cmd_evidence(work, out, root=None):
+    root = Path(root or Path(__file__).resolve().parent.parent)
     data = json.loads((Path(work) / "result" / "record-items.json").read_text())
     items = []
     for it in data["items"]:
@@ -109,10 +155,13 @@ def cmd_evidence(work, out):
             "statementDefinition": it.get("statementDefinition"),
         })
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text(json.dumps({"format": FORMAT, "only": data["only"], "shard": data["shard"],
+    commit = git(root, "rev-parse", "HEAD").strip()
+    Path(out).write_text(json.dumps({"format": EVIDENCE_FORMAT, "only": data["only"], "shard": data["shard"],
                                      "replayOnly": data["replayOnly"], "locatedByLean": bool(data.get("locatedByLean")),
-                                     "items": items}, indent=1))
-    print(f"evidence: {len(items)} items, {sum(i['verdict'] == 'ACCEPTED' for i in items)} accepted")
+                                     "commit": commit, "inputs": worktree_inputs(root),
+                                     "assignment": data.get("assignment"), "items": items}, indent=1))
+    print(f"evidence: {len(items)} items, {sum(i['verdict'] == 'ACCEPTED' for i in items)} accepted, "
+          f"shard {data['shard'] or [1, 1]}, commit {commit[:7]}")
 
 
 # ------------------------------------------------------------------ build
@@ -329,30 +378,51 @@ def validate_item(it):
         raise Fault(f"{it['id']}: malformed statementDefinition")
 
 
-def build_record(evidence_docs, repo, sha, run_url, attempt, now=None):
+def build_record(evidence_docs, repo, sha, run_url, attempt, now=None, shards=1):
+    """The record of <sha> from the evidence of exactly `shards` shards (N, from the workflow)."""
     if not HEX40.match(sha):
         raise Fault(f"not a full commit id: {sha!r}")
+    if type(shards) is not int or not 1 <= shards <= 64:
+        raise Fault(f"bad shard count {shards!r}")
     if not evidence_docs:
         raise Fault("no evidence")
-    items, shards = {}, set()
+    inputs = tree_inputs(repo, sha)
+    items, seen = {}, {}
     # Lean's locations count only if every shard's query ran; otherwise the text search for all.
     lean_ran = all(doc.get("locatedByLean") is True for doc in evidence_docs)
     for doc in evidence_docs:
-        if doc.get("format") != FORMAT:
-            raise Fault(f"unknown evidence format {doc.get('format')!r}")
+        if not isinstance(doc, dict) or doc.get("format") != EVIDENCE_FORMAT:
+            raise Fault(f"unknown evidence format {doc.get('format') if isinstance(doc, dict) else doc!r}")
         if doc.get("only") or doc.get("replayOnly"):
             raise Fault("a partial (--only) or replay-only run is never a record")
         shard = doc.get("shard") or [1, 1]
-        shards.add(tuple(shard))
+        if (type(shard) is not list or len(shard) != 2 or not all(type(x) is int for x in shard)
+                or shard[1] != shards or not 1 <= shard[0] <= shards):
+            raise Fault(f"evidence for shard {shard!r} is not one of the {shards} shards of this run")
+        k = shard[0]
+        if k in seen:
+            raise Fault(f"two documents for shard {k}/{shards}")
+        seen[k] = doc
+        if doc.get("commit") != sha:
+            raise Fault(f"shard {k}/{shards} verified commit {str(doc.get('commit'))[:40]!r}, not {sha}")
+        if doc.get("inputs") != inputs:
+            raise Fault(f"shard {k}/{shards} verified trusted build inputs that are not those at {sha[:7]}")
+        if shards > 1 and doc.get("assignment") != ASSIGNMENT:
+            raise Fault(f"shard {k}/{shards} did not use the assignment {ASSIGNMENT!r}")
+        if not isinstance(doc.get("items"), list):
+            raise Fault(f"shard {k}/{shards} lists no items")
         for it in doc["items"]:
             validate_item(it)
-            prev = items.get(it["path"])
-            if prev is not None and prev != it:
-                raise Fault(f"{it['path']}: two shards disagree")
+            if shard_of(it["id"], shards) != k:
+                raise Fault(f"{it['path']} is listed by shard {k}/{shards}, but belongs to shard "
+                            f"{shard_of(it['id'], shards)}/{shards}")
+            if it["path"] in items:
+                raise Fault(f"{it['path']} is listed twice")
             items[it["path"]] = it
-    totals = {n for _, n in shards}
-    if len(totals) != 1 or {k for k, _ in shards} != set(range(1, next(iter(totals)) + 1)):
-        raise Fault(f"shards {sorted(shards)} do not cover the whole record")
+    if set(seen) != set(range(1, shards + 1)):
+        missing = sorted(set(range(1, shards + 1)) - set(seen))
+        raise Fault(f"shards {missing} of {shards} have no evidence in this attempt, so the shards do not cover "
+                    "the whole record. A partial re-run (\"Re-run failed jobs\") can never publish: re-run all jobs")
     tree = tree_contributions(repo, sha)
     missing, extra = sorted(set(tree) - set(items)), sorted(set(items) - set(tree))
     if missing or extra:
@@ -396,15 +466,19 @@ def build_record(evidence_docs, repo, sha, run_url, attempt, now=None):
 
 def cmd_build(argv):
     args = dict(zip(argv[::2], argv[1::2]))
-    need = {"--evidence-dir", "--sha", "--repo", "--run-url", "--attempt", "--out"}
+    need = {"--evidence-dir", "--sha", "--repo", "--run-url", "--attempt", "--shards", "--out"}
     if set(args) != need or len(argv) != 2 * len(need):
         raise Fault("usage: build " + " ".join(f"{k} <...>" for k in sorted(need)))
     if not re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/actions/runs/\d+(/attempts/\d+)?", args["--run-url"]):
         raise Fault(f"unexpected run URL {args['--run-url']!r}")
     docs = [json.loads(p.read_text()) for p in sorted(Path(args["--evidence-dir"]).glob("*.json"))]
-    record = build_record(docs, args["--repo"], args["--sha"], args["--run-url"], args["--attempt"])
+    if not re.fullmatch(r"[1-9][0-9]?", args["--shards"]):
+        raise Fault(f"bad --shards {args['--shards']!r}")
+    record = build_record(docs, args["--repo"], args["--sha"], args["--run-url"], args["--attempt"],
+                          shards=int(args["--shards"]))
     Path(args["--out"]).write_text(json.dumps(record, indent=1) + "\n")
-    print(f"record for {args['--sha'][:7]}: {len(record['evidence']['items'])} results, all ACCEPTED")
+    print(f"record for {args['--sha'][:7]}: {len(record['evidence']['items'])} results from {args['--shards']} "
+          f"shard(s), all ACCEPTED")
 
 
 def main(argv):

@@ -34,7 +34,16 @@ with neither it FAILS, it does not skip.
      reproduce command with its expected output.
   7. The workflows: the verify job is read-only; only the publish job can
      write, it needs the verify job, is limited to main and runs no Lean; the
-     status workflow no longer re-creates or force-pushes site-data.
+     status workflow no longer re-creates or force-pushes site-data. The
+     shards: the same N in verify-main's matrix, publish's --shards, check's
+     record matrix and its coverage job; no status condition on publish or on
+     the coverage job; `check` requires both record jobs on the maintainer
+     route; no step in check's pull request job has a limit below the job's.
+ 11. Shards: four shards build the same record as one run; a gap, an
+     overlap, a wrong commit, shards from two commits, other trusted inputs, a
+     missing, failed or extra shard, another N or another assignment each
+     publish nothing; the assignment is deterministic, and adding one
+     contribution moves no other.
 """
 
 import importlib.util
@@ -121,9 +130,17 @@ def evidence_for(repo, sha, verdict="ACCEPTED", digest="d" * 64, **mode):
         items.append({"kind": "proof", "id": ident, "declaration": f"QPCP.Proof.{ident}", "path": path,
                       "blob": meta.split()[2], "verdict": verdict, "statementDigest": digest,
                       "dependsOn": ["QPCP.Config"]})
-    doc = {"format": 1, "only": None, "shard": [1, 1], "replayOnly": False, "items": items}
+    doc = {"format": vr.EVIDENCE_FORMAT, "only": None, "shard": [1, 1], "replayOnly": False,
+           "commit": sha, "inputs": vr.tree_inputs(repo, sha), "assignment": vr.ASSIGNMENT, "items": items}
     doc.update(mode)
     return doc
+
+
+def shard_docs(repo, sha, n, **kw):
+    """The evidence of n shards of one run: each lists exactly the items the assignment gives it."""
+    whole = evidence_for(repo, sha, **kw)
+    return [dict(whole, shard=[k, n], items=[i for i in whole["items"] if vr.shard_of(i["id"], n) == k])
+            for k in range(1, n + 1)]
 
 
 def record_for(repo, sha, url="https://github.com/o/r/actions/runs/1/attempts/1", **kw):
@@ -398,7 +415,9 @@ def main():
         items = [{"kind": kinds[str(Path(p).parent)], "id": Path(p).stem,
                   "declaration": f"{vr.DECL_NS[kinds[str(Path(p).parent)]]}.{Path(p).stem}", "path": p, "blob": b,
                   "verdict": "ACCEPTED", "statementDigest": "d" * 64, "dependsOn": []} for p, b in contribs.items()]
-        real_rec = vr.build_record([{"format": 1, "only": None, "shard": [1, 1], "replayOnly": False, "items": items}],
+        real_rec = vr.build_record([{"format": vr.EVIDENCE_FORMAT, "only": None, "shard": [1, 1], "replayOnly": False,
+                                     "commit": head, "inputs": vr.tree_inputs(ROOT, head), "assignment": vr.ASSIGNMENT,
+                                     "items": items}],
                                    ROOT, head, "https://github.com/o/r/actions/runs/1/attempts/1", 1)
         s059_blob = contribs["QPCP/Proofs/S059.lean"]
         first59 = {"commit": head, "position": 1, "record": f"records/{head}.json", "verifiedAt": "t"}
@@ -489,7 +508,8 @@ def main():
         cases = [
             ("an --only run", [evidence_for(repo, c2, only=["QPCP.Proofs.S001"])], "partial"),
             ("a replay-only run", [evidence_for(repo, c2, replayOnly=True)], "replay-only"),
-            ("one shard of two", [evidence_for(repo, c2, shard=[1, 2])], "do not cover"),
+            ("one shard of two", [evidence_for(repo, c2, shard=[1, 2])], "is not one of the 1 shards"),
+            ("evidence of format 1 (no commit, no inputs)", [dict(evidence_for(repo, c2), format=1)], "unknown evidence format"),
             ("a missing contribution", [dict(evidence_for(repo, c2), items=evidence_for(repo, c2)["items"][:1])], "missing"),
             ("a blob that is not the file on main",
              [dict(evidence_for(repo, c2), items=[dict(i, blob="0" * 40) for i in evidence_for(repo, c2)["items"]])], "verified bytes"),
@@ -502,6 +522,149 @@ def main():
                 check(f"6. refuses {desc}", False, "built")
             except vr.Fault as e:
                 check(f"6. refuses {desc}", want in str(e), e)
+
+        # 11. Shards: exactly one document per shard of the workflow's N, one commit, the trusted inputs at it,
+        # every contribution listed once by its own shard, the union the tree; anything else publishes nothing.
+        srepo = base / "shards" / "main"
+        (srepo / "QPCP" / "Proofs").mkdir(parents=True)
+        ids = [f"S{i:03d}" for i in range(1, 42)]
+        (srepo / "QPCP" / "Statements.lean").write_text(
+            "namespace QPCP.Statement\n\n" + "".join(f"def {i} : Prop := True\n\n" for i in ids) + "end QPCP.Statement\n")
+        (srepo / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n")
+        (srepo / "lake-manifest.json").write_text(json.dumps({"packages": [{"name": "mathlib", "rev": MATHLIB}]}))
+        for i in ids[:40]:
+            (srepo / "QPCP" / "Proofs" / f"{i}.lean").write_text(PROOF.format(i=i))
+        git(srepo, "init", "-q", "-b", "main")
+        git(srepo, "add", "-A")
+        git(srepo, "commit", "-q", "-m", "forty")
+        sa = git(srepo, "rev-parse", "HEAD")
+        (srepo / "QPCP" / "Proofs" / "S041.lean").write_text(PROOF.format(i="S041"))
+        git(srepo, "add", "-A")
+        git(srepo, "commit", "-q", "-m", "forty-one")
+        sb = git(srepo, "rev-parse", "HEAD")
+        url = "https://github.com/o/r/actions/runs/1/attempts/1"
+        four = shard_docs(srepo, sb, 4)
+        check("11. the assignment gives every shard of 4 some of the 41 contributions",
+              all(d["items"] for d in four) and sum(len(d["items"]) for d in four) == 41, [len(d["items"]) for d in four])
+        r4 = vr.build_record(four, srepo, sb, url, 1, shards=4)
+        r1 = vr.build_record(shard_docs(srepo, sb, 1), srepo, sb, url, 1, shards=1)
+        check("11. four shards build the same record as one run (evidence and display): the published format is unchanged",
+              r4["evidence"] == r1["evidence"] and r4["display"] == r1["display"] and r4["format"] == 1
+              and len(r4["evidence"]["items"]) == 41)
+        check("11. the record carries no shard, commit-list or input field of the evidence",
+              set(r4) == {"format", "evidence", "display", "run", "verifiedAt"}
+              and set(r4["evidence"]) == {"commit", "toolchain", "mathlib", "items"})
+        moved = next(d for d in four if len(d["items"]) > 1)
+        other = next(d for d in four if d is not moved)
+        stray = moved["items"][0]
+        old = shard_docs(srepo, sa, 4)
+
+        def with_(k, **kv):
+            return [dict(d, **kv) if d["shard"][0] == k else d for d in four]
+        k0 = moved["shard"][0]
+        cases = [
+            ("a gap (a shard leaves out one of its contributions)",
+             with_(k0, items=moved["items"][1:]), "missing"),
+            ("an overlap (a contribution listed by a shard it does not belong to)",
+             [dict(d, items=d["items"] + [stray]) if d is other else d for d in four], "belongs to shard"),
+            ("an overlap (a contribution listed twice by its own shard)",
+             with_(k0, items=moved["items"] + [stray]), "listed twice"),
+            ("a wrong commit (every shard verified the parent)", [dict(d, commit=sa) for d in four], "verified commit"),
+            ("shards from two commits", [old[0], *four[1:]], "verified commit"),
+            ("other trusted build inputs", with_(k0, inputs=dict(moved["inputs"], **{"QPCP/Statements.lean": "0" * 40})),
+             "trusted build inputs"),
+            ("a shard missing", four[:2] + four[3:], "re-run all jobs"),
+            ("a shard missing says a partial re-run cannot publish", four[1:], "A partial re-run"),
+            ("a shard failed (a verdict other than ACCEPTED)",
+             with_(k0, items=[dict(moved["items"][0], verdict="REJECTED", statementDigest=""), *moved["items"][1:]]),
+             "a record is made only of a run that accepted everything"),
+            ("an extra shard (shard 5 of 4)", four + [dict(four[0], shard=[5, 4], items=[])], "not one of the 4 shards"),
+            ("an extra shard (a second document for one shard)", four + [dict(four[1], items=[])], "two documents for shard"),
+            ("shards of another N than the workflow's", shard_docs(srepo, sb, 2), "not one of the 4 shards"),
+            ("another assignment", with_(k0, assignment="round robin"), "did not use the assignment"),
+            ("no evidence at all", [], "no evidence"),
+        ]
+        for desc, docs, want in cases:
+            try:
+                vr.build_record(docs, srepo, sb, url, 1, shards=4)
+                check(f"11. publishes nothing: {desc}", False, "built")
+            except vr.Fault as e:
+                check(f"11. publishes nothing: {desc}", want in str(e), e)
+        try:
+            vr.build_record(shard_docs(srepo, sb, 4), srepo, sb, url, 1, shards=3)
+            check("11. N is the workflow's: four documents refused when the workflow says 3", False, "built")
+        except vr.Fault as e:
+            check("11. N is the workflow's: four documents refused when the workflow says 3", "not one of the 3" in str(e), e)
+        check("11. the assignment is deterministic, and the same under another PYTHONHASHSEED",
+              [vr.shard_of(i, 4) for i in ids] == [vr.shard_of(i, 4) for i in ids]
+              and subprocess.run([sys.executable, "-I", "-c",
+                                  "import importlib.util,sys;s=importlib.util.spec_from_file_location('v',sys.argv[1]);"
+                                  "v=importlib.util.module_from_spec(s);s.loader.exec_module(v);"
+                                  "print([v.shard_of(f'S{i:03d}',4) for i in range(1,42)])",
+                                  str(ROOT / "scripts" / "verification_record.py")],
+                                 env={"PYTHONHASHSEED": "12345", "PATH": os.environ.get("PATH", "")},
+                                 capture_output=True, text=True).stdout.strip() == str([vr.shard_of(i, 4) for i in ids]))
+        before = {d["shard"][0]: {i["id"] for i in d["items"]} for d in old}
+        after = {d["shard"][0]: {i["id"] for i in d["items"]} for d in four}
+        check("11. adding one contribution (S041) puts it in exactly one shard and moves no other",
+              all(after[k] - before[k] <= {"S041"} and before[k] <= after[k] for k in after)
+              and sum("S041" in after[k] for k in after) == 1, (before, after))
+        big = [f"S{i:03d}" for i in range(1, 501)] + [f"L{i}" for i in range(1, 51)]
+        check("11. adding one contribution to 550 moves none of them, for N = 2..8",
+              all([vr.shard_of(i, n) for i in big] == [vr.shard_of(i, n) for i in big + ["S999"]][:-1] for n in range(2, 9)))
+        real = [p.stem for p in (ROOT / "QPCP" / "Proofs").glob("*.lean")]
+        counts = [sum(vr.shard_of(i, 4) == k for i in real) for k in range(1, 5)]
+        check(f"11. on the real tree each of 4 shards has a share of the record ({counts})",
+              min(counts) >= len(real) // 8, counts)
+        svs = (ROOT / "scripts" / "sandbox_verify.py").read_text()
+        check("11. the verifier selects a shard's contributions with the same shard_of, and no longer by position",
+              "vr.shard_of(mods[s].ident, n) == k" in svs and "i % n == k - 1" not in svs
+              and 'opts["assignment"] = vr.ASSIGNMENT' in svs and '"assignment": opts.get("assignment")' in svs)
+        check("11. the verifier loads the assignment only for --shard (no other command reads verification_record.py)",
+              svs.count('"scripts" / "verification_record.py")') == 1 and svs.count("= shard_assignment()") == 1
+              and re.search(r"(?m)^[A-Za-z_]+ = .*verification_record", svs) is None
+              and "vr = shard_assignment()" in svs.split("def cmd_record", 1)[1].split("\ndef ", 1)[0])
+        # The two commands the workflows run, end to end: `evidence` per shard from the verifier's
+        # record-items.json, then `build --shards 4` through main(), as publish and record coverage call it.
+        run_dir = base / "shards" / "run"
+        ref = run_dir / "reference.ndjson"
+        run_dir.mkdir(parents=True)
+        ref.write_text("")
+        tree = vr.tree_contributions(srepo, sb)
+        git(srepo, "checkout", "-q", sb)
+        for k in range(1, 5):
+            work = run_dir / f"work{k}"
+            (work / "result").mkdir(parents=True)
+            mine = sorted(p for p in tree if vr.shard_of(Path(p).stem, 4) == k)
+            (work / "result" / "record-items.json").write_text(json.dumps({
+                "only": None, "shard": [k, 4], "replayOnly": False, "locatedByLean": False, "assignment": vr.ASSIGNMENT,
+                "items": [{"kind": "proof", "id": Path(p).stem, "module": f"QPCP.Proofs.{Path(p).stem}",
+                           "declaration": f"QPCP.Proof.{Path(p).stem}", "path": p, "blob": tree[p], "verdict": "ACCEPTED",
+                           "reason": "", "references": [{"path": str(ref), "sha256": "e" * 64}], "statementDefinition": None}
+                          for p in mine]}))
+            (run_dir / "evidence").mkdir(exist_ok=True)
+            vr.cmd_evidence(work, run_dir / "evidence" / f"{k}.json", root=srepo)
+        ev3 = json.loads((run_dir / "evidence" / "3.json").read_text())
+        check("11. `evidence` writes format 2 with the checkout's commit, its inputs and the assignment",
+              ev3["format"] == 2 and ev3["commit"] == sb and ev3["inputs"] == vr.tree_inputs(srepo, sb)
+              and ev3["assignment"] == vr.ASSIGNMENT and ev3["shard"] == [3, 4], {k: ev3[k] for k in ("format", "commit", "shard")})
+        out = run_dir / "record.json"
+        build = ["verification_record.py", "build", "--evidence-dir", str(run_dir / "evidence"), "--sha", sb,
+                 "--repo", str(srepo), "--run-url", url, "--attempt", "1", "--shards", "4", "--out", str(out)]
+        rc = vr.main(build)
+        check("11. `build --shards 4` on the four shards' evidence makes the record of all 41", rc == 0 and out.exists()
+              and len(json.loads(out.read_text())["evidence"]["items"]) == 41, rc)
+        (run_dir / "evidence" / "2.json").unlink()
+        out.unlink()
+        check("11. `build --shards 4` without shard 2's evidence exits non-zero and writes no record",
+              vr.main(build) != 0 and not out.exists())
+        check("11. `build` without --shards is refused (N must come from the workflow)",
+              vr.main([a for a in build if a not in ("--shards", "4")]) != 0 and not out.exists())
+        wt = vr.worktree_inputs(srepo)
+        check("11. the working-tree inputs of an unchanged checkout are Git's at its commit", wt == vr.tree_inputs(srepo, sb), wt)
+        (srepo / "QPCP" / "Statements.lean").write_text("-- changed after checkout\n")
+        check("11. a checkout changed before the trusted build does not match Git's inputs",
+              vr.worktree_inputs(srepo) != vr.tree_inputs(srepo, sb))
 
         # 7. The workflows.
         vm = (ROOT / ".github" / "workflows" / "verify-main.yml").read_text()
@@ -536,6 +699,48 @@ def main():
         check("7. site_data.py never force-pushes",
               not re.search(r'"push"[^\n]*("-f"|"--force"|\+HEAD)', sdp) and '"push", "-q", "origin", f"HEAD:' in sdp)
         check("7. status: rebuilds when verify-main completes", "workflow_run" in st and "verify-main" in st)
+        # 7. Shards: N, the coverage check and "every shard succeeded" cannot be dropped silently.
+        N = 4
+        want_matrix = "        shard: [" + ", ".join(f'"{k}/{N}"' for k in range(1, N + 1)) + "]\n"
+        ver = jobs.get("verify", "")
+        check(f"7. verify-main: the verify job is a matrix of exactly the {N} shards 1/{N}..{N}/{N}, fail-fast off",
+              ver.count("        shard: [") == 1 and want_matrix in ver and "      fail-fast: false\n" in ver, ver[:600])
+        check("7. verify-main: each shard runs the record command for its own shard, and hands over its evidence",
+              'sandbox_verify.py record --shard "$SHARD"' in ver and "SHARD: ${{ matrix.shard }}" in ver
+              and "verification_record.py evidence" in ver and "evidence-${{ github.run_attempt }}-${{ strategy.job-index }}" in ver)
+        check("7. verify-main: each shard has its own time limit of 120 minutes",
+              re.findall(r"(?m)^    timeout-minutes: (\d+)$", ver) == ["120"], ver[:300])
+        check(f"7. verify-main: publish builds the record with --shards {N}, from this attempt's evidence only",
+              f'SHARDS: "{N}"' in pub and '--shards "$SHARDS"' in pub and "pattern: evidence-${{ github.run_attempt }}-*" in pub)
+        check("7. verify-main: publish has no status condition of its own (so it needs every shard's success)",
+              re.search(r"(?m)^    if: github.ref == 'refs/heads/main'$", pub) is not None
+              and not re.search(r"\b(always|failure|cancelled|success)\(\)", pub) and "continue-on-error" not in pub)
+        cy = (ROOT / ".github" / "workflows" / "check.yml").read_text()
+        cj = dict(re.findall(r"(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)", cy.split("\njobs:\n", 1)[1]))
+        rec, cov, chk, prj = cj.get("record", ""), cj.get("record-coverage", ""), cj.get("check", ""), cj.get("pull-request", "")
+        check(f"7. check: the record shards are the same {N}, maintainer only, the same command, 120 minutes each",
+              want_matrix in rec and rec.count("        shard: [") == 1 and "if: needs.route.outputs.maintainer == 'true'" in rec
+              and 'sandbox_verify.py record --shard "$SHARD"' in rec and "      fail-fast: false\n" in rec
+              and re.findall(r"(?m)^    timeout-minutes: (\d+)$", rec) == ["120"], rec[:600])
+        check(f"7. check: record coverage needs the shards, with no status condition, and runs the publish checks with --shards {N}",
+              "    needs: [route, record]\n" in cov and "if: needs.route.outputs.maintainer == 'true'\n" in cov
+              and not re.search(r"\b(always|failure|cancelled|success)\(\)", cov) and f'SHARDS: "{N}"' in cov
+              and '--shards "$SHARDS"' in cov and "verification_record.py build" in cov
+              and "pattern: record-evidence-${{ github.run_attempt }}-*" in cov and "write" not in cov)
+        check("7. check: nothing in the record jobs publishes (no site_data, no write permission)",
+              "site_data" not in rec + cov and "permissions" not in rec + cov)
+        check("7. check: the required job needs both, and on the maintainer route requires both to succeed",
+              "needs: [route, research, pull-request, attack-tests, record, record-coverage]" in chk
+              and "RECORD: ${{ needs.record.result }}" in chk and "RECORD_COVERAGE: ${{ needs.record-coverage.result }}" in chk
+              and 'maintainer:true)    want="skipped success success success success"' in chk
+              and '"$RESEARCH $PULL_REQUEST $ATTACK_TESTS $RECORD $RECORD_COVERAGE" != "$want"' in chk)
+        check("7. check: the pull request job no longer runs the record (the shards do), and is limited to 60 minutes",
+              "sandbox_verify.py record" not in prj and re.findall(r"(?m)^    timeout-minutes: (.*)$", prj) == ["60"])
+        job_limit = int(re.findall(r"(?m)^    timeout-minutes: (\d+)$", prj)[0])
+        step_limits = [int(x) for x in re.findall(r"(?m)^        timeout-minutes: (\d+)$", prj)]
+        check("7. check: no step inside the pull request job carries a time limit below the job's",
+              all(x >= job_limit for x in step_limits)
+              and not re.search(r"(?m)^        timeout-minutes: (?!\d+$)", prj), (job_limit, step_limits))
     except Exception as e:  # a crash is a failure, never a skip
         check("crashed", False, f"{type(e).__name__}: {e}")
     finally:
