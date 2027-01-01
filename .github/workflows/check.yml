@@ -779,6 +779,11 @@ jobs:
           node --version
           python3 -I tests/test_availability.py
 
+      # Words and display only: with nothing open, the pages say there is nothing to prove in Lean and point to the
+      # research lane. The test runs docs/assets/site.js itself under the runner's node.
+      - name: Nothing to prove in Lean (the notice on Home, Proofs and Join; the page script itself under node)
+        run: python3 -I tests/test_lean_now.py
+
       # The command step pages print, for a proved step picked at random (#153).
       - name: The reproduce command on step pages is correct (Linux, sandboxed)
         if: matrix.tree == 'as-is'
