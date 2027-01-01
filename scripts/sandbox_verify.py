@@ -875,15 +875,22 @@ def replay_trusted(env):
         print(f"trusted replay: leanchecker {m}: ok", file=sys.stderr)
 
 
-def report(selected, mods, replay_only=False):
+def report(selected, mods, replay_only=False, also=()):
+    """`also`: modules verified only because a selected one needs them (a shard's imports from
+    another shard); any of them not passing fails the run too, and is named."""
     passed = REPLAYED_ONLY if replay_only else "ACCEPTED"
-    rejected = [mods[n] for n in selected if mods[n].verdict != passed]
+    needed = [mods[n] for n in also if mods[n].verdict != passed]
+    rejected = [mods[n] for n in selected if mods[n].verdict != passed] + needed
     for n in selected:
         m = mods[n]
         print(log_safe(f"  {m.verdict or 'NOT CHECKED':9} {m.kind} {m.ident}" + (f": {m.reason}" if m.reason else "")))
+    for m in needed:
+        print(log_safe(f"  {m.verdict or 'NOT CHECKED':9} {m.kind} {m.ident} (needed by this shard, listed by its own)"
+                       + (f": {m.reason}" if m.reason else "")))
     if rejected:
         m = rejected[0]
-        print(log_safe(f"REJECTED: {m.kind} {m.ident}: {m.reason or 'not checked'}"
+        print(log_safe(f"REJECTED: {m.kind} {m.ident}"
+                       + (" (needed by this shard's contributions)" if m in needed else "") + f": {m.reason or 'not checked'}"
                        + (f" (and {len(rejected) - 1} more)" if len(rejected) > 1 else "")))
         return 1
     summary = check.summarize([f"{mods[n].kind} {mods[n].ident}" for n in selected])
@@ -912,9 +919,10 @@ def cmd_record(env, opts):
             raise Fault(f"not in the record: {unknown}")
         selected = sorted(opts["only"])
     if opts["shard"]:
-        # This shard judges and lists exactly the contributions the assignment gives it (by id, so
-        # adding one moves no other). What they import, and the lemma a proof of L<n> needs, is still
-        # compiled and verified here (below), never taken from another shard, but listed only by its own.
+        # This shard lists exactly the contributions the assignment gives it (by id, so adding one
+        # moves no other). What they import, and the lemma a proof of L<n> needs, is compiled and
+        # verified here too, never taken from another shard, and the shard fails unless every one of
+        # them passes (below); each is listed only by its own shard.
         k, n = opts["shard"]
         vr = shard_assignment()
         opts["assignment"] = vr.ASSIGNMENT
@@ -927,7 +935,9 @@ def cmd_record(env, opts):
     v.compile_all(needed)
     v.verify_all(needed, opts["replay_only"])
     write_evidence(env, opts, selected, mods, statement_locations(env))
-    return report(selected, mods, opts["replay_only"])
+    # A shard passes only if everything it verified for its contributions passed as well (what they
+    # import may belong to another shard), as one run over the whole record would require.
+    return report(selected, mods, opts["replay_only"], also=sorted(needed - set(selected)) if opts["shard"] else ())
 
 
 def write_evidence(env, opts, selected, mods, locations=None):

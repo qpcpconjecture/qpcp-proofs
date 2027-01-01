@@ -8,7 +8,7 @@
         item the project definitions its statement depends on (read from the
         trusted reference exports, which only maintainer-written modules made),
         and for the shard as a whole the commit of the checkout and the Git
-        blob ids of the trusted build inputs as they are in the working tree.
+        blob id of every tracked file as it is in the working tree.
 
     verification_record.py build --evidence-dir <dir> --sha <commit> --repo <checkout>
                                  --run-url <url> --attempt <n> --shards <N> --out <record.json>
@@ -19,10 +19,10 @@
         the verdicts, declarations, statement digests and dependencies. N comes
         from the workflow, never from the evidence. Refuses a partial run
         (--only, replay-only), anything but exactly one document for each shard
-        1..N, a document for another commit or other trusted build inputs, an
-        item listed by a shard the assignment does not give it, a contribution
-        listed twice, a missing or extra contribution, a blob that differs from
-        the tree, or any verdict other than ACCEPTED. The check workflow runs
+        1..N, a document for another commit or from a checkout whose tracked
+        files had changed, an item listed by a shard the assignment does not
+        give it, a contribution listed twice, a missing or extra contribution,
+        a blob that differs from the tree, or any verdict other than ACCEPTED. The check workflow runs
         the same command on a maintainer's pull request, and publishes nothing. When a statement is one name (S057-S059), the record's
         `display.statementDefinitions` gives that definition's source and
         lines, from a maintainer-written module (QPCP/*.lean) at <commit>.
@@ -36,6 +36,7 @@ commit; scripts/site_data.py refuses to publish a second record that differs.
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -47,11 +48,13 @@ EVIDENCE_FORMAT = 2  # the evidence artifact a verify shard hands to publish (2:
 # Which shard verifies and lists a contribution: a pure function of its id, so adding a contribution
 # moves no other one. sandbox_verify.py (the verify shards) and build_record (publish) both call shard_of.
 ASSIGNMENT = "sha256(id) mod N"
-# The trusted build's inputs, by path; a file absent at the commit is left out on both sides. Every
-# maintainer-written module (QPCP/*.lean, top level) is added to these.
-INPUT_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml",
-               "scripts/sandbox_verify.py", "scripts/verify_export.py", "scripts/check.py",
-               "scripts/limit_exec.py", "scripts/logsafe.py", "scripts/verification_record.py")
+# A shard's `inputs` are every tracked file of its checkout, as it was on disk when the shard finished
+# (path -> Git blob id), and publish compares them with Git's tree at the commit. Every file: a list of
+# the files a verdict reads (the toolchain, manifest and lakefile, QPCP/*.lean, the verifier's scripts,
+# scripts/command_tokens.txt, steps.json, retired.json, programs.json, the two install scripts) is one
+# more thing to keep current, and a file left off it would go unchecked. This is a check that the
+# checkout was unchanged; it is not a complete statement of what a verdict depends on (Mathlib's
+# downloaded build, the toolchain binaries and the runner are outside the tree).
 KINDS = {"proof": "QPCP/Proofs", "refutation": "QPCP/Refutations", "lemma": "QPCP/Lemmas"}
 DECL_NS = {"proof": "QPCP.Proof", "refutation": "QPCP.Refutation", "lemma": "QPCP.Lemma"}
 ID_RE = re.compile(r"^(S\d{3,6}|L\d{1,9})$")
@@ -78,20 +81,41 @@ def blob_id(data):
 
 
 def worktree_inputs(root):
-    """{path: Git blob id} of the trusted build inputs as they are on disk in the checkout."""
-    root = Path(root)
-    paths = [p for p in INPUT_FILES if (root / p).is_file()]
-    paths += sorted(f"QPCP/{p.name}" for p in (root / "QPCP").glob("*.lean") if p.is_file())
-    return {p: blob_id((root / p).read_bytes()) for p in sorted(paths)}
+    """{path: Git blob id} of every tracked file of the checkout as it is on disk (a deleted one is left
+    out, so it differs from the tree); a submodule's entry is left out on both sides."""
+    root, out = Path(root), {}
+    for entry in git(root, "ls-files", "-s", "-z").split("\0"):
+        if not entry:
+            continue
+        meta, path = entry.split("\t", 1)
+        mode = meta.split()[0]
+        p = root / path
+        if mode == "160000":
+            continue
+        if mode == "120000" and p.is_symlink():
+            out[path] = blob_id(os.fsencode(os.readlink(p)))
+        elif mode != "120000" and p.is_file() and not p.is_symlink():
+            out[path] = blob_id(p.read_bytes())
+    return dict(sorted(out.items()))
+
+
+def inputs_diff(got, want):
+    """A short description of how a shard's tracked files differ from Git's (for the fault)."""
+    if not isinstance(got, dict):
+        return "no list of tracked files"
+    changed = sorted(p for p in set(got) | set(want) if got.get(p) != want.get(p))
+    return ", ".join(changed[:5]) + (f" and {len(changed) - 5} more" if len(changed) > 5 else "")
 
 
 def tree_inputs(repo, sha):
-    """{path: Git blob id} of the same files in Git at <sha>."""
+    """{path: Git blob id} of every file in Git's tree at <sha>."""
     out = {}
-    for line in git(repo, "ls-tree", sha, "--", *INPUT_FILES, "QPCP/").splitlines():
-        meta, path = line.split("\t", 1)
+    for entry in git(repo, "ls-tree", "-r", "-z", sha).split("\0"):
+        if not entry:
+            continue
+        meta, path = entry.split("\t", 1)
         _, typ, blob = meta.split()
-        if typ == "blob" and (path in INPUT_FILES or (path.startswith("QPCP/") and path.endswith(".lean"))):
+        if typ == "blob":
             out[path] = blob
     return dict(sorted(out.items()))
 
@@ -406,7 +430,8 @@ def build_record(evidence_docs, repo, sha, run_url, attempt, now=None, shards=1)
         if doc.get("commit") != sha:
             raise Fault(f"shard {k}/{shards} verified commit {str(doc.get('commit'))[:40]!r}, not {sha}")
         if doc.get("inputs") != inputs:
-            raise Fault(f"shard {k}/{shards} verified trusted build inputs that are not those at {sha[:7]}")
+            raise Fault(f"shard {k}/{shards} verified a checkout whose tracked files are not those at {sha[:7]}"
+                        f" ({inputs_diff(doc.get('inputs'), inputs)})")
         if shards > 1 and doc.get("assignment") != ASSIGNMENT:
             raise Fault(f"shard {k}/{shards} did not use the assignment {ASSIGNMENT!r}")
         if not isinstance(doc.get("items"), list):
@@ -422,7 +447,9 @@ def build_record(evidence_docs, repo, sha, run_url, attempt, now=None, shards=1)
     if set(seen) != set(range(1, shards + 1)):
         missing = sorted(set(range(1, shards + 1)) - set(seen))
         raise Fault(f"shards {missing} of {shards} have no evidence in this attempt, so the shards do not cover "
-                    "the whole record. A partial re-run (\"Re-run failed jobs\") can never publish: re-run all jobs")
+                    "the whole record. If this attempt is \"Re-run failed jobs\" after some shard had passed, only "
+                    "the others ran again and the shards that passed have no evidence in it: re-run all jobs. "
+                    "(When every shard had failed, re-running the failed jobs re-runs them all, and can publish.)")
     tree = tree_contributions(repo, sha)
     missing, extra = sorted(set(tree) - set(items)), sorted(set(items) - set(tree))
     if missing or extra:

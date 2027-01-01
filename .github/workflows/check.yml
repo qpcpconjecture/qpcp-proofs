@@ -559,8 +559,9 @@ jobs:
 
   # Runs only if every shard succeeded (the implicit success()), and succeeds only
   # if their evidence is exactly one document per shard 1..4 of this attempt, for
-  # this commit and its trusted build inputs, together every contribution on it
-  # once, all ACCEPTED: the checks publish makes. It writes nothing anywhere.
+  # this commit, each from a checkout whose tracked files were Git's at it, together
+  # every contribution on it once, all ACCEPTED: the checks publish makes. It
+  # writes nothing anywhere.
   record-coverage:
     needs: [route, record]
     if: needs.route.outputs.maintainer == 'true'
@@ -588,8 +589,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/evidence-all"
+          shopt -s nullglob
+          found=("$RUNNER_TEMP"/evidence/*/evidence.json)
+          if [ "${#found[@]}" -eq 0 ]; then
+            echo "::error::no evidence of attempt $ATTEMPT: no shard ran in this attempt (\"Re-run failed jobs\" after only record coverage failed re-runs record coverage alone). Re-run all jobs."
+            exit 1
+          fi
           n=0
-          for f in "$RUNNER_TEMP"/evidence/*/evidence.json; do n=$((n + 1)); cp "$f" "$RUNNER_TEMP/evidence-all/$n.json"; done
+          for f in "${found[@]}"; do n=$((n + 1)); cp "$f" "$RUNNER_TEMP/evidence-all/$n.json"; done
           python3 -I scripts/verification_record.py build --evidence-dir "$RUNNER_TEMP/evidence-all" \
             --sha "$SHA" --repo . --run-url "$RUN_URL" --attempt "$ATTEMPT" --shards "$SHARDS" --out "$RUNNER_TEMP/record.json"
 

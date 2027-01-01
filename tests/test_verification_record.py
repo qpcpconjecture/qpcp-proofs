@@ -40,13 +40,18 @@ with neither it FAILS, it does not skip.
      the coverage job; `check` requires both record jobs on the maintainer
      route; no step in check's pull request job has a limit below the job's.
  11. Shards: four shards build the same record as one run; a gap, an
-     overlap, a wrong commit, shards from two commits, other trusted inputs, a
-     missing, failed or extra shard, another N or another assignment each
-     publish nothing; the assignment is deterministic, and adding one
-     contribution moves no other.
+     overlap, a wrong commit, shards from two commits, a checkout whose
+     tracked files changed (any tracked file, the ones the record path reads
+     named), a missing, failed or extra shard, another N or another
+     assignment each publish nothing; the assignment is deterministic, and
+     adding one contribution moves no other; a shard fails when a module it
+     imports from another shard is rejected (the real record command with a
+     stand-in verifier), though it lists only its own.
 """
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -523,7 +528,7 @@ def main():
             except vr.Fault as e:
                 check(f"6. refuses {desc}", want in str(e), e)
 
-        # 11. Shards: exactly one document per shard of the workflow's N, one commit, the trusted inputs at it,
+        # 11. Shards: exactly one document per shard of the workflow's N, one commit, the tracked files at it,
         # every contribution listed once by its own shard, the union the tree; anything else publishes nothing.
         srepo = base / "shards" / "main"
         (srepo / "QPCP" / "Proofs").mkdir(parents=True)
@@ -571,10 +576,14 @@ def main():
              with_(k0, items=moved["items"] + [stray]), "listed twice"),
             ("a wrong commit (every shard verified the parent)", [dict(d, commit=sa) for d in four], "verified commit"),
             ("shards from two commits", [old[0], *four[1:]], "verified commit"),
-            ("other trusted build inputs", with_(k0, inputs=dict(moved["inputs"], **{"QPCP/Statements.lean": "0" * 40})),
-             "trusted build inputs"),
+            ("a checkout whose tracked files had changed", with_(k0, inputs=dict(moved["inputs"], **{"QPCP/Statements.lean": "0" * 40})),
+             "tracked files are not those at"),
+            ("a shard with no list of tracked files", with_(k0, inputs=None), "no list of tracked files"),
             ("a shard missing", four[:2] + four[3:], "re-run all jobs"),
-            ("a shard missing says a partial re-run cannot publish", four[1:], "A partial re-run"),
+            ("a shard missing says why a partial re-run cannot publish", four[1:],
+             "after some shard had passed, only the others ran again and the shards that passed have no evidence in it"),
+            ("a shard missing says a re-run of every failed shard can publish", four[1:],
+             "When every shard had failed, re-running the failed jobs re-runs them all, and can publish"),
             ("a shard failed (a verdict other than ACCEPTED)",
              with_(k0, items=[dict(moved["items"][0], verdict="REJECTED", statementDigest=""), *moved["items"][1:]]),
              "a record is made only of a run that accepted everything"),
@@ -660,11 +669,128 @@ def main():
               vr.main(build) != 0 and not out.exists())
         check("11. `build` without --shards is refused (N must come from the workflow)",
               vr.main([a for a in build if a not in ("--shards", "4")]) != 0 and not out.exists())
+        # 11. A shard fails when anything in its closure fails, though it lists only its own contributions:
+        # the real `record --shard` command, with a stand-in verifier (no Lean, no sandbox).
+        sv = load("sandbox_verify")
+        a_id = next(i for i in ids if vr.shard_of(i, 4) != vr.shard_of("S002", 4))
+        b_id, ka, kb = "S002", vr.shard_of(a_id, 4), vr.shard_of("S002", 4)
+
+        def stub_mod(ident, imports=()):
+            m = sv.Module.__new__(sv.Module)
+            m.kind, m.ident, m.name = "proof", ident, f"QPCP.Proofs.{ident}"
+            m.rel, m.data = Path("QPCP/Proofs") / f"{ident}.lean", f"-- {ident}\n".encode()
+            m.imports = ["QPCP.Statements", *imports]
+            m.verdict, m.reason, m.export, m.references, m.deps = None, "", None, [], []
+            return m
+
+        def run_record(shard, rejected=(), replay_only=False):
+            mods = {m.name: m for m in [stub_mod(i, [f"QPCP.Proofs.{b_id}"] if i == a_id else []) for i in ids[:10] + [a_id]]}
+            seen = {}
+
+            class StubVerifier:
+                def __init__(self, env, mods_, jobs):
+                    self.mods = mods_
+
+                def compile_all(self, names):  # every module compiles
+                    seen["compiled"] = set(names)
+
+                def verify_all(self, names, replay_only=False):
+                    seen["verified"] = set(names)
+                    for n in names:
+                        m = self.mods[n]
+                        if m.ident in rejected:
+                            m.verdict, m.reason = "REJECTED", "stand-in: rejected at verification"
+                        else:
+                            m.verdict = sv.REPLAYED_ONLY if replay_only else "ACCEPTED"
+
+            class StubEnv:
+                work = run_dir / f"stub-{len(list(run_dir.glob('stub-*')))}"
+
+                def setup(self):
+                    (self.work / "result").mkdir(parents=True)
+
+                def trusted_build(self):
+                    pass
+            saved = (sv.tree_modules, sv.Verifier, sv.replay_trusted, sv.statement_locations)
+            sv.tree_modules, sv.Verifier = (lambda: mods), StubVerifier
+            sv.replay_trusted, sv.statement_locations = (lambda env: None), (lambda env: None)
+            env, out = StubEnv(), io.StringIO()
+            try:
+                with contextlib.redirect_stdout(out):
+                    rc = sv.cmd_record(env, {"skip_scan": True, "only": None, "shard": shard, "jobs": 1,
+                                             "replay_only": replay_only})
+            finally:
+                sv.tree_modules, sv.Verifier, sv.replay_trusted, sv.statement_locations = saved
+            listed = [i["id"] for i in json.loads((env.work / "result" / "record-items.json").read_text())["items"]]
+            return rc, listed, seen, out.getvalue()
+        rc, listed, seen, out = run_record((ka, 4), rejected={b_id})
+        check(f"11. a cross-shard import is in the closure shard {ka} compiles and verifies ({a_id} imports {b_id} of shard {kb})",
+              f"QPCP.Proofs.{b_id}" in seen["compiled"] and f"QPCP.Proofs.{b_id}" in seen["verified"], seen)
+        check(f"11. shard {ka} fails when {b_id} (shard {kb}) compiles but is rejected at verification, and names it",
+              rc == 1 and f"REJECTED: proof {b_id} (needed by this shard's contributions)" in out, (rc, out[-400:]))
+        check(f"11. ... and its evidence still lists only its own contributions ({a_id}, ACCEPTED), not {b_id}",
+              a_id in listed and b_id not in listed and all(vr.shard_of(i, 4) == ka for i in listed), listed)
+        rc, listed, _, out = run_record((ka, 4))
+        check(f"11. control: with {b_id} accepted, shard {ka} passes", rc == 0 and out.rstrip().splitlines()[-1].startswith("ACCEPTED"),
+              (rc, out[-300:]))
+        rc, _, _, out = run_record((ka, 4), replay_only=True)
+        check("11. control: a replay-only shard whose closure replayed still exits 3, never 0", rc == 3, (rc, out[-300:]))
+        rc1, listed1, _, out1 = run_record((1, 1), rejected={b_id})
+        rc0, listed0, _, out0 = run_record(None, rejected={b_id})
+        check("11. with one shard nothing changes: the same exit, listing and output as an unsharded run",
+              rc1 == rc0 == 1 and listed1 == listed0 and out1 == out0 and "needed by this shard" not in out1, (rc1, rc0))
         wt = vr.worktree_inputs(srepo)
         check("11. the working-tree inputs of an unchanged checkout are Git's at its commit", wt == vr.tree_inputs(srepo, sb), wt)
         (srepo / "QPCP" / "Statements.lean").write_text("-- changed after checkout\n")
         check("11. a checkout changed before the trusted build does not match Git's inputs",
               vr.worktree_inputs(srepo) != vr.tree_inputs(srepo, sb))
+        git(srepo, "checkout", "-q", "--", ".")
+        # 11. The inputs are every tracked file, not a list: each file the record path reads (the
+        # toolchain files, the maintainer modules, the verifier's scripts, the files check.py reads and
+        # the two install scripts the jobs run) and any other tracked file, changed, deleted or added
+        # to the index in the shard's checkout, makes build refuse, naming it.
+        READ_BY_THE_RECORD = ["lean-toolchain", "lake-manifest.json", "lakefile.toml", "QPCP/Statements.lean",
+                              "scripts/sandbox_verify.py", "scripts/verify_export.py", "scripts/check.py",
+                              "scripts/limit_exec.py", "scripts/logsafe.py", "scripts/verification_record.py",
+                              "scripts/command_tokens.txt", "steps.json", "retired.json", "programs.json",
+                              "scripts/install_elan.sh", "scripts/install_sandbox.sh"]
+        real_inputs = vr.tree_inputs(ROOT, git(ROOT, "rev-parse", "HEAD"))
+        check("11. every file the record path reads is tracked at HEAD, so it is among the shard's inputs",
+              all(f in real_inputs for f in READ_BY_THE_RECORD) and len(real_inputs) == len(git(ROOT, "ls-tree", "-r", "--name-only", "HEAD").splitlines()),
+              [f for f in READ_BY_THE_RECORD if f not in real_inputs])
+        for f in READ_BY_THE_RECORD + ["README.md"]:
+            (srepo / f).parent.mkdir(parents=True, exist_ok=True)
+            if not (srepo / f).exists():
+                (srepo / f).write_text(f"stand-in for {f}\n")
+        git(srepo, "add", "-A")
+        git(srepo, "commit", "-q", "-m", "the files the record path reads")
+        sc = git(srepo, "rev-parse", "HEAD")
+        base_docs = shard_docs(srepo, sc, 4)
+        vr.build_record(base_docs, srepo, sc, url, 1, shards=4)
+
+        def refused_with(inputs, name):
+            try:
+                vr.build_record([dict(d, inputs=inputs) if d["shard"][0] == k0 else d for d in base_docs], srepo, sc, url, 1, shards=4)
+                return False
+            except vr.Fault as e:
+                return "tracked files are not those at" in str(e) and name in str(e)
+        bad = []
+        for f in READ_BY_THE_RECORD + ["README.md"]:
+            data = (srepo / f).read_bytes()
+            (srepo / f).write_bytes(data + b"\n-- changed\n")
+            changed = refused_with(vr.worktree_inputs(srepo), f)
+            (srepo / f).unlink()
+            deleted = refused_with(vr.worktree_inputs(srepo), f)
+            (srepo / f).write_bytes(data)
+            if not (changed and deleted):
+                bad.append(f)
+        check("11. changing or deleting any one of them (or README.md, on no list) makes build refuse, naming it", bad == [], bad)
+        (srepo / "new.txt").write_text("added\n")
+        git(srepo, "add", "new.txt")
+        check("11. a file added to the checkout's index makes build refuse", refused_with(vr.worktree_inputs(srepo), "new.txt"))
+        git(srepo, "rm", "-q", "--cached", "new.txt")
+        (srepo / "new.txt").unlink()
+        check("11. the unchanged checkout matches again", vr.worktree_inputs(srepo) == vr.tree_inputs(srepo, sc))
 
         # 7. The workflows.
         vm = (ROOT / ".github" / "workflows" / "verify-main.yml").read_text()
@@ -736,6 +862,35 @@ def main():
               and '"$RESEARCH $PULL_REQUEST $ATTACK_TESTS $RECORD $RECORD_COVERAGE" != "$want"' in chk)
         check("7. check: the pull request job no longer runs the record (the shards do), and is limited to 60 minutes",
               "sandbox_verify.py record" not in prj and re.findall(r"(?m)^    timeout-minutes: (.*)$", prj) == ["60"])
+        check("7. no continue-on-error in the verify, record or coverage jobs, nor in publish",
+              all("continue-on-error" not in body for body in (ver, rec, cov, pub)))
+        check("7. check: each record shard's upload name carries the run attempt and its matrix index",
+              "name: record-evidence-${{ github.run_attempt }}-${{ strategy.job-index }}\n" in rec)
+        check("7. the coverage job and publish check the evidence against github.sha, the commit the shards checked out",
+              re.search(r"(?m)^          SHA: \$\{\{ github\.sha \}\}$", cov) is not None
+              and re.search(r"(?m)^          SHA: \$\{\{ github\.sha \}\}$", pub) is not None
+              and '--sha "$SHA"' in cov and '--sha "$SHA"' in pub)
+
+        def run_block(body, step):
+            part = body.split(f"      - name: {step}\n", 1)[1]
+            block = part.split("        run: |\n", 1)[1]
+            return "".join(l[10:] + "\n" for l in block.split("\n") if l.startswith("          ") or not l.strip()).split("\n\n")[0]
+        guards = {"publish": run_block(pub, "Build the record (exactly the 4 shards of this attempt, together the whole tree)"),
+                  "record coverage": run_block(cov, "The shards cover the record exactly once (not published)")}
+        for job, script in guards.items():
+            tmp = Path(tempfile.mkdtemp(dir=base))
+            (tmp / "evidence").mkdir()
+            envs = {"RUNNER_TEMP": str(tmp), "ATTEMPT": "2", "SHARDS": "4", "SHA": "c" * 40, "RUN_URL": "u",
+                    "PATH": os.environ.get("PATH", "")}
+            r = subprocess.run(["bash", "-e", "-c", script], cwd=tmp, env=envs, capture_output=True, text=True)
+            check(f"7. {job}: with no evidence of this attempt (a re-run of {job} alone) the step says so and to re-run all jobs",
+                  r.returncode != 0 and "::error::no evidence of attempt 2" in r.stdout and "Re-run all jobs" in r.stdout
+                  and "No such file" not in r.stderr, (r.returncode, r.stdout, r.stderr))
+            (tmp / "evidence" / "record-evidence-2-0").mkdir()
+            (tmp / "evidence" / "record-evidence-2-0" / "evidence.json").write_text("{}")
+            r = subprocess.run(["bash", "-e", "-c", script], cwd=tmp, env=envs, capture_output=True, text=True)
+            check(f"7. {job}: with evidence, the guard lets the step copy it and go on to build",
+                  (tmp / "evidence-all" / "1.json").exists() and "no evidence" not in r.stdout, (r.stdout, r.stderr))
         job_limit = int(re.findall(r"(?m)^    timeout-minutes: (\d+)$", prj)[0])
         step_limits = [int(x) for x in re.findall(r"(?m)^        timeout-minutes: (\d+)$", prj)]
         check("7. check: no step inside the pull request job carries a time limit below the job's",
