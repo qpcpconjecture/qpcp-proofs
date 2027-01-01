@@ -814,6 +814,21 @@ def test_main_and_age():
             mut(c, n)
             w.update(verify_runs=[n, c, vrun(801)])
         refused(f"h. {name}", m, contains=nosup)
+    # The superseded test reads the immediate successor by id only, never any later run: here 804 was created
+    # a second after 802's cancellation, but 803, the next run by id, was created long before it.
+    refused("h. superseded is decided by the immediate successor by id, not by a later run that fits the window",
+            verify(vrun(804, None, "queued", created_at=vt(850)), vrun(803, None, "queued", created_at=vt(803)),
+                   vrun(802, "cancelled", updated_at=vt(850, -1)), vrun(801)), contains="verify-main run 802 on main " + nosup)
+    refused("h. the same, listed out of order (sorted by id before the successor is taken)",
+            verify(vrun(801), vrun(804, None, "queued", created_at=vt(850)), vrun(802, "cancelled", updated_at=vt(850, -1)),
+                   vrun(803, None, "queued", created_at=vt(803))), contains="verify-main run 802 on main " + nosup)
+    passes("h. the same without 803: 804 is then the immediate successor, created within the window",
+           verify(vrun(804, None, "queued", created_at=vt(850)), vrun(802, "cancelled", updated_at=vt(850, -1)), vrun(801)))
+    # A sharded verify-main run with one shard at its time limit concludes `cancelled` (as a `check` run with one
+    # job at its limit did, 52931234316), long after the run waiting behind it was created: not superseded.
+    refused("h. a run with one timed-out shard (run conclusion cancelled) over an older success",
+            verify(vrun(803, None, "in_progress", created_at=vt(803)), vrun(802, "cancelled", updated_at=vt(900)), vrun(801)),
+            contains="verify-main run 802 on main " + nosup)
     refused("h. a superseded cancelled run that was a re-run (attempt 2): the re-run guard still refuses",
             verify(vrun(803, None, "in_progress"), vrun(802, "cancelled", run_attempt=2), vrun(801)),
             contains="is a re-run without a verdict")

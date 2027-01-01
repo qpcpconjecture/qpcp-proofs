@@ -315,8 +315,16 @@ on `main` succeeds again. To clear it:
 - Otherwise start `verify-main` on `main` by hand (Actions, `verify-main`,
   Run workflow). It tests `main`'s current tip.
 - Re-running the failed run is right only for a failure explained as flaky:
-  a re-run tests the same commit again.
-- A re-run left cancelled clears only with a new run started by hand.
+  a re-run tests the same commit again. Use **Re-run all jobs**. "Re-run
+  failed jobs" re-runs only the failed shards. If any shard had passed, that
+  partial re-run cannot publish: the shards that passed have no evidence in
+  the new attempt, so `publish` refuses and the run stays red. If every
+  shard had failed, it re-runs them all and can publish. If only `publish`
+  failed, it re-runs `publish` alone, which stops with "no evidence of
+  attempt N" ("Sharded verification" below).
+- A re-run left cancelled clears only with a new run started by hand. If a
+  cancelled run also has a red shard, read that shard's log first: it may be
+  a real rejection, which a new run will not clear.
 - A red that is explained but reproducible clears only with a green run.
   Setting `PROOF_MERGE` to `off` stops the merger, and clears nothing.
 
@@ -426,11 +434,15 @@ hourly: eight from 29 December 00:16 to 31 December 00:00 UTC.
 ### The required check
 
 The ruleset on `main` requires one status, `check`. In the `check` workflow
-that is a final job which needs both other jobs, runs whatever happens to
+that is a final job which needs the other jobs, runs whatever happens to
 them, and fails unless:
 
 - `pull-request` (the contribution check, or on your own pull requests the
-  whole record) succeeded, and
+  scan of the whole tree) succeeded,
+- on your own pull requests, all four `record (K/4)` shards and `record
+  coverage` succeeded (the whole record, re-checked exactly as `verify-main`
+  does, and the shards' evidence covering every contribution once; nothing is
+  published), or, on a contributor's, both were skipped, and
 - `attack-tests` succeeded on your own pull requests, or was skipped on a
   contributor's. That is the only allowed skip: its positive controls run
   Lean files from `tests/` unsandboxed on purpose, so it never runs on a
@@ -441,11 +453,17 @@ So on your own pull requests the required check takes as long as its slowest
 job. `automerge.py` still reads the conclusion of the workflow named `check`,
 which is unchanged.
 
-The `pull-request` job may run 60 minutes on a contributor's pull request,
-because `verify-main` pays what one contribution costs again on every later
-run, and 300 minutes (as `verify-main`) on yours, where it re-checks the whole
-record. That time grows with the record: 109 to 115 minutes for 183 proofs on
-31 December 2026, and sharding is not done.
+The `pull-request` job may run 60 minutes, on every route: on a
+contributor's pull request because `verify-main` pays what one contribution
+costs again on every later run, and on yours because it no longer re-checks
+the record (until January 2027 it did, with a limit of 300 minutes). Each
+`record` shard may run 120 minutes, like `verify-main`'s. A failing or
+cancelled shard, or a coverage failure, makes `check` red with "for the
+maintainer route the jobs must be ... = skipped success success success
+success"; clear it as for `verify-main` ("Sharded verification"), with
+"Re-run all jobs". That re-runs every job of the check, both `attack-tests`
+legs included, so one failed record shard costs a whole check again: the
+check of #693 took 78 minutes and about 290 runner-minutes.
 
 To confirm that a failing attack-tests job blocks a merge: open a throwaway
 pull request of your own that makes one attack test fail (for example, add
@@ -675,15 +693,17 @@ the id to `retired.json` if the statement itself is at fault.
 - `tests/run_tests.sh` keeps the known attacks as regression tests. It runs on
   your own pull requests, along with honest proof, lemma and refutation
   fixtures and forged exports.
-- The record check costs about a minute per contribution (compile, replay,
-  export, two checks), run three at a time. When the record grows past a few
-  hundred contributions, split `verify-main` into shards (its `matrix.shard`
-  list; `sandbox_verify.py record --shard K/N`). The `verify` job's time limit
-  was raised from 180 to 300 minutes on 31 December 2026, when it took up to
-  118 minutes for 183 contributions; `check`'s `pull-request` job has the
-  same limit on your own pull requests. That is headroom only: sharding is the
-  real fix, and it has not been done. There is no cache of verified
+- The record check costs a median of about 1.4 minutes of work per
+  contribution (compile, replay, export, two checks), run three at a time, and
+  the cost per proof is rising with proof size. It is sharded (see
+  "Sharded verification"): four shards of at most 120 minutes each. What still
+  grows is each shard's time, with the record. There is no cache of verified
   exports; if one is added, only main's own trusted workflow may write it.
+- `attack-tests` took 62 to 98.5 minutes per leg (28 December 2026 to
+  1 January 2027) against its limit of 120, the worst margin 18%. It does not
+  grow with the record (it is the test suite), and its spread is runner noise.
+  Leave the limit; if a leg passes about 105 minutes, look at which step grew
+  before raising it.
 - Scheduled runs have been unreliable on this repository, so every workflow
   is event-driven, and timers are only backstops: `automerge` runs after
   `check`, `review-relay` and `claim`; `claim` releases lapsed claims itself
@@ -739,6 +759,99 @@ answer to a fault.
 
 ## Verification records
 
+### Sharded verification
+
+Since January 2027 the record is verified in four parallel shards, in
+`verify-main` (`verify (1/4)` to `verify (4/4)`) and on your own pull requests
+in `check` (`record (1/4)` to `record (4/4)`, then `record coverage`):
+
+- **Assignment.** A contribution belongs to shard
+  `sha256(id) mod N + 1` (`verification_record.shard_of`). It depends only on
+  the contribution's id, so adding a proof changes no other proof's shard. It
+  balances by count only roughly (38, 50, 56 and 56 of the 200 proofs on
+  1 January 2027), not by cost.
+- **What a shard verifies.** Each shard is its own runner. It runs the same
+  sandbox, its own trusted build and replay (about a minute), and the same
+  acceptance rule per contribution. It lists only its own contributions.
+  Anything they import (another proof, or the lemma a proof of L<n> needs) is
+  compiled and verified again inside the shard, never taken from another
+  shard, and the shard fails unless that passes too, as one run over the
+  whole record would. It is listed only by its own shard.
+- **What it hands over.** An evidence artifact, format 2: its shard, the
+  commit it checked out, the Git blob id of every tracked file as it was on
+  disk when the shard finished, the assignment, and its items. The tracked
+  files are a check that the checkout was unchanged: `publish` compares them
+  with `git ls-tree` at the commit. They are not a complete statement of what
+  a verdict depends on: Mathlib's downloaded build, the toolchain binaries
+  and the runner are outside the tree. Every tracked file, not a list, so
+  that no file a verdict reads can be left off one (those the record path
+  reads, from the toolchain files to `steps.json` and the install scripts,
+  are named in `tests/test_verification_record.py`).
+- **What publishes.** `publish` (in `check`: `record coverage`, which
+  publishes nothing) runs only if every shard succeeded. It then requires:
+  - exactly one document for each shard 1..4 of this attempt;
+  - every document for this commit, from a checkout whose tracked files
+    were Git's at it;
+  - every item listed by the shard the assignment gives it, and listed once;
+  - together, exactly the contributions in the tree;
+  - everything ACCEPTED.
+
+  Anything else is a fault and nothing is written. N is written twice in each
+  workflow, in the matrix and as `SHARDS` for `--shards`, and
+  `tests/test_verification_record.py` pins all four places to the same N. The
+  published record's format is unchanged: four shards build exactly the
+  record one run would.
+- **Timings.** The whole record took 92 to 128 minutes in one job, with 183
+  to 200 proofs, from 30 December 2026 to 1 January 2027. The same commit
+  varied by up to 21 minutes between runners. Expected: the average shard
+  takes about 32 minutes (113 ÷ 4 + 4), and the slowest about 38 (about 30%
+  of the whole record's time, by the measured cost of each proof, plus about
+  4 minutes of setup). One run so far, not a measurement: the check of #693
+  (run 53133347139, 200 proofs), whose shards of 38, 50, 56 and 56 items
+  took 23.4, 37.3, 40.6 and 42.3 minutes. That is 143.6 runner-minutes, 19 to
+  39 more than the two single-job runs of `verify-main` on the same proofs
+  (104.7 and 124.4 minutes on 13a47d8).
+- **What each failure looks like, and how to clear it.**
+  - *A shard fails* (a contribution rejected, one it imports rejected, a
+    fault): that shard is red, `publish` does not run, and the run concludes
+    failure, or cancelled if another shard of the run timed out or was
+    cancelled. Rule h refuses
+    merges, the site keeps the last record, and newer proofs show "pending".
+    Read the shard's log, then revert or explain, as for any red run.
+  - *A shard times out, or is cancelled*: GitHub concludes the whole run
+    `cancelled`, as it did for a `check` run with one job at its limit on
+    31 December 2026. `publish` does not run. Rule h reads this as a
+    cancellation not superseded by a newer run, and refuses. If a cancelled
+    run also has a red shard, read that shard's log first: it may be a real
+    rejection, which a new run will not clear. Otherwise start `verify-main`
+    by hand, and if a shard nears its limit, raise N.
+  - *Re-run failed jobs*: **after some shard had passed, it cannot
+    publish.** Only the failed shards run again, the shards that passed have
+    no evidence in the new attempt, and `publish` refuses with "shards [..]
+    of 4 have no evidence in this attempt ... re-run all jobs". The fix is
+    **Re-run all jobs** (or a new run by hand). If every shard had failed,
+    "Re-run failed jobs" re-runs all of them, and can publish; that is
+    correct.
+  - *Only `publish` failed* (for example, a rejected push to `site-data`):
+    "Re-run failed jobs" re-runs `publish` alone, with no shard in the new
+    attempt, and it stops with "no evidence of attempt N ... Re-run all
+    jobs". Do that. (`record coverage` in `check` behaves the same way.)
+  - *A gap, an overlap, an extra shard, another commit or a changed checkout*:
+    `publish` refuses with the reason. None of these should happen without a
+    change to the workflow or the scripts; treat it as a bug in that change.
+- **Raising N.** Change the matrix and `SHARDS` together in `verify-main.yml`
+  and in `check.yml`'s `record` and `record-coverage` jobs, then the `N` the
+  pin test checks. A new N moves most contributions to other shards once;
+  that is expected. Do it when the slowest shard passes about 80 minutes.
+  The 120-minute limit is reached when the slowest shard's work, about 0.30
+  of the whole record's single-job time T, plus 15% runner noise and 4
+  minutes of setup, reaches 120: 0.30 × T × 1.15 + 4 = 120 gives T ≈ 336
+  minutes. T is about 113 minutes at 200 proofs, so there are about 223
+  minutes left. At the average marginal cost from 106 to 200 proofs (about
+  45 seconds of single-job time per proof) that is about 300 more proofs,
+  **about 500 in all**. If new proofs cost twice that average, it is about
+  350. That second figure is a scenario, not a measurement.
+
 `verify-main` turns every successful verification of a commit of `main` into a
 record (#113), and the site takes "proved" and "refuted" only from the latest
 record:
@@ -752,7 +865,9 @@ record:
   after every verify job succeeded. It checks out main's scripts, runs no Lean
   and no contributed code, and runs `verification_record.py build`. That
   re-derives the commit, toolchain, Mathlib revision, paths and blobs from Git,
-  and refuses a partial or replay-only run, a missing shard or contribution, a
+  and refuses a partial or replay-only run, anything but one document for
+  each shard, a document for another commit or from a changed checkout, a
+  contribution in the wrong shard or listed twice, a missing contribution, a
   blob that is not the file on main, or any verdict but ACCEPTED. Then
   `scripts/site_data.py publish-record` writes `records/<commit>.json` and moves
   `latest.json`;

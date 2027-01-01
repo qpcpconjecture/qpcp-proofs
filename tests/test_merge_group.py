@@ -175,7 +175,7 @@ def test_triggers():
     check("1. no other job is called `check`", all(m is None or m.group(1).strip() != "check" for j, m in names.items() if j != "check"),
           {j: m.group(1) for j, m in names.items() if m})
     check("1. `check` still needs every routed job, runs always, and has no event condition",
-          "    needs: [route, research, pull-request, attack-tests]\n    if: always()\n" in c + "\n"
+          "    needs: [route, research, pull-request, attack-tests, record, record-coverage]\n    if: always()\n" in c + "\n"
           and "event_name" not in c, c[:300])
     check("1. concurrency: the pull request's number as before, the queue ref for a merge group",
           "  group: check-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: true" in CHECK_YML)

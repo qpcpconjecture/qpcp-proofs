@@ -390,15 +390,20 @@ def protection_problems(view, repository_id, base_ref):
 JOB_NAMES = {"group": "merge group", "route": "route", "research": "research record",
              "pull-request": "pull request", "check": "check"}
 ATTACK = "attack-tests"
+# The maintainer route's record shards (`record (K/N)`, or `record` when skipped unexpanded) and their
+# coverage job: like attack-tests, never run for an outside author, so absent or skipped.
+RECORD, RECORD_COVERAGE = "record", "record coverage"
 
 
 def route_table(check_yml):
-    """{"contribution:false": {"research": c, "pull-request": c, "attack-tests": c}, ...} from the
-    trusted check.yml's own final gate (the one place the route's job set is decided)."""
+    """{"contribution:false": {"research": c, "pull-request": c, "attack-tests": c, "record": c,
+    "record-coverage": c}, ...} from the trusted check.yml's own final gate (the one place the route's
+    job set is decided)."""
     text = check_yml.decode() if isinstance(check_yml, bytes) else check_yml
     out = {}
-    for route, a, b, c in re.findall(r'^\s+([a-z]+:(?:true|false))\)\s+want="(\w+) (\w+) (\w+)"', text, re.M):
-        out[route] = {"research": a, "pull-request": b, "attack-tests": c}
+    for route, a, b, c, d, e in re.findall(
+            r'^\s+([a-z]+:(?:true|false))\)\s+want="(\w+) (\w+) (\w+) (\w+) (\w+)"', text, re.M):
+        out[route] = {"research": a, "pull-request": b, "attack-tests": c, "record": d, "record-coverage": e}
     for key, name in JOB_NAMES.items():
         if key != "check" and not re.search(rf"^\s+name: {re.escape(name)}\s*$", text, re.M):
             return {}
@@ -422,8 +427,8 @@ def expected_jobs(check_yml, event):
             required[name] = "success"
         else:
             inapplicable.append(name)
-    if t["attack-tests"] == "success":
-        return None                     # an outside author's route never runs attack-tests
+    if "success" in (t["attack-tests"], t["record"], t["record-coverage"]):
+        return None                     # an outside author's route never runs attack-tests or the record shards
     optional = {}
     if event == "merge_group":
         required["merge group"] = "success"
@@ -434,7 +439,8 @@ def expected_jobs(check_yml, event):
 
 def jobs_problems(jobs, attempt, want):
     """Every listed job is known and in the attempt; required jobs succeeded; jobs of other routes
-    (research, every attack-tests leg however GitHub names it) are absent or skipped."""
+    (research, every attack-tests leg and every record shard however GitHub names them, record coverage) are
+    absent or skipped."""
     if want is None:
         return ["the trusted check.yml's route table could not be read: the job set is unknown"]
     if type(jobs) is not dict:
@@ -450,7 +456,8 @@ def jobs_problems(jobs, attempt, want):
         j = jobs.get(name)
         if j is not None and (j.get("attempt") != attempt or j.get("conclusion") != concl):
             p.append(f"the job {name!r} is {j.get('conclusion')} in attempt {j.get('attempt')}, not {concl} in {attempt}")
-    other = [n for n in jobs if n in want["inapplicable"] or n == ATTACK or n.startswith(ATTACK + " (")]
+    other = [n for n in jobs if n in want["inapplicable"] or n == ATTACK or n.startswith(ATTACK + " (")
+             or n in (RECORD, RECORD_COVERAGE) or n.startswith(RECORD + " (")]
     for n in other:
         if jobs[n].get("conclusion") != "skipped" or jobs[n].get("attempt") != attempt:
             p.append(f"{n!r} belongs to another route and must be skipped (or absent), not {jobs[n].get('conclusion')}")

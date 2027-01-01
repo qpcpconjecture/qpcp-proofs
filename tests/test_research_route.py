@@ -236,8 +236,9 @@ def test_workflow():
     text = (ROOT / ".github/workflows/check.yml").read_text()
     J = jobs(text)
     # `group` runs on merge_group only (tests/test_merge_group.py).
-    check("3. the jobs: group, route, research, pull-request, attack-tests, check",
-          set(J) == {"group", "route", "research", "pull-request", "attack-tests", "check"}, sorted(J))
+    check("3. the jobs: group, route, research, pull-request, attack-tests, record, record-coverage, check",
+          set(J) == {"group", "route", "research", "pull-request", "attack-tests", "record", "record-coverage", "check"},
+          sorted(J))
     r = J.get("research", "")
     check("3. the research job runs only on the research route", "if: needs.route.outputs.route == 'research'" in r)
     check("3. the research job checks out the base commit, never the pull request's",
@@ -254,13 +255,17 @@ def test_workflow():
     check("3. the full job never runs on the research route (nor on unknown identity)",
           "needs: route" in pr and "if: needs.route.outputs.route == 'contribution' || needs.route.outputs.route == 'maintainer'" in pr, pr[:300])
     tm = re.findall(r"^    timeout-minutes: (.*)$", pr, re.M)
-    check("3. the full job's time limit: 300 on the maintainer route only (the route job's maintainer=true), "
-          "60 otherwise, as verify-main's verify job has 300",
-          tm == ["${{ needs.route.outputs.maintainer == 'true' && 300 || 60 }}"]
-          and re.search(r"^    timeout-minutes: 300$", (ROOT / ".github/workflows/verify-main.yml").read_text(), re.M) is not None, tm)
+    check("3. the full job's time limit: 60 on every route (the record is re-checked in the `record` shards, "
+          "never in this job)", tm == ["60"], tm)
+    rec = J.get("record", "")
+    check("3. the record shards: 120 minutes each, as verify-main's verify shards",
+          re.findall(r"^    timeout-minutes: (.*)$", rec, re.M) == ["120"]
+          and re.search(r"^    timeout-minutes: 120$", (ROOT / ".github/workflows/verify-main.yml").read_text(), re.M) is not None,
+          rec[:300])
     for name, body in J.items():
         if any(x in body for x in LEAN):
-            ok = name == "attack-tests" or "if: needs.route.outputs.route == 'contribution' || needs.route.outputs.route == 'maintainer'" in body
+            ok = ((name in ("attack-tests", "record") and "if: needs.route.outputs.maintainer == 'true'" in body)
+                  or "if: needs.route.outputs.route == 'contribution' || needs.route.outputs.route == 'maintainer'" in body)
             check(f"3. the Lean steps in job `{name}` are skipped on the research route", ok)
     check("3. attack-tests still runs only on the maintainer's pull requests (the route job's maintainer output)",
           "needs: route" in J.get("attack-tests", "") and "if: needs.route.outputs.maintainer == 'true'" in J.get("attack-tests", ""))
@@ -269,7 +274,8 @@ def test_workflow():
     check("3. no permission is added: the top-level `contents: read`, and read-only for the merge_group-only `group` job",
           perms == ["permissions:", "  contents: read", "    permissions:", "      contents: read", "      pull-requests: read"]
           and J["group"].count("permissions:") == 1 and "      pull-requests: read" in J["group"], perms)
-    check("3. the required status is still the job named `check`", "\n  check:\n" in text and "needs: [route, research, pull-request, attack-tests]" in J.get("check", ""))
+    check("3. the required status is still the job named `check`",
+          "\n  check:\n" in text and "needs: [route, research, pull-request, attack-tests, record, record-coverage]" in J.get("check", ""))
 
 
 # ------------------------------------------------------------------ 4. the aggregate logic, executed
@@ -286,16 +292,29 @@ def test_aggregate():
     allowed = {("research", "false", "success", "success", "skipped", "skipped"),
                ("contribution", "false", "success", "skipped", "success", "skipped"),
                ("maintainer", "true", "success", "skipped", "success", "success")}
+    # The record shards and their coverage: both succeed on the maintainer route, both are skipped elsewhere.
+    rec_want = {"true": ("success", "success"), "false": ("skipped", "skipped")}
+
+    def passes(rt, mp, route_res, research, prj, att, rec, cov):
+        env = dict(os.environ, ROUTE=rt, MAINTAINER_PR=mp, ROUTE_RESULT=route_res, RESEARCH=research,
+                   PULL_REQUEST=prj, ATTACK_TESTS=att, RECORD=rec, RECORD_COVERAGE=cov)
+        return subprocess.run(["bash", "-c", "set -euo pipefail\n" + script], env=env, capture_output=True,
+                              text=True).returncode == 0
     wrong = []
     for rt, mp, route_res, research, prj, att in itertools.product(("research", "contribution", "maintainer", "", "other"),
                                                                     ("true", "false"), results, results, results, results):
-        env = dict(os.environ, ROUTE=rt, MAINTAINER_PR=mp, ROUTE_RESULT=route_res, RESEARCH=research,
-                   PULL_REQUEST=prj, ATTACK_TESTS=att)
-        p = subprocess.run(["bash", "-c", "set -euo pipefail\n" + script], env=env, capture_output=True, text=True)
         want = (rt, mp, route_res, research, prj, att) in allowed
-        if (p.returncode == 0) != want:
-            wrong.append((rt, mp, route_res, research, prj, att, p.returncode))
+        if passes(rt, mp, route_res, research, prj, att, *rec_want[mp]) != want:
+            wrong.append((rt, mp, route_res, research, prj, att))
     check(f"4. the aggregate passes exactly the 3 allowed combinations of 2,560", not wrong, wrong[:5])
+    wrong = []
+    for combo in sorted(allowed):
+        for rec, cov in itertools.product(results, results):
+            if passes(*combo, rec, cov) != ((rec, cov) == rec_want[combo[1]]):
+                wrong.append((*combo, rec, cov))
+    check("4. for each allowed route, exactly one outcome of the record shards and their coverage passes: both "
+          "succeeded on the maintainer route (a failed, cancelled or skipped shard fails `check`), both skipped elsewhere",
+          not wrong, wrong[:5])
 
 
 def main():

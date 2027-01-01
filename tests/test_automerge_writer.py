@@ -552,6 +552,35 @@ blocked(lambda w, s: s["evidence"]["jobs"].update({"extra": {"attempt": 1, "conc
         "a job the workflow does not define")
 blocked(lambda w, s: s["evidence"]["jobs"].update({"attack-tests": {"attempt": 1, "conclusion": "failure"}}),
         "an unexpanded attack-tests job that failed")
+# The maintainer route's record shards and their coverage job (check.yml since sharding): on a contributor's
+# run they are skipped (unexpanded, modelled as `record`, as attack-tests is) or absent, exactly like
+# attack-tests; anything else blocks, as for attack-tests. (Expanded names such as `record (1/4)` exist only
+# when the shards run, on the maintainer route; the snapshot schema refuses "/" in a job name in any case.)
+for jname in ("record", "record coverage"):
+    for concl in ("success", "failure", "cancelled"):
+        blocked(lambda w, s, jname=jname, concl=concl: s["evidence"]["jobs"].update({jname: {"attempt": 1, "conclusion": concl}}),
+                f"the maintainer-only job {jname!r} {concl} on a contributor's run")
+for name, mut in (("record coverage skipped, the record shards absent",
+                   lambda j: j.update({"record coverage": {"attempt": 1, "conclusion": "skipped"}})),
+                  ("one unexpanded skipped record job and record coverage skipped",
+                   lambda j: j.update({"record": {"attempt": 1, "conclusion": "skipped"},
+                                       "record coverage": {"attempt": 1, "conclusion": "skipped"}}))):
+    w, st = World(), Store()
+    mut(w.snaps[PR]["evidence"]["jobs"])
+    run(w, st)
+    check(f"5. maintainer-only record jobs are not required: {name}: enqueued", len(w.enqueued) == 1, ops(st))
+check("5. the route table is read from check.yml's five-column gate, one entry per route",
+      W.route_table(CHECK_YML) == {
+          "research:false": {"research": "success", "pull-request": "skipped", "attack-tests": "skipped",
+                             "record": "skipped", "record-coverage": "skipped"},
+          "contribution:false": {"research": "skipped", "pull-request": "success", "attack-tests": "skipped",
+                                 "record": "skipped", "record-coverage": "skipped"},
+          "maintainer:true": {"research": "skipped", "pull-request": "success", "attack-tests": "success",
+                              "record": "success", "record-coverage": "success"}}, W.route_table(CHECK_YML))
+check("5. a contribution route that ran the record shards gives no job set (never a guess)",
+      W.expected_jobs(CHECK_YML.replace(b'contribution:false) want="skipped success skipped skipped skipped"',
+                                        b'contribution:false) want="skipped success skipped success skipped"'),
+                      "pull_request") is None)
 for name, mut in (("the attack-tests legs absent", lambda j: [j.pop(k) for k in list(j) if k.startswith("attack-tests")]),
                   ("research absent", lambda j: j.pop("research record")),
                   ("merge group absent on pull-request evidence (route, which needs it, succeeded)", lambda j: j.pop("merge group")),

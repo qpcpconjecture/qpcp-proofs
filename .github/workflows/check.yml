@@ -19,8 +19,12 @@ name: check
 # (scripts/sandbox_verify.py). The maintainer's own pull requests re-check the
 # whole record that way and run the attack tests (tests/run_tests.sh).
 #
-# Jobs. `pull-request` checks the contribution (or, on the maintainer's pull
-# requests, the whole record). `attack-tests` runs the isolation and
+# Jobs. `pull-request` checks the contribution (on the maintainer's pull
+# requests, the scan of the whole tree). On the maintainer's pull requests only,
+# `record` re-checks the whole record in 4 shards, exactly as verify-main does,
+# and `record-coverage` requires their evidence to cover the tree at this commit
+# exactly once (verification_record.py build, nothing published).
+# `attack-tests` runs the isolation and
 # hostile-input tests. `check` runs last, always, and fails unless every job it
 # needs succeeded; the ruleset on main requires exactly that status, `check`,
 # so a failing or cancelled attack-tests job blocks a merge. The one allowed
@@ -390,12 +394,10 @@ jobs:
     name: pull request
     runs-on: ubuntu-latest
     # 60 minutes for a contributor's pull request, deliberately: verify-main pays
-    # what one contribution costs again on every later run. 300 only on the
-    # maintainer route, which re-checks the whole record with the same command
-    # as verify-main and so gets verify-main's limit; that time grows with the
-    # record (sharding is not done; MAINTAINERS.md, "The required check"). Only
-    # the route job's maintainer=true selects 300; anything else gets 60.
-    timeout-minutes: ${{ needs.route.outputs.maintainer == 'true' && 300 || 60 }}
+    # what one contribution costs again on every later run. The same 60 on the
+    # maintainer route, which no longer re-checks the record here (the `record`
+    # shards below do), so nothing in this job grows with the record.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -458,11 +460,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$MAINTAINER_PR" = true ]; then
-            echo "Maintainer pull request: re-checking the whole record, every contribution sandboxed."
+            echo "Maintainer pull request: the scan of the whole tree here; the record is re-checked by the record shards."
             # With the base: a lemma new on this pull request gets the admission rules,
             # an open program included, even from the maintainer (#114, #175).
             python3 scripts/check.py scan-all "$BASE_SHA"
-            python3 -I scripts/sandbox_verify.py record
             exit 0
           fi
           scripts/ci_contribution.sh check "$BASE_SHA"
@@ -507,6 +508,97 @@ jobs:
           path: ${{ runner.temp }}/preview/preview.json
           if-no-files-found: ignore
           retention-days: 7
+
+  # The maintainer's pull requests only: the whole record, re-checked in the same
+  # shards and with the same command as verify-main's `verify` job (the same
+  # sandbox, trusted build and replay in every shard, the same acceptance rule).
+  # The matrix must stay the one in verify-main.yml and `--shards` below
+  # (tests/test_verification_record.py pins all three).
+  record:
+    needs: route
+    if: needs.route.outputs.maintainer == 'true'
+    name: record (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/4", "2/4", "3/4", "4/4"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install elan (pinned release, checksum verified)
+        run: scripts/install_elan.sh
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Install bubblewrap
+        run: scripts/install_sandbox.sh
+
+      - name: Re-check this shard of the record, sandboxed
+        env:
+          SHARD: ${{ matrix.shard }}
+          QPCP_WORK: ${{ runner.temp }}/qpcp-verify-record
+        run: python3 -I scripts/sandbox_verify.py record --shard "$SHARD"
+
+      - name: Evidence of this shard
+        env:
+          QPCP_WORK: ${{ runner.temp }}/qpcp-verify-record
+        run: python3 -I scripts/verification_record.py evidence "$QPCP_WORK" "$RUNNER_TEMP/evidence/evidence.json"
+
+      - name: Upload the evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: record-evidence-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/evidence/evidence.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs only if every shard succeeded (the implicit success()), and succeeds only
+  # if their evidence is exactly one document per shard 1..4 of this attempt, for
+  # this commit, each from a checkout whose tracked files were Git's at it, together
+  # every contribution on it once, all ACCEPTED: the checks publish makes. It
+  # writes nothing anywhere.
+  record-coverage:
+    needs: [route, record]
+    if: needs.route.outputs.maintainer == 'true'
+    name: record coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Download the evidence of this attempt
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: record-evidence-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/evidence
+          merge-multiple: false
+
+      - name: The shards cover the record exactly once (not published)
+        env:
+          SHARDS: "4"
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence-all"
+          shopt -s nullglob
+          found=("$RUNNER_TEMP"/evidence/*/evidence.json)
+          if [ "${#found[@]}" -eq 0 ]; then
+            echo "::error::no evidence of attempt $ATTEMPT: no shard ran in this attempt (\"Re-run failed jobs\" after only record coverage failed re-runs record coverage alone). Re-run all jobs."
+            exit 1
+          fi
+          n=0
+          for f in "${found[@]}"; do n=$((n + 1)); cp "$f" "$RUNNER_TEMP/evidence-all/$n.json"; done
+          python3 -I scripts/verification_record.py build --evidence-dir "$RUNNER_TEMP/evidence-all" \
+            --sha "$SHA" --repo . --run-url "$RUN_URL" --attempt "$ATTEMPT" --shards "$SHARDS" --out "$RUNNER_TEMP/record.json"
 
   attack-tests:
     needs: route
@@ -816,7 +908,7 @@ jobs:
 
   # The status the ruleset on main requires. See the note at the top.
   check:
-    needs: [route, research, pull-request, attack-tests]
+    needs: [route, research, pull-request, attack-tests, record, record-coverage]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -828,11 +920,14 @@ jobs:
           RESEARCH: ${{ needs.research.result }}
           PULL_REQUEST: ${{ needs.pull-request.result }}
           ATTACK_TESTS: ${{ needs.attack-tests.result }}
+          # A matrix job's result is success only if every shard succeeded.
+          RECORD: ${{ needs.record.result }}
+          RECORD_COVERAGE: ${{ needs.record-coverage.result }}
           # From the route job, the one place it is decided (above).
           MAINTAINER_PR: ${{ needs.route.outputs.maintainer }}
           IDENTITY_REASON: ${{ needs.route.outputs.identity_reason }}
         run: |
-          echo "route: $ROUTE ($ROUTE_RESULT); research: $RESEARCH; pull request: $PULL_REQUEST; attack tests: $ATTACK_TESTS; maintainer's pull request: $MAINTAINER_PR"
+          echo "route: $ROUTE ($ROUTE_RESULT); research: $RESEARCH; pull request: $PULL_REQUEST; attack tests: $ATTACK_TESTS; record shards: $RECORD; record coverage: $RECORD_COVERAGE; maintainer's pull request: $MAINTAINER_PR"
           if [ "$ROUTE_RESULT" != success ]; then echo "the route job did not succeed: $ROUTE_RESULT"; exit 1; fi
           # Unknown identity is a routing fault: fail closed, whatever ran.
           if [ "$ROUTE" = unknown ] || [ "$MAINTAINER_PR" = unknown ]; then
@@ -841,12 +936,12 @@ jobs:
           fi
           # Exactly one combination is allowed for each route; anything else fails.
           case "$ROUTE:$MAINTAINER_PR" in
-            research:false)     want="success skipped skipped" ;;
-            contribution:false) want="skipped success skipped" ;;
-            maintainer:true)    want="skipped success success" ;;
+            research:false)     want="success skipped skipped skipped skipped" ;;
+            contribution:false) want="skipped success skipped skipped skipped" ;;
+            maintainer:true)    want="skipped success success success success" ;;
             *) echo "no such route for this pull request: $ROUTE (maintainer: $MAINTAINER_PR)"; exit 1 ;;
           esac
-          if [ "$RESEARCH $PULL_REQUEST $ATTACK_TESTS" != "$want" ]; then
-            echo "for the $ROUTE route the jobs must be research/pull-request/attack-tests = $want"; exit 1
+          if [ "$RESEARCH $PULL_REQUEST $ATTACK_TESTS $RECORD $RECORD_COVERAGE" != "$want" ]; then
+            echo "for the $ROUTE route the jobs must be research/pull-request/attack-tests/record/record-coverage = $want"; exit 1
           fi
           echo "every needed job succeeded for the $ROUTE route"

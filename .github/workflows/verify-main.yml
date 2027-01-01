@@ -16,6 +16,30 @@ name: verify-main
 # checks out main's own scripts and runs no contributed code and no Lean. A
 # record is never overwritten, and a second run on the same commit that reaches
 # a different result is a fault.
+#
+# Shards. The record is verified in SHARDS parallel jobs (`verify (K/N)`), each
+# its own runner with its own time limit, its own trusted build and replay, and
+# the same sandboxed command restricted to the contributions the assignment
+# gives it (verification_record.shard_of: by id, so adding one moves no other).
+# What they import, even from another shard, is compiled and verified in the
+# shard itself, and the shard fails unless all of it is accepted; the shard
+# lists only its own contributions. `publish` runs only
+# if every shard succeeded (the implicit success condition, never overridden), and
+# `verification_record.py build --shards N` publishes only if there is exactly
+# one evidence document for each shard 1..N of this attempt, all for this
+# commit, each from a checkout whose tracked files were Git's at it when the
+# shard finished, every contribution listed once by its own shard, and the
+# union is the tree: no gap, no overlap.
+# After a failed, cancelled or timed-out shard `publish` does not run, and the
+# run is left without a success conclusion: failure, or cancelled if a shard
+# timed out or was cancelled (then read any red shard's log first). "Re-run
+# failed jobs" after some shard had passed cannot publish (the shards that
+# passed have no evidence in the new attempt): re-run all jobs. When every shard
+# had failed it re-runs them all, and can publish. After only `publish` failed,
+# it re-runs `publish` alone, which stops with "no evidence of attempt N":
+# re-run all jobs.
+# The matrix below and `--shards` in publish must name the same N
+# (tests/test_verification_record.py pins both).
 
 on:
   push:
@@ -37,13 +61,16 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    # Per shard. One run so far (check run 53133347139, 200 proofs): 23.4 to
+    # 42.3 minutes per shard (the whole record took 92-128 minutes in one job,
+    # with 183 to 200 proofs, 30 December 2026 - 1 January 2027). When the
+    # slowest shard passes about 80 minutes, raise N (here and in publish),
+    # not the limit (MAINTAINERS.md, "Sharded verification").
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        # About a minute per contribution. When the record grows past a few
-        # hundred, split it: for example ["1/4", "2/4", "3/4", "4/4"].
-        shard: ["1/1"]
+        shard: ["1/4", "2/4", "3/4", "4/4"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -83,7 +110,8 @@ jobs:
 
   publish:
     needs: verify
-    # Only for main, and only when every shard of `verify` succeeded (the default).
+    # Only for main, and only when every shard of `verify` succeeded (the default;
+    # no status function: after a failed, cancelled or timed-out shard this job does not run).
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -107,18 +135,25 @@ jobs:
           path: ${{ runner.temp }}/evidence
           merge-multiple: false
 
-      - name: Build the record
+      - name: Build the record (exactly the 4 shards of this attempt, together the whole tree)
         env:
+          SHARDS: "4"
           SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
           ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/evidence-all"
+          shopt -s nullglob
+          found=("$RUNNER_TEMP"/evidence/*/evidence.json)
+          if [ "${#found[@]}" -eq 0 ]; then
+            echo "::error::no evidence of attempt $ATTEMPT: no shard ran in this attempt (\"Re-run failed jobs\" after only publish failed re-runs publish alone). Re-run all jobs."
+            exit 1
+          fi
           n=0
-          for f in "$RUNNER_TEMP"/evidence/*/evidence.json; do n=$((n + 1)); cp "$f" "$RUNNER_TEMP/evidence-all/$n.json"; done
+          for f in "${found[@]}"; do n=$((n + 1)); cp "$f" "$RUNNER_TEMP/evidence-all/$n.json"; done
           python3 -I scripts/verification_record.py build --evidence-dir "$RUNNER_TEMP/evidence-all" \
-            --sha "$SHA" --repo . --run-url "$RUN_URL" --attempt "$ATTEMPT" --out "$RUNNER_TEMP/record.json"
+            --sha "$SHA" --repo . --run-url "$RUN_URL" --attempt "$ATTEMPT" --shards "$SHARDS" --out "$RUNNER_TEMP/record.json"
 
       - name: Publish the record on site-data
         env:
